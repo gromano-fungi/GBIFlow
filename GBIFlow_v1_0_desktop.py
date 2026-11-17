@@ -4,7 +4,7 @@
 # ==============================================================================
 # SCRIPT METADATA & ACADEMIC CITATION REFERENCE
 # ==============================================================================
-# Script Name: GBIFlow_v1.0_desktop.py
+# Script Name: GBIFlow_v1_0_desktop.py
 # Version: 1.0
 # License: MIT License
 #
