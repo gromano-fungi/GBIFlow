@@ -35,6 +35,76 @@ OCCURRENCE_SEARCH_URL = GBIF_BASE_URL + 'occurrence/search'
 SPECIES_INFO_URL = GBIF_BASE_URL + 'species/'
 
 
+
+def getpass_masked(prompt='Please enter your GBIF password: ', mask='*'):
+    """
+    Reads password input from terminal with visual feedback (asterisks '*').
+    Handles Windows (msvcrt) and Unix/macOS (termios/tty).
+    Falls back gracefully to standard getpass.getpass if interactive TTY is not available.
+    """
+    if not sys.stdin.isatty():
+        return getpass.getpass(prompt).strip()
+    
+    try:
+        print(prompt, end='', flush=True)
+        password = []
+
+        if sys.platform == 'win32':
+            import msvcrt
+            while True:
+                ch = msvcrt.getch()
+                if ch == b'\x03':  # Ctrl+C
+                    raise KeyboardInterrupt
+                if ch in (b'\r', b'\n'):
+                    print()
+                    break
+                elif ch in (b'\x08', b'\x7f'):  # Backspace / Delete
+                    if password:
+                        password.pop()
+                        sys.stdout.write('\b \b')
+                        sys.stdout.flush()
+                elif ch in (b'\x00', b'\xe0'):  # Special key prefix
+                    msvcrt.getch()
+                else:
+                    try:
+                        decoded_char = ch.decode('utf-8', errors='ignore')
+                        if decoded_char:
+                            password.append(decoded_char)
+                            sys.stdout.write(mask)
+                            sys.stdout.flush()
+                    except Exception:
+                        pass
+        else:
+            import termios, tty
+            fd = sys.stdin.fileno()
+            old_settings = termios.tcgetattr(fd)
+            try:
+                tty.setraw(fd)
+                while True:
+                    ch = sys.stdin.read(1)
+                    if ch == '\x03':  # Ctrl+C
+                        raise KeyboardInterrupt
+                    if ch in ('\r', '\n'):
+                        sys.stdout.write('\r\n')
+                        sys.stdout.flush()
+                        break
+                    elif ch in ('\x08', '\x7f'):  # Backspace / Delete
+                        if password:
+                            password.pop()
+                            sys.stdout.write('\b \b')
+                            sys.stdout.flush()
+                    else:
+                        password.append(ch)
+                        sys.stdout.write(mask)
+                        sys.stdout.flush()
+            finally:
+                termios.tcsetattr(fd, termios.TCSADRAIN, old_settings)
+                
+        return ''.join(password).strip()
+    except Exception:
+        return getpass.getpass(prompt).strip()
+
+
 # ==============================================================================
 # 0. ENVIRONMENT & STORAGE SETUP
 # ==============================================================================
@@ -140,7 +210,7 @@ def setup_session_and_credentials():
 
     while True:
         gbif_user = input('Please enter your GBIF username: ').strip()
-        gbif_pass = getpass.getpass('Please enter your GBIF password: ').strip()
+        gbif_pass = getpass_masked('Please enter your GBIF password: ').strip()
         user_email = input('Please enter your registered GBIF contact email: ').strip()
 
         if not gbif_user or not gbif_pass or not user_email or '@' not in user_email or '.' not in user_email:
