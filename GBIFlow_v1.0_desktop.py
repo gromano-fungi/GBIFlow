@@ -4,7 +4,7 @@
 # ==============================================================================
 # SCRIPT METADATA & ACADEMIC CITATION REFERENCE
 # ==============================================================================
-# Script Name: GBIFlow_v1.0.py
+# Script Name: GBIFlow_v1.0_desktop.py
 # Version: 1.0
 # License: MIT License
 #
@@ -35,6 +35,9 @@ OCCURRENCE_SEARCH_URL = GBIF_BASE_URL + 'occurrence/search'
 SPECIES_INFO_URL = GBIF_BASE_URL + 'species/'
 
 
+# ==============================================================================
+# 0. ENVIRONMENT & STORAGE SETUP
+# ==============================================================================
 
 def getpass_masked(prompt='Please enter your GBIF password: ', mask='*'):
     """
@@ -104,19 +107,14 @@ def getpass_masked(prompt='Please enter your GBIF password: ', mask='*'):
     except Exception:
         return getpass.getpass(prompt).strip()
 
-
-# ==============================================================================
-# 0. ENVIRONMENT & STORAGE SETUP
-# ==============================================================================
-
 def setup_environment_and_drive():
     """
-    Configures and creates the output folder path for local execution.
+    Configures and creates the output folder path for local desktop execution.
     Defaults automatically to the user's OS Downloads folder (~/Downloads/GBIFlow_Output).
     """
     print('')
     print('==================================================')
-    print(' 0. LOCAL STORAGE & ENVIRONMENT SETUP (PORTABLE)')
+    print(' 0. LOCAL STORAGE & ENVIRONMENT SETUP (DESKTOP)')
     print('==================================================')
     
     downloads_dir = os.path.join(os.path.expanduser('~'), 'Downloads', 'GBIFlow_Output')
