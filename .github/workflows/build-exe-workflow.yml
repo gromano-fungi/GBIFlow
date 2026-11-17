@@ -25,7 +25,7 @@ jobs:
 
     - name: Build EXE with PyInstaller
       run: |
-        pyinstaller --onefile --console --name=GBIFlow_v1.0 GBIFlow_v1.0_Local-v2.py
+        pyinstaller --onefile --console --name=GBIFlow_v1.0 GBIFlow_v1.0_Local.py
 
     - name: Upload Executable Artifact
       uses: actions/upload-artifact@v4
