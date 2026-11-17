@@ -26,13 +26,13 @@ jobs:
 
     - name: Build Windows EXE with PyInstaller
       run: |
-        pyinstaller --onefile --console --name=GBIFlow_v1.0_Windows GBIFlow_v1.0_desktop.py
+        pyinstaller --onefile --console --name=GBIFlow_v1_0_Windows GBIFlow_v1_0_desktop.py
 
     - name: Upload Windows Executable Artifact
       uses: actions/upload-artifact@v4
       with:
-        name: GBIFlow_v1.0_Windows_EXE
-        path: dist/GBIFlow_v1.0_Windows.exe
+        name: GBIFlow_v1_0_Windows_EXE
+        path: dist/GBIFlow_v1_0_Windows.exe
 
   build-macos:
     name: Build macOS Executable (Native Binary)
@@ -54,10 +54,10 @@ jobs:
 
     - name: Build macOS Binary with PyInstaller
       run: |
-        pyinstaller --onefile --console --name=GBIFlow_v1.0_macOS GBIFlow_v1.0_desktop.py
+        pyinstaller --onefile --console --name=GBIFlow_v1_0_macOS GBIFlow_v1_0_desktop.py
 
     - name: Upload macOS Executable Artifact
       uses: actions/upload-artifact@v4
       with:
-        name: GBIFlow_v1.0_macOS_Binary
-        path: dist/GBIFlow_v1.0_macOS
+        name: GBIFlow_v1_0_macOS_Binary
+        path: dist/GBIFlow_v1_0_macOS
