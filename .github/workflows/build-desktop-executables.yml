@@ -32,10 +32,10 @@ jobs:
       shell: pwsh
       run: |
         $hash = (Get-FileHash dist/GBIFlow_v1_0_Windows.exe -Algorithm SHA256).Hash.ToLower()
-        echo "Windows EXE SHA-256: $hash"
-        echo "### 🔒 Security Checksum (SHA-256)" >> $env:GITHUB_STEP_SUMMARY
-        echo "**\`GBIFlow_v1_0_Windows.exe\`**: \`$hash\`" >> $env:GITHUB_STEP_SUMMARY
-        echo "$hash  GBIFlow_v1_0_Windows.exe" > dist/checksums_windows.txt
+        Write-Host "Windows EXE SHA-256: $hash"
+        Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value "### 🔒 Security Checksum (SHA-256)"
+        Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value "**GBIFlow_v1_0_Windows.exe**: $hash"
+        Set-Content -Path dist/checksums_windows.txt -Value "$hash  GBIFlow_v1_0_Windows.exe"
 
     - name: Upload Windows Executable Artifact
       uses: actions/upload-artifact@v4
@@ -72,7 +72,7 @@ jobs:
         HASH=$(shasum -a 256 dist/GBIFlow_v1_0_macOS | awk '{print $1}')
         echo "macOS Binary SHA-256: $HASH"
         echo "### 🔒 Security Checksum (SHA-256)" >> $GITHUB_STEP_SUMMARY
-        echo "**\`GBIFlow_v1_0_macOS\`**: \`$HASH\`" >> $GITHUB_STEP_SUMMARY
+        echo "**GBIFlow_v1_0_macOS**: $HASH" >> $GITHUB_STEP_SUMMARY
         echo "$HASH  GBIFlow_v1_0_macOS" > dist/checksums_macos.txt
 
     - name: Upload macOS Executable Artifact
