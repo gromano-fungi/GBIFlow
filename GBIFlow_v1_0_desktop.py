@@ -300,6 +300,25 @@ def check_local_file_checksum():
 # 0. ENVIRONMENT & STORAGE SETUP (PORTABLE / DESKTOP)
 # ==============================================================================
 
+
+def wait_for_exit():
+    """Keeps terminal window open on desktop until user presses a key."""
+    print('\n==================================================')
+    print(' Press Enter (or any key) to exit the application...')
+    print('==================================================')
+    try:
+        if sys.platform == 'win32':
+            import msvcrt
+            msvcrt.getch()
+        else:
+            input()
+    except Exception:
+        try:
+            input()
+        except Exception:
+            pass
+
+
 def setup_environment_and_drive():
     """Configures default output folder in system Downloads (~/Downloads/GBIFlow_Output)."""
     print('')
@@ -921,6 +940,7 @@ def process_species_batch(session, species_keys, region_name, countries, bor_sel
 
 
 def main():
+    start_time = time.time()
     check_local_file_checksum()
     print('==================================================')
     print(' GBIFlow v1.0')
@@ -940,6 +960,7 @@ def main():
 
     if not species_keys:
         print('[WARNING] No species found matching the selected criteria. Exiting workflow.')
+        wait_for_exit()
         return
 
     process_species_batch(
@@ -957,6 +978,26 @@ def main():
         max_workers=4,
         request_delay=0.2
     )
+
+    elapsed_sec = time.time() - start_time
+    hours, rem = divmod(int(elapsed_sec), 3600)
+    minutes, seconds = divmod(rem, 60)
+    if hours > 0:
+        time_str = f"{hours}h {minutes}m {seconds}s"
+    elif minutes > 0:
+        time_str = f"{minutes}m {seconds}s"
+    else:
+        time_str = f"{seconds}s"
+
+    print('\n==================================================')
+    print(' SUCCESSFUL EXECUTION SUMMARY')
+    print('==================================================')
+    print(f' - Total Species Evaluated : {len(species_keys)}')
+    print(f' - Total Execution Time    : {time_str}')
+    print(f' - Destination Folder      : {os.path.abspath(output_dir)}')
+    print('==================================================')
+
+    wait_for_exit()
 
 if __name__ == '__main__':
     main()
