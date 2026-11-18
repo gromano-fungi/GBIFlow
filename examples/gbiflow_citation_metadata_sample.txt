@@ -1,1 +1,25 @@
 
+==============================================================================
+GBIFlow v1.0 - CITATION & METADATA
+==============================================================================
+Execution Date: 2026-11-18 11:08:43 UTC
+Contact Email: user@mail.com
+
+WORKFLOW PARAMETERS:
+  - Taxonomic Group: Custom_Taxa_1_items
+  - Surveyed Territory: Europe
+  - Basis of Record Filter: ALL
+  - Coordinates Filter: ALL
+  - Total Unique Species Inventory: 1
+  - Maximum Rows Per CSV File: 50000 (Auto-partitioning active)
+
+HOW TO CITE THIS WORKFLOW & METHODOLOGY:
+  Romano, G.M. & Pérez Gorjón, S. 2026. GBIFlow: An interactive Python workflow for reproducible biodiversity inventorying and spatial data extraction. Journal X(X): xx-xx. DOI:
+
+DISCLAIMER:
+  GBIFlow is an independent, community-developed open-source workflow and is not
+  officially affiliated with, maintained by, or endorsed by the GBIF Secretariat.
+
+RECOMMENDED GBIF DATA CITATION STANDARD:
+  GBIF.org (2026), GBIF Occurrence API Download.
+==============================================================================
