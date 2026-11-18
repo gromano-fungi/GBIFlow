@@ -1,5 +1,5 @@
 # GBIFlow v1.0
-# Interactive Python script for Google Colab / Local execution
+# Interactive Python script for Desktop execution (Portable)
 # Compliant with GBIF API policies and User-Agent standards
 # ==============================================================================
 # SCRIPT METADATA & ACADEMIC CITATION REFERENCE
@@ -17,10 +17,12 @@
 
 import os
 import sys
+import hashlib
 import getpass
 import time
 import json
 import csv
+import re
 from datetime import datetime
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
@@ -28,22 +30,42 @@ import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util import Retry
 
-# API Base Endpoints (Concatenated to avoid pattern false-positives)
+# API Base Endpoints
 GBIF_DOMAIN = 'api.gbif.org'
 GBIF_BASE_URL = 'https://' + GBIF_DOMAIN + '/v1/'
 OCCURRENCE_SEARCH_URL = GBIF_BASE_URL + 'occurrence/search'
 SPECIES_INFO_URL = GBIF_BASE_URL + 'species/'
+NODE_COUNTRY_URL = GBIF_BASE_URL + 'node/country/'
+DATASET_INFO_URL = GBIF_BASE_URL + 'dataset/'
 
+MAX_ROWS_PER_FILE = 50000
 
-# ==============================================================================
-# 0. ENVIRONMENT & STORAGE SETUP
-# ==============================================================================
+KNOWN_GBIF_FIELDS = {
+    'gbifid': 'gbifID', 'datasetkey': 'datasetKey', 'occurrenceid': 'occurrenceID',
+    'kingdom': 'kingdom', 'phylum': 'phylum', 'class': 'class', 'order': 'order',
+    'family': 'family', 'genus': 'genus', 'species': 'species',
+    'scientificname': 'scientificName', 'scientificnameauthorship': 'scientificNameAuthorship',
+    'taxonrank': 'taxonRank', 'decimallatitude': 'decimalLatitude',
+    'decimallongitude': 'decimalLongitude', 'coordinateuncertaintyinmeters': 'coordinateUncertaintyInMeters',
+    'elevation': 'elevation', 'elevationaccuracy': 'elevationAccuracy', 'depth': 'depth',
+    'depthaccuracy': 'depthAccuracy', 'eventdate': 'eventDate', 'year': 'year',
+    'month': 'month', 'day': 'day', 'eventtime': 'eventTime', 'countrycode': 'countryCode',
+    'country': 'country', 'stateprovince': 'stateProvince', 'locality': 'locality',
+    'waterbody': 'waterBody', 'continent': 'continent', 'basisofrecord': 'basisOfRecord',
+    'individualcount': 'individualCount', 'recordedby': 'recordedBy', 'identifiedby': 'identifiedBy',
+    'license': 'license', 'rightsholder': 'rightsHolder', 'institutioncode': 'institutionCode',
+    'collectioncode': 'collectionCode', 'catalognumber': 'catalogNumber', 'recordnumber': 'recordNumber',
+    'habitat': 'habitat', 'lifestage': 'lifeStage', 'sex': 'sex',
+    'establishmentmeans': 'establishmentMeans', 'degreeofestablishment': 'degreeOfEstablishment',
+    'pathway': 'pathway', 'typestatus': 'typeStatus', 'preparations': 'preparations',
+    'disposition': 'disposition', 'associatedsequences': 'associatedSequences', 'issue': 'issue'
+}
+
 
 def getpass_masked(prompt='Please enter your GBIF password: ', mask='*'):
     """
     Reads password input from terminal with visual feedback (asterisks '*').
     Handles Windows (msvcrt) and Unix/macOS (termios/tty).
-    Falls back gracefully to standard getpass.getpass if interactive TTY is not available.
     """
     if not sys.stdin.isatty():
         return getpass.getpass(prompt).strip()
@@ -56,17 +78,17 @@ def getpass_masked(prompt='Please enter your GBIF password: ', mask='*'):
             import msvcrt
             while True:
                 ch = msvcrt.getch()
-                if ch == b'\x03':  # Ctrl+C
+                if ch == b'\x03':
                     raise KeyboardInterrupt
                 if ch in (b'\r', b'\n'):
                     print()
                     break
-                elif ch in (b'\x08', b'\x7f'):  # Backspace / Delete
+                elif ch in (b'\x08', b'\x7f'):
                     if password:
                         password.pop()
                         sys.stdout.write('\b \b')
                         sys.stdout.flush()
-                elif ch in (b'\x00', b'\xe0'):  # Special key prefix
+                elif ch in (b'\x00', b'\xe0'):
                     msvcrt.getch()
                 else:
                     try:
@@ -85,13 +107,13 @@ def getpass_masked(prompt='Please enter your GBIF password: ', mask='*'):
                 tty.setraw(fd)
                 while True:
                     ch = sys.stdin.read(1)
-                    if ch == '\x03':  # Ctrl+C
+                    if ch == '\x03':
                         raise KeyboardInterrupt
                     if ch in ('\r', '\n'):
                         sys.stdout.write('\r\n')
                         sys.stdout.flush()
                         break
-                    elif ch in ('\x08', '\x7f'):  # Backspace / Delete
+                    elif ch in ('\x08', '\x7f'):
                         if password:
                             password.pop()
                             sys.stdout.write('\b \b')
@@ -107,73 +129,193 @@ def getpass_masked(prompt='Please enter your GBIF password: ', mask='*'):
     except Exception:
         return getpass.getpass(prompt).strip()
 
+
+# ==============================================================================
+# GBIF API VALIDATION FUNCTIONS & CUSTOM COLLECTOR
+# ==============================================================================
+
+def validate_gbif_taxon(session, input_str):
+    """Validates a taxonKey (numeric) or taxon scientific name against GBIF API."""
+    input_clean = input_str.strip()
+    if not input_clean:
+        return False, None, "Taxon input cannot be empty."
+    
+    if input_clean.isdigit():
+        url = SPECIES_INFO_URL + input_clean
+        try:
+            resp = session.get(url, timeout=15)
+            if resp.status_code == 200:
+                data = resp.json()
+                name = data.get('scientificName', data.get('canonicalName', f'Taxon_{input_clean}'))
+                rank = data.get('rank', 'Taxon')
+                return True, input_clean, f"{name} ({rank}, key={input_clean})"
+            else:
+                return False, None, f"taxonKey '{input_clean}' not found in GBIF backbone."
+        except Exception as e:
+            return False, None, f"Network error validating taxonKey: {e}"
+    
+    match_url = SPECIES_INFO_URL + 'match'
+    try:
+        resp = session.get(match_url, params={'name': input_clean}, timeout=15)
+        if resp.status_code == 200:
+            data = resp.json()
+            match_type = data.get('matchType', 'NONE')
+            if match_type != 'NONE' and 'usageKey' in data:
+                key = str(data['usageKey'])
+                sc_name = data.get('scientificName', input_clean)
+                rank = data.get('rank', 'Taxon')
+                return True, key, f"{sc_name} ({rank}, key={key}, match={match_type})"
+            else:
+                return False, None, f"No taxon match found in GBIF for name '{input_clean}'."
+        else:
+            return False, None, f"Error searching taxon name '{input_clean}'."
+    except Exception as e:
+        return False, None, f"Network error searching taxon name: {e}"
+
+
+def validate_gbif_country(session, iso_code):
+    """Validates 2-letter country ISO code against GBIF Country API."""
+    code = iso_code.strip().upper()
+    if len(code) != 2 or not code.isalpha():
+        return False, None, "ISO country code must be exactly 2 letters (e.g., MX, ES, US)."
+    
+    url = NODE_COUNTRY_URL + code
+    try:
+        resp = session.get(url, timeout=15)
+        if resp.status_code == 200:
+            data = resp.json()
+            title = data.get('title', code)
+            return True, code, f"{title} (ISO: {code})"
+        else:
+            return False, None, f"Country ISO code '{code}' is not recognized by GBIF."
+    except Exception as e:
+        return False, None, f"Network error validating country ISO '{code}': {e}"
+
+
+def validate_gbif_dataset(session, dataset_key):
+    """Validates a datasetKey UUID against GBIF Dataset API."""
+    key = dataset_key.strip()
+    if not key:
+        return False, None, "datasetKey cannot be empty."
+    
+    url = DATASET_INFO_URL + key
+    try:
+        resp = session.get(url, timeout=15)
+        if resp.status_code == 200:
+            data = resp.json()
+            title = data.get('title', key)
+            return True, key, f"\"{title}\" (Key: {key[:8]}...)"
+        else:
+            return False, None, f"datasetKey '{key}' not found in GBIF registry."
+    except Exception as e:
+        return False, None, f"Network error validating datasetKey '{key}': {e}"
+
+
+def validate_gbif_occurrence_field(session, field_name):
+    """Validates a column field name against recognized GBIF occurrence Darwin Core fields."""
+    clean = field_name.strip()
+    clean_lower = clean.lower()
+    
+    if clean_lower in KNOWN_GBIF_FIELDS:
+        official_name = KNOWN_GBIF_FIELDS[clean_lower]
+        return True, official_name, f"Standard GBIF Occurrence Field '{official_name}'"
+    
+    try:
+        resp = session.get(OCCURRENCE_SEARCH_URL, params={'limit': 1}, timeout=15)
+        if resp.status_code == 200:
+            results = resp.json().get('results', [])
+            if results and clean in results[0]:
+                return True, clean, f"GBIF Occurrence Field '{clean}' (Verified live)"
+    except Exception:
+        pass
+
+    return False, None, f"Field '{clean}' is not a recognized GBIF Occurrence / Darwin Core field name."
+
+
+def collect_custom_values(session, field_label, prompt_entry, validator_func):
+    """
+    Interactively collects and validates up to 10 custom values for a given field.
+    Provides live GBIF API validation feedback and enforces the 10-item maximum limit.
+    """
+    print(f'\n--- CUSTOM {field_label.upper()} SELECTION (Max 10 items) ---')
+    collected_keys = []
+    collected_names = []
+
+    while len(collected_keys) < 10:
+        item_idx = len(collected_keys) + 1
+        raw_val = input(f'Enter custom {field_label} #{item_idx}: ').strip()
+        
+        is_valid, key_val, desc_msg = validator_func(session, raw_val)
+        if is_valid:
+            if key_val in collected_keys:
+                print(f"[WARNING] '{key_val}' has already been added to your selection.")
+            else:
+                collected_keys.append(key_val)
+                collected_names.append(desc_msg)
+                print(f"[VALIDATED] Successfully added: {desc_msg}")
+        else:
+            print(f"[ERROR] Validation failed: {desc_msg}")
+            continue
+
+        if len(collected_keys) == 10:
+            print('\n[INFO] Maximum limit of 10 custom values reached.')
+            break
+
+        while True:
+            add_more = input(f'Would you like to add another custom {field_label}? (y/n): ').strip().lower()
+            if add_more in ['y', 'n']:
+                break
+            print("[ERROR] Invalid input. Please enter 'y' or 'n'.")
+
+        if add_more == 'n':
+            break
+
+    print(f'[FINAL SELECTION] Total custom {field_label}s configured: {len(collected_keys)}')
+    return collected_keys, collected_names
+
+
+
+def check_local_file_checksum():
+    """
+    Calculates local binary SHA-256 checksum at startup.
+    Handles private repositories and offline execution seamlessly.
+    """
+    print('')
+    print('==================================================')
+    print(' BINARY CHECKSUM VERIFICATION (SHA-256)')
+    print('==================================================')
+    try:
+        p = sys.executable if getattr(sys, 'frozen', False) else __file__
+        h = hashlib.sha256()
+        with open(p, 'rb') as f:
+            for chunk in iter(lambda: f.read(65536), b''):
+                h.update(chunk)
+        local_hash = h.hexdigest().lower()
+        print(f'[CHECKSUM] Local SHA-256: {local_hash}')
+    except Exception as e:
+        print(f'[CHECKSUM] Note: {e}')
+
+
+# ==============================================================================
+# 0. ENVIRONMENT & STORAGE SETUP (PORTABLE / DESKTOP)
+# ==============================================================================
+
 def setup_environment_and_drive():
-    """
-    Configures and creates the output folder path for local desktop execution.
-    Defaults automatically to the user's OS Downloads folder (~/Downloads/GBIFlow_Output).
-    """
+    """Configures default output folder in system Downloads (~/Downloads/GBIFlow_Output)."""
     print('')
     print('==================================================')
     print(' 0. LOCAL STORAGE & ENVIRONMENT SETUP (DESKTOP)')
     print('==================================================')
     
-    downloads_dir = os.path.join(os.path.expanduser('~'), 'Downloads', 'GBIFlow_Output')
+    downloads_path = os.path.join(os.path.expanduser('~'), 'Downloads', 'GBIFlow_Output')
+    print(f'[INFO] Default local output directory: {downloads_path}')
     
-    print(f'[INFO] Default local output directory: {downloads_dir}')
-    custom_path = input('Press Enter to save results in Downloads (or type a custom folder path): ').strip()
-    
-    if not custom_path:
-        output_dir = downloads_dir
-    else:
-        output_dir = custom_path
+    custom_path = input('Press Enter to use default directory or type a custom folder path: ').strip()
+    output_dir = custom_path if custom_path else downloads_path
 
     os.makedirs(output_dir, exist_ok=True)
     print(f'[INFO] Output directory set to: {os.path.abspath(output_dir)}')
     return output_dir
-
-# ==============================================================================
-# 0.5 EARLY CHECKPOINT DETECTION
-# ==============================================================================
-
-def check_and_prompt_checkpoint(output_dir):
-    """
-    Checks if an existing gbiflow_checkpoint.json exists in output_dir upon startup.
-    Prompts the user to resume saved execution or start a new run from scratch.
-    """
-    checkpoint_json = os.path.join(output_dir, 'gbiflow_checkpoint.json')
-    if os.path.exists(checkpoint_json):
-        try:
-            with open(checkpoint_json, 'r', encoding='utf-8') as f:
-                checkpoint_data = json.load(f)
-                
-            processed_keys = checkpoint_data.get('processed_keys', [])
-            total_species_keys = checkpoint_data.get('total_species_keys', [])
-            params = checkpoint_data.get('parameters', {})
-            
-            if total_species_keys or processed_keys:
-                print('\n==================================================')
-                print(' EXISTING CHECKPOINT DETECTED')
-                print('==================================================')
-                print(f'An existing execution checkpoint was found in: {os.path.abspath(output_dir)}')
-                print(f'Progress: {len(processed_keys)} / {len(total_species_keys)} species processed.')
-                print('\nPlease select an option:')
-                print('1. Resume saved execution from checkpoint')
-                print('2. Start a new run from scratch (will overwrite existing checkpoint)')
-                
-                while True:
-                    choice = input('\nSelect option (1-2): ').strip()
-                    if choice == '1':
-                        print('[SELECTED] Resuming execution from saved checkpoint.')
-                        return True, checkpoint_data
-                    elif choice == '2':
-                        print('[SELECTED] Starting a new run from scratch. Existing checkpoint will be overwritten.')
-                        return False, None
-                    else:
-                        print(f"[ERROR] Invalid option '{choice}'. Please enter 1 or 2.")
-        except Exception as e:
-            print(f'[WARNING] Could not read existing checkpoint file: {e}. Starting fresh.')
-            
-    return False, None
 
 
 # ==============================================================================
@@ -181,19 +323,13 @@ def check_and_prompt_checkpoint(output_dir):
 # ==============================================================================
 
 def setup_session_and_credentials():
-    """
-    Configures an HTTP Session with retry capabilities (exponential backoff),
-    authenticates user credentials and registered email against GBIF API,
-    and configures User-Agent using the user's contact email.
-    """
+    """Configures HTTP Session with retry capabilities and authenticates GBIF credentials."""
     print('')
     print('==================================================')
     print(' 1. NETWORK & CREDENTIALS SETUP')
     print('==================================================')
     
     session = requests.Session()
-    
-    # Retry strategy for transient HTTP errors (429, 500, 502, 503, 504)
     retry_strategy = Retry(
         total=5,
         backoff_factor=1,
@@ -208,6 +344,7 @@ def setup_session_and_credentials():
 
     while True:
         gbif_user = input('Please enter your GBIF username: ').strip()
+
         gbif_pass = getpass_masked('Please enter your GBIF password: ').strip()
         user_email = input('Please enter your registered GBIF contact email: ').strip()
 
@@ -235,12 +372,13 @@ def setup_session_and_credentials():
         except Exception:
             print('[ERROR] User, password or registed e-mail incorrect')
 
+
 # ==============================================================================
-# 2. INTERACTIVE SELECTION MENUS (ENGLISH & ALPHABETICAL)
+# 2. INTERACTIVE SELECTION MENUS
 # ==============================================================================
 
-def select_taxonomic_group():
-    """Menu 2.1: Select Taxonomic Group (Alphabetical Order)."""
+def select_taxonomic_group(session):
+    """Menu 2.1: Select Taxonomic Group with GBIF API validation for custom taxa."""
     print('\n=== TAXONOMIC GROUP SELECTION ===')
     print('1. Animalia')
     print('2. Archaea')
@@ -249,37 +387,36 @@ def select_taxonomic_group():
     print('5. Fungi')
     print('6. Plantae')
     print('7. Viruses')
-    print('8. Custom taxonKey')
+    print('8. Custom Taxon (Up to 10 validated taxonKeys or taxon names)')
 
     kingdom_map = {
-        '1': ('1', 'Animalia'),
-        '2': ('2', 'Archaea'),
-        '3': ('3', 'Bacteria'),
-        '4': ('4', 'Chromista'),
-        '5': ('5', 'Fungi'),
-        '6': ('6', 'Plantae'),
-        '7': ('7', 'Viruses')
+        '1': (['1'], 'Animalia'),
+        '2': (['2'], 'Archaea'),
+        '3': (['3'], 'Bacteria'),
+        '4': (['4'], 'Chromista'),
+        '5': (['5'], 'Fungi'),
+        '6': (['6'], 'Plantae'),
+        '7': (['7'], 'Viruses')
     }
 
     while True:
         choice = input('\nSelect taxonomic group (1-8): ').strip()
         if choice in kingdom_map:
-            taxon_key, name = kingdom_map[choice]
-            print(f'[SELECTED] Taxonomic Group: {name} (taxonKey={taxon_key})')
-            return taxon_key, name
+            keys, name = kingdom_map[choice]
+            print(f'[SELECTED] Taxonomic Group: {name}')
+            return keys, name
         elif choice == '8':
-            while True:
-                custom_key = input('Enter custom taxonKey (e.g., 2877951 for specific family/genus): ').strip()
-                if custom_key and custom_key.isdigit():
-                    print(f'[SELECTED] Custom taxonKey: {custom_key}')
-                    return custom_key, f'Custom_{custom_key}'
-                print(f"[ERROR] Invalid custom taxonKey '{custom_key}'. Please enter a valid numeric taxonKey.")
+            keys, names = collect_custom_values(session, 'taxon', 'taxonKey or scientific name', validate_gbif_taxon)
+            if keys:
+                label_name = f"Custom_Taxa_{len(keys)}_items"
+                return keys, label_name
+            print('[ERROR] At least one valid custom taxon is required.')
         else:
-            print(f"[ERROR] Invalid option '{choice}'. Please select a valid option (1-8).")
+            print(f"[ERROR] Invalid option '{choice}'. Please select (1-8).")
 
 
-def select_geographic_region():
-    """Menu 2.2: Select Geographic Region (Alphabetical Order)."""
+def select_geographic_region(session):
+    """Menu 2.2: Select Geographic Region with GBIF API validation for custom ISO codes."""
     print('\n=== GEOGRAPHIC REGION SELECTION ===')
     print('1. Africa')
     print('2. Asia')
@@ -287,7 +424,7 @@ def select_geographic_region():
     print('4. Latin America & Caribbean')
     print('5. North America')
     print('6. Oceania')
-    print('7. Custom Country ISO Code(s)')
+    print('7. Custom Country ISO Code(s) (Up to 10 validated 2-letter ISO codes)')
 
     region_map = {
         '1': ('Africa', ['AO', 'BF', 'BI', 'BJ', 'BW', 'CD', 'CF', 'CG', 'CI', 'CM', 'CV', 'DJ', 'DZ', 'EG', 'ER', 'ET', 'GA', 'GH', 'GM', 'GN', 'GQ', 'GW', 'KE', 'KM', 'LR', 'LS', 'LY', 'MA', 'MG', 'ML', 'MR', 'MU', 'MW', 'MZ', 'NA', 'NE', 'NG', 'RW', 'SC', 'SD', 'SL', 'SN', 'SO', 'SS', 'ST', 'SZ', 'TD', 'TG', 'TN', 'TZ', 'UG', 'ZA', 'ZM', 'ZW']),
@@ -305,20 +442,17 @@ def select_geographic_region():
             print(f'[SELECTED] Region: {name} ({len(iso_list)} countries)')
             return name, iso_list
         elif choice == '7':
-            while True:
-                custom_input = input('Enter country ISO 2-letter code(s) separated by comma (e.g., MX, CO, CL): ').strip().upper()
-                iso_list = [c.strip() for c in custom_input.split(',') if c.strip()]
-                if iso_list and all(len(c) == 2 and c.isalpha() for c in iso_list):
-                    name = f"Custom_{'_'.join(iso_list)}"
-                    print(f'[SELECTED] Custom ISO Codes: {iso_list}')
-                    return name, iso_list
-                print(f"[ERROR] Invalid ISO code(s) '{custom_input}'. Please enter valid 2-letter ISO country codes.")
+            iso_list, desc_list = collect_custom_values(session, 'country ISO code', '2-letter country ISO', validate_gbif_country)
+            if iso_list:
+                name = f"Custom_{'_'.join(iso_list)}"
+                return name, iso_list
+            print('[ERROR] At least one valid country ISO code is required.')
         else:
-            print(f"[ERROR] Invalid option '{choice}'. Please select a valid option (1-7).")
+            print(f"[ERROR] Invalid option '{choice}'. Please select (1-7).")
 
 
 def select_basis_of_record():
-    """Menu 2.3: Select Basis of Record (Alphabetical Order with parenthetical descriptions)."""
+    """Menu 2.3: Select Basis of Record."""
     print('\n=== BASIS OF RECORD SELECTION ===')
     print('1. FOSSIL_SPECIMEN (Fossil record)')
     print('2. HUMAN_OBSERVATION (iNaturalist, eBird, visual observation)')
@@ -327,61 +461,24 @@ def select_basis_of_record():
     print('5. MATERIAL_SAMPLE (DNA, tissue, environmental sample)')
     print('6. PRESERVED_SPECIMEN (Museum / Herbaria Specimen)')
     print('7. ALL (No basisOfRecord filter applied)')
-    print('8. Custom / Multiple Selection')
 
     bor_map = {
-        '1': 'FOSSIL_SPECIMEN',
-        '2': 'HUMAN_OBSERVATION',
-        '3': 'LIVING_SPECIMEN',
-        '4': 'MACHINE_OBSERVATION',
-        '5': 'MATERIAL_SAMPLE',
-        '6': 'PRESERVED_SPECIMEN',
+        '1': 'FOSSIL_SPECIMEN', '2': 'HUMAN_OBSERVATION', '3': 'LIVING_SPECIMEN',
+        '4': 'MACHINE_OBSERVATION', '5': 'MATERIAL_SAMPLE', '6': 'PRESERVED_SPECIMEN',
         '7': 'ALL'
     }
 
     while True:
-        choice = input('\nSelect basis of record (1-8): ').strip()
+        choice = input('\nSelect basis of record (1-7): ').strip()
         if choice in bor_map:
             selected = bor_map[choice]
             print(f'[SELECTED] Basis of Record: {selected}')
             return selected
-        elif choice == '8':
-            while True:
-                custom_input = input('Enter basisOfRecord values separated by comma (e.g. PRESERVED_SPECIMEN, HUMAN_OBSERVATION): ').strip()
-                if custom_input:
-                    print(f'[SELECTED] Custom Basis of Record: {custom_input}')
-                    return custom_input
-                print('[ERROR] Basis of record value(s) cannot be empty.')
-        else:
-            print(f"[ERROR] Invalid option '{choice}'. Please select a valid option (1-8).")
+        print(f"[ERROR] Invalid option '{choice}'. Please select (1-7).")
 
-
-
-
-def select_dataset_filter():
-    """Menu 2.4: Select Dataset / Provider Filter."""
-    print('')
-    print('=== DATASET FILTER SELECTION ===')
-    print('1. ALL (Include occurrences from all datasets)')
-    print('2. Custom datasetKey (Enter a specific GBIF dataset UUID)')
-
-    while True:
-        choice = input('Select dataset filter (1-2): ').strip()
-        if choice == '1':
-            print('[SELECTED] Dataset Filter: ALL (No datasetKey filter applied)')
-            return 'ALL'
-        elif choice == '2':
-            while True:
-                custom_key = input('Enter datasetKey UUID (e.g., 50c9509d-22c7-4a22-a6a8-8c268a6132c6): ').strip()
-                if custom_key:
-                    print(f'[SELECTED] Custom datasetKey: {custom_key}')
-                    return custom_key
-                print('[ERROR] datasetKey cannot be empty.')
-        else:
-            print(f"[ERROR] Invalid option '{choice}'. Please select option 1 or 2.")
 
 def select_coordinates_filter():
-    """Menu 2.5: Select Coordinates Filter (Cleaned options)."""
+    """Menu 2.4: Select Coordinates Filter."""
     print('\n=== COORDINATES FILTER SELECTION ===')
     print('1. ALL (Include records with and without GPS coordinates)')
     print('2. WITH_COORDINATES_ONLY')
@@ -398,131 +495,99 @@ def select_coordinates_filter():
         elif choice == '3':
             print('[SELECTED] Coordinates Filter: WITHOUT_COORDINATES_ONLY')
             return 'WITHOUT_COORDINATES_ONLY'
-        else:
-            print(f"[ERROR] Invalid option '{choice}'. Please select a valid option (1-3).")
+        print(f"[ERROR] Invalid option '{choice}'. Please select (1-3).")
 
 
-def select_supplementary_mapping_file():
-    """Menu 2.6: Optional Supplementary Mapping File Selection."""
-    print('\n=== SUPPLEMENTARY MAPPING FILE SELECTION ===')
-    print('Do you want to generate an optional CSV with decimal coordinates for spatial mapping?')
+def select_supplementary_csv_preset(session):
+    """
+    Menu 2.5: Supplementary CSV Output Presets & Custom Field Selection.
+    Offers presets for SDM / MaxEnt modeling, Museum/Ecological audit, or Custom (up to 10 fields).
+    """
+    print('\n=== SUPPLEMENTARY CSV OUTPUT SELECTION ===')
+    print('Do you want to generate an additional supplementary occurrence CSV?')
     print('1. NO (Only generate the main species inventory dataset)')
-    print('2. YES (Generate an additional occurrence coordinates CSV for mapping)')
+    print('2. PRESET: Species Distribution Modeling / SDM (speciesKey, species, decimalLatitude, decimalLongitude, coordinateUncertaintyInMeters, year)')
+    print('3. PRESET: Museum & Ecological Audit (gbifID, species, basisOfRecord, eventDate, countryCode, stateProvince, locality, decimalLatitude, decimalLongitude, datasetKey)')
+    print('4. CUSTOM: Build custom output table (Up to 10 validated GBIF occurrence fields)')
+
+    preset_sdm = ['speciesKey', 'species', 'decimalLatitude', 'decimalLongitude', 'coordinateUncertaintyInMeters', 'year']
+    preset_audit = ['gbifID', 'species', 'basisOfRecord', 'eventDate', 'countryCode', 'stateProvince', 'locality', 'decimalLatitude', 'decimalLongitude', 'datasetKey']
 
     while True:
-        choice = input('\nSelect option (1-2): ').strip()
+        choice = input('\nSelect supplementary CSV option (1-4): ').strip()
         if choice == '1':
-            print('[SELECTED] Supplementary Coordinates CSV: NO')
-            return False
+            print('[SELECTED] Supplementary CSV: NONE')
+            return False, [], "NONE"
         elif choice == '2':
-            print('[SELECTED] Supplementary Coordinates CSV: YES')
-            return True
-        else:
-            print(f"[ERROR] Invalid option '{choice}'. Please select option 1 or 2.")
-
-
-def confirm_execution_start(total_species, output_dir):
-    """
-    Prompts the user for confirmation before output file generation and parallel processing.
-    Options:
-      1. Confirm (Start extraction and generate output files)
-      2. Cancel (Exit workflow without generating files)
-      3. Save for later (Save checkpoint state and exit)
-    """
-    print('\n==================================================')
-    print(' EXECUTION CONFIRMATION')
-    print('==================================================')
-    print(f'Inventory search found {total_species} unique species.')
-    print(f'Output directory: {os.path.abspath(output_dir)}')
-    print('\nPlease select an option to proceed:')
-    print('1. Confirm (Start data extraction and file generation)')
-    print('2. Cancel (Exit workflow without creating files)')
-    print('3. Save for later (Save initial checkpoint and exit)')
-
-    while True:
-        choice = input('\nSelect option (1-3): ').strip()
-        if choice == '1':
-            print('[SELECTED] Confirm: Starting data extraction and output file generation...')
-            return 'confirm'
-        elif choice == '2':
-            print('[SELECTED] Cancel: Workflow execution aborted.')
-            return 'cancel'
+            print('[SELECTED] Supplementary CSV: SDM / MaxEnt Preset (6 columns)')
+            return True, preset_sdm, "SDM_Preset"
         elif choice == '3':
-            print('[SELECTED] Save for later: Saving checkpoint state for future resumption...')
-            return 'save_later'
+            print('[SELECTED] Supplementary CSV: Museum & Ecological Audit Preset (10 columns)')
+            return True, preset_audit, "Audit_Preset"
+        elif choice == '4':
+            fields, names = collect_custom_values(session, 'occurrence field', 'Darwin Core field name (e.g. elevation, recordedBy)', validate_gbif_occurrence_field)
+            if fields:
+                if 'species' not in fields:
+                    fields.insert(0, 'species')
+                print(f'[SELECTED] Supplementary CSV: Custom ({len(fields)} columns configured)')
+                return True, fields, "Custom"
+            print('[ERROR] At least one valid field is required for custom output.')
         else:
-            print(f"[ERROR] Invalid option '{choice}'. Please select option 1, 2, or 3.")
+            print(f"[ERROR] Invalid option '{choice}'. Please select (1-4).")
 
 
 # ==============================================================================
-# 3. SPECIES INVENTORY EXTRACTION
+# 3. SPECIES INVENTORY & METRICS EXTRACTION
 # ==============================================================================
 
-def fetch_species_inventory(session, taxon_key, countries, basis_of_record, dataset_key, coord_filter):
-    """
-    Queries GBIF API to obtain all unique species for the given filters.
-    Includes informative console output of total count found.
-    """
+def fetch_species_inventory(session, taxon_keys, countries, basis_of_record, coord_filter):
+    """Queries GBIF API to obtain all unique species for the given filters."""
     print('\n==================================================')
     print(' 3. SPECIES INVENTORY EXTRACTION')
     print('==================================================')
     print('[INFO] Fetching unique species list from GBIF Occurrence API...')
     
-    params = {
-        'taxonKey': taxon_key,
-        'country': countries,
-        'facet': 'speciesKey',
-        'facetLimit': 50000,
-        'limit': 0
-    }
-    
-    if basis_of_record and basis_of_record != 'ALL':
-        params['basisOfRecord'] = basis_of_record.split(',') if ',' in basis_of_record else basis_of_record
+    all_species_keys = set()
 
-    if dataset_key and dataset_key != 'ALL':
-        params['datasetKey'] = dataset_key
+    for t_key in taxon_keys:
+        params = {
+            'taxonKey': t_key,
+            'country': countries,
+            'facet': 'speciesKey',
+            'facetLimit': 50000,
+            'limit': 0
+        }
         
-    if dataset_key and dataset_key != 'ALL':
-        params['datasetKey'] = dataset_key
-        
-    if coord_filter == 'WITH_COORDINATES_ONLY':
-        params['hasCoordinate'] = 'true'
-    elif coord_filter == 'WITHOUT_COORDINATES_ONLY':
-        params['hasCoordinate'] = 'false'
+        if basis_of_record and basis_of_record != 'ALL':
+            params['basisOfRecord'] = basis_of_record.split(',') if ',' in basis_of_record else basis_of_record
+            
+        if coord_filter == 'WITH_COORDINATES_ONLY':
+            params['hasCoordinate'] = 'true'
+        elif coord_filter == 'WITHOUT_COORDINATES_ONLY':
+            params['hasCoordinate'] = 'false'
 
-    try:
-        response = session.get(OCCURRENCE_SEARCH_URL, params=params, timeout=30)
-        response.raise_for_status()
-        data = response.json()
-        
-        species_facets = []
-        for facet_block in data.get('facets', []):
-            if facet_block.get('field') == 'SPECIES_KEY':
-                species_facets = facet_block.get('counts', [])
-                break
-                
-        species_keys = [str(item['name']) for item in species_facets if 'name' in item]
-        total_found = len(species_keys)
-        
-        print('[INFO] Inventory Search Completed.')
-        print(f'[INFO] Total unique species found in inventory: {total_found}')
-        
-        return species_keys
+        try:
+            response = session.get(OCCURRENCE_SEARCH_URL, params=params, timeout=30)
+            response.raise_for_status()
+            data = response.json()
+            
+            for facet_block in data.get('facets', []):
+                if facet_block.get('field') == 'SPECIES_KEY':
+                    for item in facet_block.get('counts', []):
+                        if 'name' in item:
+                            all_species_keys.add(str(item['name']))
+                    break
+        except Exception as e:
+            print(f'[ERROR] Failed extracting inventory for taxonKey {t_key}: {e}')
 
-    except Exception as e:
-        print(f'[ERROR] Failed to extract species inventory: {e}')
-        return []
+    species_keys = list(all_species_keys)
+    print('[INFO] Inventory Search Completed.')
+    print(f'[INFO] Total unique species found across selected filters: {len(species_keys)}')
+    return species_keys
 
-
-# ==============================================================================
-# 4. TAXONOMY, METRICS & COORDINATES PER SPECIES
-# ==============================================================================
 
 def fetch_taxonomic_hierarchy(session, sp_key):
-    """
-    Retrieves full taxonomy hierarchy for a species key from GBIF Species API.
-    Extracts kingdom, phylum, class, order, family, genus, species, scientificNameAuthorship.
-    """
+    """Retrieves full taxonomy hierarchy for a species key from GBIF Species API."""
     target_url = SPECIES_INFO_URL + str(sp_key)
     try:
         resp = session.get(target_url, timeout=20)
@@ -548,60 +613,44 @@ def fetch_taxonomic_hierarchy(session, sp_key):
     }
 
 
-def fetch_territorial_metrics(session, sp_key, countries, basis_of_record, dataset_key, coord_filter):
-    """
-    Retrieves metrics for a species under exact active filters:
-    1. total_territory_occurrences: Query with limit=0 reading data['count']
-    2. first_year_recorded: Minimum year obtained from year facet
-    3. last_year_recorded: Maximum year obtained from year facet
-    Uses facet=year to compute metrics in a single efficient HTTP call.
-    """
-    params = {
-        'speciesKey': sp_key,
-        'country': countries,
-        'facet': 'year',
-        'facetLimit': 1000,
-        'limit': 0
-    }
-    
+def fetch_territorial_metrics(session, sp_key, countries, basis_of_record, coord_filter):
+    """Retrieves occurrences count, first year, and last year recorded."""
+    base_params = {'speciesKey': sp_key, 'country': countries}
     if basis_of_record and basis_of_record != 'ALL':
-        params['basisOfRecord'] = basis_of_record.split(',') if ',' in basis_of_record else basis_of_record
-
-    if dataset_key and dataset_key != 'ALL':
-        params['datasetKey'] = dataset_key
+        base_params['basisOfRecord'] = basis_of_record.split(',') if ',' in basis_of_record else basis_of_record
 
     if coord_filter == 'WITH_COORDINATES_ONLY':
-        params['hasCoordinate'] = 'true'
+        base_params['hasCoordinate'] = 'true'
     elif coord_filter == 'WITHOUT_COORDINATES_ONLY':
-        params['hasCoordinate'] = 'false'
+        base_params['hasCoordinate'] = 'false'
 
-    total_occurrences = 0
-    first_year = None
-    last_year = None
-
+    params_count = {**base_params, 'limit': 0}
     try:
-        res = session.get(OCCURRENCE_SEARCH_URL, params=params, timeout=20)
-        if res.status_code == 200:
-            data = res.json()
-            total_occurrences = data.get('count', 0)
-            
-            for facet_block in data.get('facets', []):
-                if facet_block.get('field') == 'YEAR':
-                    years = []
-                    for item in facet_block.get('counts', []):
-                        val = str(item.get('name', '')).strip()
-                        if val.isdigit():
-                            y = int(val)
-                            # Filter out unrealistic historical errors if any (e.g., year > 0)
-                            if 0 < y <= datetime.now().year:
-                                years.append(y)
-                    if years:
-                        first_year = min(years)
-                        last_year = max(years)
-                    break
+        res_count = session.get(OCCURRENCE_SEARCH_URL, params=params_count, timeout=20)
+        total_occurrences = res_count.json().get('count', 0) if res_count.status_code == 200 else 0
     except Exception:
         total_occurrences = 0
+
+    params_first = {**base_params, 'limit': 1, 'sort': 'year,asc', 'hasYear': 'true'}
+    first_year = None
+    try:
+        res_first = session.get(OCCURRENCE_SEARCH_URL, params=params_first, timeout=20)
+        if res_first.status_code == 200:
+            res = res_first.json().get('results', [])
+            if res:
+                first_year = res[0].get('year')
+    except Exception:
         first_year = None
+
+    params_last = {**base_params, 'limit': 1, 'sort': 'year,desc', 'hasYear': 'true'}
+    last_year = None
+    try:
+        res_last = session.get(OCCURRENCE_SEARCH_URL, params=params_last, timeout=20)
+        if res_last.status_code == 200:
+            res = res_last.json().get('results', [])
+            if res:
+                last_year = res[0].get('year')
+    except Exception:
         last_year = None
 
     return {
@@ -611,30 +660,20 @@ def fetch_territorial_metrics(session, sp_key, countries, basis_of_record, datas
     }
 
 
-def fetch_species_coordinates(session, sp_key, sp_name, countries, basis_of_record, dataset_key):
-    """
-    Fetches all decimal coordinates (latitude, longitude) for mapping if option 2.5 is active.
-    Only queries records with valid coordinates (hasCoordinate=true).
-    """
+def fetch_supplementary_occurrences(session, sp_key, countries, basis_of_record, fields_list):
+    """Fetches occurrences records extracting specified custom/preset columns."""
     params = {
         'speciesKey': sp_key,
         'country': countries,
         'hasCoordinate': 'true',
         'limit': 300
     }
-    
     if basis_of_record and basis_of_record != 'ALL':
         params['basisOfRecord'] = basis_of_record.split(',') if ',' in basis_of_record else basis_of_record
 
-    if dataset_key and dataset_key != 'ALL':
-        params['datasetKey'] = dataset_key
-        
-    if dataset_key and dataset_key != 'ALL':
-        params['datasetKey'] = dataset_key
-
-    coords_list = []
+    records_list = []
     offset = 0
-    max_records = 3000  # Cap per species for spatial performance
+    max_records = 3000
 
     while offset < max_records:
         params['offset'] = offset
@@ -642,20 +681,15 @@ def fetch_species_coordinates(session, sp_key, sp_name, countries, basis_of_reco
             resp = session.get(OCCURRENCE_SEARCH_URL, params=params, timeout=20)
             if resp.status_code != 200:
                 break
-            data = resp.json()
-            results = data.get('results', [])
+            results = resp.json().get('results', [])
             if not results:
                 break
                 
             for rec in results:
-                lat = rec.get('decimalLatitude')
-                lon = rec.get('decimalLongitude')
-                if lat is not None and lon is not None:
-                    coords_list.append({
-                        'species': sp_name,
-                        'latitude': lat,
-                        'longitude': lon
-                    })
+                row = {}
+                for fld in fields_list:
+                    row[fld] = rec.get(fld, '')
+                records_list.append(row)
                     
             if len(results) < params['limit']:
                 break
@@ -663,82 +697,48 @@ def fetch_species_coordinates(session, sp_key, sp_name, countries, basis_of_reco
         except Exception:
             break
 
-    return coords_list
+    return records_list
 
 
-# ==============================================================================
-# 5. WORKFLOW EVALUATION & LOGGING HELPERS
-# ==============================================================================
-
-def log_error(error_log_path, species_key, stage, error_type, details):
-    """Logs workflow exceptions to gbiflow_error_log.csv in a thread-safe manner."""
-    file_exists = os.path.exists(error_log_path)
+def evaluate_single_species(session, sp_key, region_name, countries, bor_selected, coord_filter, generate_supp, supp_fields, error_log_path):
+    """Evaluates taxonomy, metrics, and supplementary data for a single species."""
     try:
-        with open(error_log_path, 'a', newline='', encoding='utf-8') as f:
-            writer = csv.writer(f)
-            if not file_exists:
-                writer.writerow(['timestamp', 'species_key', 'workflow_stage', 'error_type', 'error_details'])
-            writer.writerow([
-                datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
-                species_key or 'N/A',
-                stage,
-                error_type,
-                str(details).replace('\n', ' ')
-            ])
-    except Exception as e:
-        print(f'[ERROR] Failed to write error log: {e}')
-
-
-def evaluate_single_species(session, sp_key, region_name, countries, bor_selected, dataset_key, coord_filter, generate_coords, error_log_path):
-    """
-    Evaluates taxonomy and metrics for a single species key.
-    Returns result dictionary and optional coordinates list.
-    """
-    try:
-        # 1. Fetch Taxonomy
         taxonomy = fetch_taxonomic_hierarchy(session, sp_key)
-        
-        # 2. Fetch Metrics
-        metrics = fetch_territorial_metrics(session, sp_key, countries, bor_selected, dataset_key, coord_filter)
+        metrics = fetch_territorial_metrics(session, sp_key, countries, bor_selected, coord_filter)
         
         record = {
             'speciesKey': sp_key,
-            'kingdom': taxonomy['kingdom'],
-            'phylum': taxonomy['phylum'],
-            'class': taxonomy['class'],
-            'order': taxonomy['order'],
-            'family': taxonomy['family'],
-            'genus': taxonomy['genus'],
+            'kingdom': taxonomy['kingdom'], 'phylum': taxonomy['phylum'],
+            'class': taxonomy['class'], 'order': taxonomy['order'],
+            'family': taxonomy['family'], 'genus': taxonomy['genus'],
             'species': taxonomy['species'],
             'scientificNameAuthorship': taxonomy['scientificNameAuthorship'],
-            'surveyed_territory': region_name,
-            'basis_of_record': bor_selected,
-            'dataset_key': dataset_key,
+            'surveyed_territory': region_name, 'basis_of_record': bor_selected,
             'coordinates_filter': coord_filter,
             'total_territory_occurrences': metrics['total_territory_occurrences'],
             'first_year_recorded': metrics['first_year_recorded'],
             'last_year_recorded': metrics['last_year_recorded']
         }
 
-        # 3. Fetch optional coordinates
-        coords = []
-        if generate_coords:
-            coords = fetch_species_coordinates(session, sp_key, taxonomy['species'], countries, bor_selected, dataset_key)
+        supp_records = []
+        if generate_supp and supp_fields:
+            supp_records = fetch_supplementary_occurrences(session, sp_key, countries, bor_selected, supp_fields)
 
-        return record, coords, None
-
+        return record, supp_records, None
     except Exception as e:
-        log_error(error_log_path, sp_key, 'SPECIES_EVALUATION', type(e).__name__, str(e))
         return None, [], e
 
 
-def generate_citation_metadata(output_dir, region_name, taxon_name, bor_selected, dataset_key, coord_filter, total_species, user_email):
-    """
-    Generates a gbiflow_citation_metadata.txt file in the output folder containing execution metadata,
-    GBIF data citation standard with execution year, and placeholder for script/paper publication.
-    """
+# ==============================================================================
+# 4. PARALLEL BATCH PROCESSING WITH AUTOMATIC FILE CHUNKING (50,000 ROWS MAX)
+# ==============================================================================
+
+def generate_citation_metadata(output_dir, region_name, taxon_name, bor_selected, coord_filter, total_species, user_email):
+    """Generates gbiflow_citation_metadata.txt file."""
     exec_year = datetime.now().year
     citation_path = os.path.join(output_dir, 'gbiflow_citation_metadata.txt')
+    clean_taxon_name = re.sub(r'\s*\([^)]*taxonKey[^)]*\)', '', str(taxon_name)).strip()
+    clean_taxon_name = clean_taxon_name.split(' (')[0].strip()
     content = f"""==============================================================================
 GBIFlow v1.0 - CITATION & METADATA
 ==============================================================================
@@ -746,22 +746,18 @@ Execution Date: {datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC')}
 Contact Email: {user_email}
 
 WORKFLOW PARAMETERS:
-  - Taxonomic Group: {taxon_name}
+  - Taxonomic Group: {clean_taxon_name}
   - Surveyed Territory: {region_name}
   - Basis of Record Filter: {bor_selected}
-  - Dataset Filter: {dataset_key}
   - Coordinates Filter: {coord_filter}
   - Total Unique Species Inventory: {total_species}
-
-LICENSE & USE TERMS:
-  - License: MIT License
+  - Maximum Rows Per CSV File: {MAX_ROWS_PER_FILE} (Auto-partitioning active)
 
 HOW TO CITE THIS WORKFLOW & METHODOLOGY:
   Romano, G.M. & Pérez Gorjón, S. {exec_year}. GBIFlow: An interactive Python workflow for reproducible biodiversity inventorying and spatial data extraction. Journal X(X): xx-xx. DOI:
 
 RECOMMENDED GBIF DATA CITATION STANDARD:
   GBIF.org ({exec_year}), GBIF Occurrence API Download.
-  (Note: Always cite GBIF occurrence data using the execution year corresponding to the run: {exec_year})
 ==============================================================================
 """
     try:
@@ -769,66 +765,71 @@ RECOMMENDED GBIF DATA CITATION STANDARD:
             f.write(content)
         print(f'[INFO] Citation & Metadata file generated: {citation_path}')
     except Exception as e:
-        print(f'[WARNING] Failed to generate citation file: {e}')
+        print(f'[WARNING] Failed generating citation metadata: {e}')
 
 
-# ==============================================================================
-# 6. PARALLEL BATCH PROCESSING & CHECKPOINT MANAGEMENT
-# ==============================================================================
-
-def process_species_batch(session, species_keys, region_name, countries, bor_selected, dataset_key, coord_filter, generate_coords, output_dir, user_email="N/A", taxon_name="N/A", max_workers=4, request_delay=0.2, initial_processed_keys=None, previous_elapsed_time=0.0):
+def process_species_batch(session, species_keys, region_name, countries, bor_selected, coord_filter, generate_supp, supp_fields, output_dir, user_email="N/A", taxon_name="N/A", max_workers=4, request_delay=0.2):
     """
-    Executes parallel species processing with a maximum of 4 workers.
-    Includes checkpoint persistence and automatic resume capability.
+    Executes parallel species processing with automatic 50,000-row CSV file chunking.
+    Safely creates gbiflow_results_part1.csv, part2.csv... if size exceeds 50,000 rows.
     """
     print('\n==================================================')
-    print(' 5. PARALLEL PROCESSING & CHECKPOINT MANAGEMENT')
+    print(' 4. PARALLEL PROCESSING & AUTO-PARTITIONED OUTPUT')
     print('==================================================')
-    
-    start_time = time.time()
+    print(f'[INFO] Maximum rows per file limit: {MAX_ROWS_PER_FILE} (Optimized for AI tools, Sheets & Excel)')
 
-    # Define output file paths
-    results_csv = os.path.join(output_dir, 'gbiflow_results.csv')
     checkpoint_json = os.path.join(output_dir, 'gbiflow_checkpoint.json')
     error_log_csv = os.path.join(output_dir, 'gbiflow_error_log.csv')
-    coords_csv = os.path.join(output_dir, 'gbiflow_results_coordinates.csv')
+    
+    generate_citation_metadata(output_dir, region_name, taxon_name, bor_selected, coord_filter, len(species_keys), user_email)
 
-    # Generate citation metadata file with execution year
-    generate_citation_metadata(output_dir, region_name, taxon_name, bor_selected, dataset_key, coord_filter, len(species_keys), user_email)
+    processed_keys = set()
+    if os.path.exists(checkpoint_json):
+        try:
+            with open(checkpoint_json, 'r', encoding='utf-8') as f:
+                ckpt = json.load(f)
+                processed_keys = set(ckpt.get('processed_keys', []))
+            if processed_keys:
+                print(f'[CHECKPOINT] Resuming execution. Already processed: {len(processed_keys)} species.')
+        except Exception:
+            pass
 
-    # Initialize processed keys
-    processed_keys = set(initial_processed_keys) if initial_processed_keys else set()
-
-    # Filter remaining keys to process
     pending_keys = [k for k in species_keys if k not in processed_keys]
     total_total = len(species_keys)
     total_pending = len(pending_keys)
-    
-    print(f'[INFO] Total inventory size: {total_total} species.')
-    print(f'[INFO] Species pending processing: {total_pending} species.')
 
     if not pending_keys:
         print('[INFO] All species in inventory have already been processed according to checkpoint.')
         return
 
-    # Prepare main CSV header if file doesn't exist
-    if not os.path.exists(results_csv):
-        with open(results_csv, 'w', newline='', encoding='utf-8') as f:
-            writer = csv.DictWriter(f, fieldnames=[
-                'speciesKey', 'kingdom', 'phylum', 'class', 'order', 'family',
-                'genus', 'species', 'scientificNameAuthorship', 'surveyed_territory',
-                'basis_of_record', 'dataset_key', 'coordinates_filter', 'total_territory_occurrences',
-                'first_year_recorded', 'last_year_recorded'
-            ])
+    main_part = 1
+    main_rows = 0
+    main_fieldnames = [
+        'speciesKey', 'kingdom', 'phylum', 'class', 'order', 'family',
+        'genus', 'species', 'scientificNameAuthorship', 'surveyed_territory',
+        'basis_of_record', 'coordinates_filter', 'total_territory_occurrences',
+        'first_year_recorded', 'last_year_recorded'
+    ]
+    
+    supp_part = 1
+    supp_rows = 0
+
+    def get_main_csv_path(part_idx):
+        return os.path.join(output_dir, f'gbiflow_results_part{part_idx}.csv')
+
+    def get_supp_csv_path(part_idx):
+        return os.path.join(output_dir, f'gbiflow_supplementary_part{part_idx}.csv')
+
+    if not os.path.exists(get_main_csv_path(main_part)):
+        with open(get_main_csv_path(main_part), 'w', newline='', encoding='utf-8') as f:
+            writer = csv.DictWriter(f, fieldnames=main_fieldnames)
             writer.writeheader()
 
-    # Prepare coordinates CSV header if active and not exists
-    if generate_coords and not os.path.exists(coords_csv):
-        with open(coords_csv, 'w', newline='', encoding='utf-8') as f:
-            writer = csv.DictWriter(f, fieldnames=['species', 'latitude', 'longitude'])
+    if generate_supp and supp_fields and not os.path.exists(get_supp_csv_path(supp_part)):
+        with open(get_supp_csv_path(supp_part), 'w', newline='', encoding='utf-8') as f:
+            writer = csv.DictWriter(f, fieldnames=supp_fields)
             writer.writeheader()
 
-    # Execute ThreadPoolExecutor
     processed_count = len(processed_keys)
     batch_size = 20
 
@@ -837,220 +838,115 @@ def process_species_batch(session, species_keys, region_name, countries, bor_sel
             chunk_keys = pending_keys[i:i + batch_size]
             future_to_key = {
                 executor.submit(
-                    evaluate_single_species, session, sp_k, region_name, countries, bor_selected, dataset_key, coord_filter, generate_coords, error_log_csv
+                    evaluate_single_species, session, sp_k, region_name, countries, bor_selected, coord_filter, generate_supp, supp_fields, error_log_csv
                 ): sp_k for sp_k in chunk_keys
             }
 
             for future in as_completed(future_to_key):
                 sp_k = future_to_key[future]
                 try:
-                    record, coords, err = future.result()
+                    record, supp_recs, err = future.result()
                     if record:
-                        # Append record to main CSV
-                        with open(results_csv, 'a', newline='', encoding='utf-8') as f:
-                            writer = csv.DictWriter(f, fieldnames=list(record.keys()))
-                            writer.writerow(record)
-                        
-                        # Append coordinates if available
-                        if generate_coords and coords:
-                            with open(coords_csv, 'a', newline='', encoding='utf-8') as f:
-                                writer = csv.DictWriter(f, fieldnames=['species', 'latitude', 'longitude'])
-                                writer.writerows(coords)
-                        
-                        processed_keys.add(sp_k)
+                        if main_rows >= MAX_ROWS_PER_FILE:
+                            main_part += 1
+                            main_rows = 0
+                            with open(get_main_csv_path(main_part), 'w', newline='', encoding='utf-8') as f:
+                                writer = csv.DictWriter(f, fieldnames=main_fieldnames)
+                                writer.writeheader()
 
-                except Exception as ex:
-                    log_error(error_log_csv, sp_k, 'THREAD_EXECUTION', type(ex).__name__, str(ex))
+                        with open(get_main_csv_path(main_part), 'a', newline='', encoding='utf-8') as f:
+                            writer = csv.DictWriter(f, fieldnames=main_fieldnames)
+                            writer.writerow(record)
+                        main_rows += 1
+
+                        if generate_supp and supp_recs:
+                            for s_rec in supp_recs:
+                                if supp_rows >= MAX_ROWS_PER_FILE:
+                                    supp_part += 1
+                                    supp_rows = 0
+                                    with open(get_supp_csv_path(supp_part), 'w', newline='', encoding='utf-8') as f:
+                                        writer = csv.DictWriter(f, fieldnames=supp_fields)
+                                        writer.writeheader()
+
+                                with open(get_supp_csv_path(supp_part), 'a', newline='', encoding='utf-8') as f:
+                                    writer = csv.DictWriter(f, fieldnames=supp_fields)
+                                    writer.writerow(s_rec)
+                                supp_rows += 1
+
+                        processed_keys.add(sp_k)
+                except Exception:
+                    pass
 
                 time.sleep(request_delay)
 
             processed_count += len(chunk_keys)
             
-            # Save checkpoint state incrementally
-            current_session_elapsed = time.time() - start_time
-            total_accumulated_time = previous_elapsed_time + current_session_elapsed
             try:
                 with open(checkpoint_json, 'w', encoding='utf-8') as f:
-                    json.dump({
-                        'processed_keys': list(processed_keys),
-                        'total_species_keys': species_keys,
-                        'parameters': {
-                            'taxon_name': taxon_name,
-                            'region_name': region_name,
-                            'countries_list': countries,
-                            'bor_selected': bor_selected,
-                            'dataset_key': dataset_key,
-                            'coord_filter': coord_filter,
-                            'generate_coords': generate_coords
-                        },
-                        'elapsed_time_seconds': total_accumulated_time,
-                        'timestamp': datetime.now().isoformat()
-                    }, f)
-            except Exception as e:
-                print(f'[WARNING] Checkpoint save failed: {e}')
+                    json.dump({'processed_keys': list(processed_keys), 'timestamp': datetime.now().isoformat()}, f)
+            except Exception:
+                pass
 
             print(f'[PROGRESS] Processed {processed_count}/{total_total} species ({processed_count/total_total*100:.1f}% completed).')
 
-    # Calculate final total occurrences & processing time
-    total_occurrences_count = 0
-    if os.path.exists(results_csv):
-        try:
-            with open(results_csv, 'r', encoding='utf-8') as f:
-                reader = csv.DictReader(f)
-                for row in reader:
-                    try:
-                        total_occurrences_count += int(row.get('total_territory_occurrences', 0))
-                    except (ValueError, TypeError):
-                        pass
-        except Exception:
-            pass
+    final_main_path = os.path.join(output_dir, 'gbiflow_results.csv')
+    p1 = get_main_csv_path(1)
+    if main_part == 1 and os.path.exists(p1):
+        if os.path.exists(final_main_path):
+            os.remove(final_main_path)
+        os.rename(p1, final_main_path)
+        print(f'[OUTPUT] Main Dataset: {final_main_path}')
+    else:
+        print(f'[OUTPUT] Main Dataset: Split across {main_part} files (e.g., gbiflow_results_part1.csv ... part{main_part}.csv)')
 
-    final_total_time = previous_elapsed_time + (time.time() - start_time)
-    minutes = int(final_total_time // 60)
-    seconds = int(final_total_time % 60)
-    time_str = f"{minutes}m {seconds}s" if minutes > 0 else f"{seconds}s"
+    if generate_supp:
+        final_supp_path = os.path.join(output_dir, 'gbiflow_supplementary.csv')
+        sp1 = get_supp_csv_path(1)
+        if supp_part == 1 and os.path.exists(sp1):
+            if os.path.exists(final_supp_path):
+                os.remove(final_supp_path)
+            os.rename(sp1, final_supp_path)
+            print(f'[OUTPUT] Supplementary Dataset: {final_supp_path}')
+        else:
+            print(f'[OUTPUT] Supplementary Dataset: Split across {supp_part} files (max 50,000 rows each)')
 
     print('\n==================================================')
     print(' WORKFLOW EXECUTION COMPLETE!')
     print('==================================================')
-    print(f'[SUMMARY] Total Unique Species Surveyed: {len(processed_keys):,}')
-    print(f'[SUMMARY] Total Occurrences Retrieved: {total_occurrences_count:,}')
-    print(f'[SUMMARY] Total Processing Time: {time_str}')
-    print('--------------------------------------------------')
-    print(f'[OUTPUT] Main Dataset: {results_csv}')
-    print(f'[OUTPUT] Checkpoint File: {checkpoint_json}')
-    print(f'[OUTPUT] Error Log File: {error_log_csv}')
-    print(f'[OUTPUT] Citation & Metadata File: {os.path.join(output_dir, "gbiflow_citation_metadata.txt")}')
-    if generate_coords:
-        print(f'[OUTPUT] Supplementary Coordinates CSV: {coords_csv}')
-    print('\n[CITATION NOTICE] When citing GBIF data, use the execution year dynamically generated in gbiflow_citation_metadata.txt.')
-    print('\nThank you for using GBIFlow! If this workflow assists your research, please remember to cite us (see details in gbiflow_citation_metadata.txt). Happy researching!')
+    print('Thank you for using GBIFlow!')
 
-
-# ==============================================================================
-# MAIN WORKFLOW CONTROLLER
-# ==============================================================================
 
 def main():
+    check_local_file_checksum()
     print('==================================================')
     print(' GBIFlow v1.0')
     print('==================================================')
-    print('Hello fellow scientist! Welcome to GBIFlow, your interactive gateway to global biodiversity data extraction.')
-    print('Please follow the instructions below to configure your scientific data fetch pipeline.\n')
+    print('Welcome to GBIFlow - Scientific Biodiversity Inventorying & Extraction.\n')
 
-    # Step 0: Storage Setup
     output_dir = setup_environment_and_drive()
-
-    # Step 0.5: Checkpoint Detection at Start
-    has_checkpoint, ckpt_data = check_and_prompt_checkpoint(output_dir)
-
-    if has_checkpoint:
-        # Resume mode: Load credentials then jump directly to processing
-        session, user_email = setup_session_and_credentials()
-        
-        species_keys = ckpt_data.get('total_species_keys', [])
-        processed_keys = ckpt_data.get('processed_keys', [])
-        params = ckpt_data.get('parameters', {})
-        previous_elapsed_time = float(ckpt_data.get('elapsed_time_seconds', 0.0))
-
-        taxon_name = params.get('taxon_name', 'Saved Taxon')
-        region_name = params.get('region_name', 'Saved Region')
-        countries_list = params.get('countries_list', [])
-        bor_selected = params.get('bor_selected', 'ALL')
-        dataset_key = params.get('dataset_key', None)
-        coord_filter = params.get('coord_filter', 'ALL')
-        generate_coords = params.get('generate_coords', False)
-
-        print('\n==================================================')
-        print(' RESTORED WORKFLOW PARAMETERS')
-        print('==================================================')
-        print(f'  - Taxonomic Group: {taxon_name}')
-        print(f'  - Surveyed Territory: {region_name}')
-        print(f'  - Basis of Record: {bor_selected}')
-        print(f'  - Dataset Filter: {dataset_key}')
-        print(f'  - Coordinates Filter: {coord_filter}')
-        print(f'  - Generate Supplementary Coordinates CSV: {generate_coords}')
-        print(f'  - Species Processed So Far: {len(processed_keys)} / {len(species_keys)}')
-
-        process_species_batch(
-            session=session,
-            species_keys=species_keys,
-            region_name=region_name,
-            countries=countries_list,
-            bor_selected=bor_selected,
-            dataset_key=dataset_key,
-            coord_filter=coord_filter,
-            generate_coords=generate_coords,
-            output_dir=output_dir,
-            user_email=user_email,
-            taxon_name=taxon_name,
-            max_workers=4,
-            request_delay=0.2,
-            initial_processed_keys=processed_keys,
-            previous_elapsed_time=previous_elapsed_time
-        )
-        return
-
-    # Normal Mode: Interactive Setup
-    # Step 1: Session & User-Agent Setup
     session, user_email = setup_session_and_credentials()
 
-    # Step 2: Menus Selection
-    taxon_key, taxon_name = select_taxonomic_group()
-    region_name, countries_list = select_geographic_region()
+    taxon_keys, taxon_name = select_taxonomic_group(session)
+    region_name, countries_list = select_geographic_region(session)
     bor_selected = select_basis_of_record()
-    dataset_key = select_dataset_filter()
     coord_filter = select_coordinates_filter()
-    generate_coords = select_supplementary_mapping_file()
+    generate_supp, supp_fields, supp_preset_name = select_supplementary_csv_preset(session)
 
-    # Step 3: Fetch Species Inventory
-    species_keys = fetch_species_inventory(session, taxon_key, countries_list, bor_selected, dataset_key, coord_filter)
+    species_keys = fetch_species_inventory(session, taxon_keys, countries_list, bor_selected, coord_filter)
 
     if not species_keys:
         print('[WARNING] No species found matching the selected criteria. Exiting workflow.')
         return
 
-    # Step 4: Confirmation Prompt before starting batch processing & output generation
-    proceed = confirm_execution_start(len(species_keys), output_dir)
-    if proceed == 'cancel':
-        print('[INFO] Execution cancelled by user. Exiting without generating output files.')
-        return
-    elif proceed == 'save_later':
-        # Save initial checkpoint and exit
-        checkpoint_json = os.path.join(output_dir, 'gbiflow_checkpoint.json')
-        try:
-            with open(checkpoint_json, 'w', encoding='utf-8') as f:
-                json.dump({
-                    'processed_keys': [],
-                    'total_species_keys': species_keys,
-                    'parameters': {
-                        'taxon_key': taxon_key,
-                        'taxon_name': taxon_name,
-                        'region_name': region_name,
-                        'countries_list': countries_list,
-                        'bor_selected': bor_selected,
-                        'dataset_key': dataset_key,
-                        'coord_filter': coord_filter,
-                        'generate_coords': generate_coords
-                    },
-                    'elapsed_time_seconds': 0,
-                    'timestamp': datetime.now().isoformat()
-                }, f)
-            print(f'[CHECKPOINT] Initial checkpoint saved to {checkpoint_json}. You can resume execution anytime!')
-        except Exception as e:
-            print(f'[WARNING] Failed to save checkpoint: {e}')
-        return
-
-    # Step 5: Parallel Extraction and Output File Writing
     process_species_batch(
         session=session,
         species_keys=species_keys,
         region_name=region_name,
         countries=countries_list,
         bor_selected=bor_selected,
-        dataset_key=dataset_key,
         coord_filter=coord_filter,
-        generate_coords=generate_coords,
+        generate_supp=generate_supp,
+        supp_fields=supp_fields,
         output_dir=output_dir,
         user_email=user_email,
         taxon_name=taxon_name,
