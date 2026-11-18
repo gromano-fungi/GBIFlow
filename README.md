@@ -16,7 +16,7 @@ Developed for researchers, taxonomists, biogeographers, and ecological niche mod
   - **Preset 1 (SDM / MaxEnt)**: Tailored for Species Distribution & Ecological Niche Modeling (`speciesKey`, `species`, `decimalLatitude`, `decimalLongitude`, `coordinateUncertaintyInMeters`, `year`).
   - **Preset 2 (Collections & Spatial Audit)**: Designed for museum/herbaria curators and spatial data auditing (`gbifID`, `species`, `basisOfRecord`, `eventDate`, `countryCode`, `stateProvince`, `locality`, `decimalLatitude`, `decimalLongitude`, `datasetKey`).
   - **Preset 3 (Custom Output Builder)**: Build a custom CSV layout with up to 10 user-defined, API-validated occurrence columns.
-- **Automatic Matrix Chunking (50,000 Rows Limit)**: To prevent file corruption and guarantee instant compatibility with LLMs (NotebookLM / Gemini Notebook), Google Sheets, and Excel, datasets exceeding 50,000 rows are automatically split into sequential files (`gbiflow_results_part1.csv`, `gbiflow_results_part2.csv`, etc.).
+- **Automatic Matrix Chunking (50,000 Rows Limit)**: To prevent file corruption and guarantee instant compatibility with AI tools and LLMs (such as Gemini, Claude, ChatGPT, etc.), Google Sheets, and Excel, datasets exceeding 50,000 rows are automatically split into sequential files (`gbiflow_results_part1.csv`, `gbiflow_results_part2.csv`, etc.).
 - **Parallel Batch Processing**: Multi-threaded extraction (`ThreadPoolExecutor`) with exponential backoff retry strategies to maximize throughput while avoiding rate-limiting.
 - **Incremental Checkpoint Management**: Automatic state persistence (`gbiflow_checkpoint.json`). Interrupted sessions can be resumed from the exact point of stoppage without repeating API queries.
 - **Academic Citation Compliance**: Automatically generates a `gbiflow_citation_metadata.txt` file containing execution parameters, dynamic execution year for GBIF data attribution, and methodology references.
@@ -31,22 +31,22 @@ GBIFlow is available in three tailored formats depending on your technical setup
 No local installation required. Open your Colab notebook and execute the cloud script:
 
 ```python
-%run GBIFlow_v1.0.py
+%run GBIFlow_v1_0.py
 ```
 
 ### 2. Standalone Desktop Executables (No Python Required)
 For users who do not have Python installed on their personal computers:
 1. Go to the **Releases** section of this repository.
 2. Download the version corresponding to your operating system:
-   - **Windows**: Download `GBIFlow_v1.0_Windows.exe`
-   - **macOS**: Download `GBIFlow_v1.0_macOS`
+   - **Windows**: Download `GBIFlow_v1_0_Windows.exe`
+   - **macOS**: Download `GBIFlow_v1_0_macOS`
 3. Double-click the downloaded file. Results will automatically save into your system's **Downloads** folder (`~/Downloads/GBIFlow_Output`).
 
 ### 3. Local Python Execution
 Clone the repository and run the desktop script directly:
 
 ```bash
-python GBIFlow_v1.0_desktop.py
+python GBIFlow_v1_0_desktop.py
 ```
 
 ---
@@ -56,7 +56,7 @@ python GBIFlow_v1.0_desktop.py
 ```text
 +-----------------------------------------------------------------------+
 |                         0. ENVIRONMENT SETUP                          |
-|    Detects OS / Colab -> Configures default output folder (Downloads)   |
+|    Detects OS / Colab -> Configures default output folder (Downloads) |
 +-----------------------------------------------------------------------+
                                    |
                                    v
@@ -108,9 +108,9 @@ All output files are saved into the configured destination folder (`./gbif_outpu
 | Field Header | Description | Example |
 | :--- | :--- | :--- |
 | `speciesKey` | GBIF unique taxonomic identifier | `2877951` |
-| `kingdom` | Taxonomic Kingdom | `Plantae` |
-| `phylum` | Taxonomic Phylum | `Tracheophyta` |
-| `class` | Taxonomic Class | `Magnoliopsida` |
+| `kingdom` | Taxonomic Kingdom | `Fungi` |
+| `phylum` | Taxonomic Phylum | `Basidiomycota` |
+| `class` | Taxonomic Class | `Agaricomycetes` |
 | `order` | Taxonomic Order | `Boletales` |
 | `family` | Taxonomic Family | `Boletaceae` |
 | `genus` | Taxonomic Genus | `Boletus` |
@@ -163,7 +163,7 @@ Execution Date: 2026-11-17 13:25:00 UTC
 Contact Email: [user_contact_email]
 
 WORKFLOW PARAMETERS:
-  - Taxonomic Group: Fungi (taxonKey=5)
+  - Taxonomic Group: Fungi
   - Surveyed Territory: Europe
   - Basis of Record Filter: PRESERVED_SPECIMEN
   - Coordinates Filter: WITH_COORDINATES_ONLY
