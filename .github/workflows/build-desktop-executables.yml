@@ -28,11 +28,22 @@ jobs:
       run: |
         pyinstaller --onefile --console --name=GBIFlow_v1_0_Windows GBIFlow_v1_0_desktop.py
 
+    - name: Calculate SHA-256 Checksum
+      shell: pwsh
+      run: |
+        $hash = (Get-FileHash dist/GBIFlow_v1_0_Windows.exe -Algorithm SHA256).Hash.ToLower()
+        echo "Windows EXE SHA-256: $hash"
+        echo "### 🔒 Security Checksum (SHA-256)" >> $env:GITHUB_STEP_SUMMARY
+        echo "**\`GBIFlow_v1_0_Windows.exe\`**: \`$hash\`" >> $env:GITHUB_STEP_SUMMARY
+        echo "$hash  GBIFlow_v1_0_Windows.exe" > dist/checksums_windows.txt
+
     - name: Upload Windows Executable Artifact
       uses: actions/upload-artifact@v4
       with:
         name: GBIFlow_v1_0_Windows_EXE
-        path: dist/GBIFlow_v1_0_Windows.exe
+        path: |
+          dist/GBIFlow_v1_0_Windows.exe
+          dist/checksums_windows.txt
 
   build-macos:
     name: Build macOS Executable (Native Binary)
@@ -56,8 +67,18 @@ jobs:
       run: |
         pyinstaller --onefile --console --name=GBIFlow_v1_0_macOS GBIFlow_v1_0_desktop.py
 
+    - name: Calculate SHA-256 Checksum
+      run: |
+        HASH=$(shasum -a 256 dist/GBIFlow_v1_0_macOS | awk '{print $1}')
+        echo "macOS Binary SHA-256: $HASH"
+        echo "### 🔒 Security Checksum (SHA-256)" >> $GITHUB_STEP_SUMMARY
+        echo "**\`GBIFlow_v1_0_macOS\`**: \`$HASH\`" >> $GITHUB_STEP_SUMMARY
+        echo "$HASH  GBIFlow_v1_0_macOS" > dist/checksums_macos.txt
+
     - name: Upload macOS Executable Artifact
       uses: actions/upload-artifact@v4
       with:
         name: GBIFlow_v1_0_macOS_Binary
-        path: dist/GBIFlow_v1_0_macOS
+        path: |
+          dist/GBIFlow_v1_0_macOS
+          dist/checksums_macos.txt
