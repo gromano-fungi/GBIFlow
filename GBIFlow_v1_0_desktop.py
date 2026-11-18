@@ -4,7 +4,7 @@
 # ==============================================================================
 # SCRIPT METADATA & ACADEMIC CITATION REFERENCE
 # ==============================================================================
-# Script Name: GBIFlow_v1_0_desktop.py
+# Script Name: GBIFlow_v1.0_desktop.py
 # Version: 1.0
 # License: MIT License
 #
@@ -755,6 +755,10 @@ WORKFLOW PARAMETERS:
 
 HOW TO CITE THIS WORKFLOW & METHODOLOGY:
   Romano, G.M. & Pérez Gorjón, S. {exec_year}. GBIFlow: An interactive Python workflow for reproducible biodiversity inventorying and spatial data extraction. Journal X(X): xx-xx. DOI:
+
+DISCLAIMER:
+  GBIFlow is an independent, community-developed open-source workflow and is not
+  officially affiliated with, maintained by, or endorsed by the GBIF Secretariat.
 
 RECOMMENDED GBIF DATA CITATION STANDARD:
   GBIF.org ({exec_year}), GBIF Occurrence API Download.
