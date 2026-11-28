@@ -1578,7 +1578,7 @@ class GBIFlowGUIApp(tk.Tk):
         self.btn_next_exec.configure(text=self._get_str('btn_next_exec'))
 
         self.btn_start.configure(text=self._get_str('btn_start'))
-        self.btn_open.configure(text=self._get_str('btn_open'))
+        self.btn_open_folder.configure(text=self._get_str('btn_open'))
         self.status_frame.configure(text=self._get_str('proc_status'))
         self.console_frame.configure(text=self._get_str('console_title'))
 
