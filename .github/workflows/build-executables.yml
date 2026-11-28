@@ -1,0 +1,107 @@
+name: Build GBIFlow Executables (Windows & macOS - App & Console)
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    name: Build Windows Executables (.exe)
+    runs-on: windows-latest
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install pyinstaller requests urllib3
+
+    - name: Build Windows App Executable (GUI)
+      run: |
+        pyinstaller --onefile --noconsole --name=GBIFlow_App_Windows GBIFlow_v1_0_app.py
+
+    - name: Build Windows Console Executable (Terminal)
+      run: |
+        pyinstaller --onefile --console --name=GBIFlow_Console_Windows GBIFlow_v1_0_console.py
+
+    - name: Calculate SHA-256 Checksums
+      shell: pwsh
+      run: |
+        $hash_app = (Get-FileHash dist/GBIFlow_App_Windows.exe -Algorithm SHA256).Hash.ToLower()
+        $hash_console = (Get-FileHash dist/GBIFlow_Console_Windows.exe -Algorithm SHA256).Hash.ToLower()
+        
+        Write-Host "Windows App SHA-256: $hash_app"
+        Write-Host "Windows Console SHA-256: $hash_console"
+        
+        Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value "### 🔒 Windows Executables Checksums (SHA-256)"
+        Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value "**GBIFlow_App_Windows.exe** (Interfaz Gráfica): `$hash_app`"
+        Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value "**GBIFlow_Console_Windows.exe** (Consola/Terminal): `$hash_console`"
+        
+        Set-Content -Path dist/checksums_windows.txt -Value "$hash_app  GBIFlow_App_Windows.exe`n$hash_console  GBIFlow_Console_Windows.exe"
+
+    - name: Upload Windows Executables Artifacts
+      uses: actions/upload-artifact@v4
+      with:
+        name: GBIFlow_Windows_Executables
+        path: |
+          dist/GBIFlow_App_Windows.exe
+          dist/GBIFlow_Console_Windows.exe
+          dist/checksums_windows.txt
+
+  build-macos:
+    name: Build macOS Executables (Native Binaries)
+    runs-on: macos-latest
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install pyinstaller requests urllib3
+
+    - name: Build macOS App Executable (GUI)
+      run: |
+        pyinstaller --onefile --windowed --name=GBIFlow_App_macOS GBIFlow_v1_0_app.py
+
+    - name: Build macOS Console Executable (Terminal)
+      run: |
+        pyinstaller --onefile --console --name=GBIFlow_Console_macOS GBIFlow_v1_0_console.py
+
+    - name: Calculate SHA-256 Checksums
+      run: |
+        HASH_APP=$(shasum -a 256 dist/GBIFlow_App_macOS.app/Contents/MacOS/GBIFlow_App_macOS 2>/dev/null || shasum -a 256 dist/GBIFlow_App_macOS | awk '{print $1}')
+        HASH_CONSOLE=$(shasum -a 256 dist/GBIFlow_Console_macOS | awk '{print $1}')
+        
+        echo "macOS App SHA-256: $HASH_APP"
+        echo "macOS Console SHA-256: $HASH_CONSOLE"
+        
+        echo "### 🔒 macOS Executables Checksums (SHA-256)" >> $GITHUB_STEP_SUMMARY
+        echo "**GBIFlow_App_macOS** (Interfaz Gráfica): `$HASH_APP`" >> $GITHUB_STEP_SUMMARY
+        echo "**GBIFlow_Console_macOS** (Consola/Terminal): `$HASH_CONSOLE`" >> $GITHUB_STEP_SUMMARY
+        
+        echo "$HASH_APP  GBIFlow_App_macOS" > dist/checksums_macos.txt
+        echo "$HASH_CONSOLE  GBIFlow_Console_macOS" >> dist/checksums_macos.txt
+
+    - name: Upload macOS Executables Artifacts
+      uses: actions/upload-artifact@v4
+      with:
+        name: GBIFlow_macOS_Executables
+        path: |
+          dist/GBIFlow_App_macOS*
+          dist/GBIFlow_Console_macOS
+          dist/checksums_macos.txt
