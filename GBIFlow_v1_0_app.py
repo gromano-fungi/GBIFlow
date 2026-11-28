@@ -164,6 +164,15 @@ LANG_STRINGS = {
         'btn_open': '📁 Open Output Folder',
         'proc_status': ' Process Status ',
         'status_idle': 'Status: Waiting to start parameters.',
+        'status_auth': 'Status: Authenticating with GBIF API...',
+        'status_auth_err': 'Status: Authentication error.',
+        'status_taxon_err': 'Status: Invalid custom taxon.',
+        'status_iso_err': 'Status: Invalid ISO country codes.',
+        'status_inventory': 'Status: Fetching species inventory...',
+        'status_no_results': 'Status: No species results found.',
+        'status_proc': 'Status: Processing',
+        'status_done': 'Status: Process completed successfully! 🎉',
+        'status_crit_err': 'Status: Critical error.',
         'console_title': ' Output Logs (Console) ',
         'ph_taxon': 'E.g. Pinus or 212',
         'ph_iso': 'E.g. MX, ES, US',
@@ -242,6 +251,15 @@ LANG_STRINGS = {
         'btn_open': '📁 Abrir Carpeta de Salida',
         'proc_status': ' Estado del Proceso ',
         'status_idle': 'Estado: En espera de iniciar parámetros.',
+        'status_auth': 'Estado: Autenticando con GBIF API...',
+        'status_auth_err': 'Estado: Error de autenticación.',
+        'status_taxon_err': 'Estado: Error en taxón personalizado.',
+        'status_iso_err': 'Estado: Error en códigos ISO de país.',
+        'status_inventory': 'Estado: Obteniendo inventario de especies...',
+        'status_no_results': 'Estado: Sin resultados de especies.',
+        'status_proc': 'Estado: Procesando',
+        'status_done': 'Estado: ¡Proceso completado exitosamente! 🎉',
+        'status_crit_err': 'Estado: Error crítico.',
         'console_title': ' Registro de Salida (Console Logs) ',
         'ph_taxon': 'Ej. Pinus o 212',
         'ph_iso': 'Ej. MX, ES, US',
@@ -320,6 +338,15 @@ LANG_STRINGS = {
         'btn_open': '📁 Ausgabeordner öffnen',
         'proc_status': ' Prozessstatus ',
         'status_idle': 'Status: Warten auf Parameterstart.',
+        'status_auth': 'Status: Authentifizierung mit GBIF API...',
+        'status_auth_err': 'Status: Authentifizierungsfehler.',
+        'status_taxon_err': 'Status: Ungültiges benutzerdefiniertes Taxon.',
+        'status_iso_err': 'Status: Ungültige ISO-Ländercodes.',
+        'status_inventory': 'Status: Arteninventar wird abgerufen...',
+        'status_no_results': 'Status: Keine Artenergebnisse gefunden.',
+        'status_proc': 'Status: Verarbeite',
+        'status_done': 'Status: Prozess erfolgreich abgeschlossen! 🎉',
+        'status_crit_err': 'Status: Kritischer Fehler.',
         'console_title': ' Ausgabeprotokoll (Konsole) ',
         'ph_taxon': 'Z.B. Pinus oder 212',
         'ph_iso': 'Z.B. MX, ES, US',
@@ -398,6 +425,15 @@ LANG_STRINGS = {
         'btn_open': '📁 Abrir Pasta de Saída',
         'proc_status': ' Status do Processo ',
         'status_idle': 'Status: Aguardando início dos parâmetros.',
+        'status_auth': 'Status: Autenticando na API do GBIF...',
+        'status_auth_err': 'Status: Erro de autenticação.',
+        'status_taxon_err': 'Status: Táxon personalizado inválido.',
+        'status_iso_err': 'Status: Códigos ISO de país inválidos.',
+        'status_inventory': 'Status: Obtendo inventário de espécies...',
+        'status_no_results': 'Status: Nenhuma espécie encontrada.',
+        'status_proc': 'Status: Processando',
+        'status_done': 'Status: Processo concluído com sucesso! 🎉',
+        'status_crit_err': 'Status: Erro crítico.',
         'console_title': ' Logs de Saída (Console) ',
         'ph_taxon': 'Ex. Pinus ou 212',
         'ph_iso': 'Ex. MX, ES, US',
@@ -435,13 +471,13 @@ LANG_STRINGS = {
         'tab_bio': '🧬 Filtres Biologiques',
         'tab_exec': '🚀 Exécution & Console',
         'sec1_title': ' 1. Identifiants GBIF & Dossier de Sortie ',
-        'lbl_user': 'Nom d\'utilisateur GBIF:',
+        'lbl_user': "Nom d'utilisateur GBIF:",
         'lbl_pass': 'Mot de passe GBIF:',
         'lbl_email': 'E-mail Enregistré:',
         'lbl_outdir': 'Dossier de Sortie:',
         'btn_browse': '📁 Parcourir...',
         'chk_auto_subfolder': "Créer sous-dossier automatique 'taxon_region'",
-        'sec_lang_title': ' 2. Langue de l\'Application ',
+        'sec_lang_title': " 2. Langue de l'Application ",
         'lbl_lang': 'Sélectionner la Langue:',
         'sec_theme_title': ' 3. Thème de Couleur ',
         'lbl_theme': 'Thème de Couleur:',
@@ -449,7 +485,7 @@ LANG_STRINGS = {
         'theme_dark': 'Sombre',
         'theme_system': 'Système par Défaut',
         'sec_info_title': ' 4. Informations, Citation & Licence ',
-        'disclaimer': '📌 Avertissement: GBIFlow est un outil indépendant open-source et n\'est pas affilié officiellement au GBIF.',
+        'disclaimer': "📌 Avertissement: GBIFlow est un outil indépendant open-source et n'est pas affilié officiellement au GBIF.",
         'citation': '📖 Citation: Romano, G.M. (2026). GBIFlow: An interactive Python workflow for reproducible biodiversity inventorying and spatial data extraction.',
         'btn_gbif': '🌐 Site Officiel GBIF.org',
         'btn_github': '💻 Dépôt GitHub GBIFlow',
@@ -457,25 +493,34 @@ LANG_STRINGS = {
         'btn_next_bio': 'Aller aux Filtres Biologiques ➔',
         'msg_cfg_saved': '✔ Paramètres enregistrés avec succès!',
         'sec2_title': ' Filtres Biologiques, Spatiaux & Aperçu Photo ',
-        'photo_title': ' 📷 Échantillon d\'Espèce (Photo GBIF / iNat) ',
+        'photo_title': " 📷 Échantillon d'Espèce (Photo GBIF / iNat) ",
         'photo_placeholder': 'Aperçu photo\n(Chargé lors de la validation)',
         'lbl_taxon_group': 'Groupe Taxonomique:',
         'lbl_geo_region': 'Région Géographique:',
-        'lbl_basis_of_record': 'Base de l\'Enregistrement:',
+        'lbl_basis_of_record': "Base de l'Enregistrement:",
         'lbl_coord_filter': 'Filtre de Coordonnées:',
         'sec3_title': ' Jeu de Données CSV Supplémentaire ',
         'lbl_supp_format': 'Format Supplémentaire:',
         'btn_validate': '🔍 Valider les Filtres',
-        'btn_next_exec': 'Continuer vers l\'Exécution ➔',
-        'msg_validating': '🔍 Validation des filtres via l\'API GBIF...',
+        'btn_next_exec': "Continuer vers l'Exécution ➔",
+        'msg_validating': "🔍 Validation des filtres via l'API GBIF...",
         'msg_valid_all': '✔ Tous les filtres sont validés avec succès',
         'msg_invalid_both': '⚠️ Vérifier les filtres taxon et région',
         'msg_invalid_taxon': '⚠️ Vérifier le filtre de groupe taxonomique',
         'msg_invalid_region': '⚠️ Vérifier le filtre de région géographique',
-        'btn_start': '▶ Démarrer l\'Exécution GBIFlow',
+        'btn_start': "▶ Démarrer l'Exécution GBIFlow",
         'btn_open': '📁 Ouvrir Dossier de Sortie',
         'proc_status': ' État du Processus ',
         'status_idle': 'État: En attente des paramètres.',
+        'status_auth': "Statut: Authentification avec l'API GBIF...",
+        'status_auth_err': "Statut: Erreur d'authentification.",
+        'status_taxon_err': 'Statut: Taxon personnalisé invalide.',
+        'status_iso_err': 'Statut: Codes ISO de pays invalides.',
+        'status_inventory': "Statut: Récupération de l'inventaire des espèces...",
+        'status_no_results': "Statut: Aucun résultat d'espèce trouvé.",
+        'status_proc': 'Statut: Traitement de',
+        'status_done': 'Statut: Processus terminé avec succès ! 🎉',
+        'status_crit_err': 'Statut: Erreur critique.',
         'console_title': ' Journaux de Sortie (Console) ',
         'ph_taxon': 'Ex. Pinus ou 212',
         'ph_iso': 'Ex. MX, ES, US',
@@ -554,6 +599,15 @@ LANG_STRINGS = {
         'btn_open': '📁 打开输出文件夹',
         'proc_status': ' 进程状态 ',
         'status_idle': '状态：等待启动参数。',
+        'status_auth': '状态：正在通过 GBIF API 进行身份验证...',
+        'status_auth_err': '状态：身份验证错误。',
+        'status_taxon_err': '状态：自定义分类群无效。',
+        'status_iso_err': '状态：ISO 国家代码无效。',
+        'status_inventory': '状态：正在获取物种清单...',
+        'status_no_results': '状态：未找到物种结果。',
+        'status_proc': '状态：正在处理',
+        'status_done': '状态：处理成功完成！ 🎉',
+        'status_crit_err': '状态：严重错误。',
         'console_title': ' 输出日志 (控制台) ',
         'ph_taxon': '例如 Pinus 或 212',
         'ph_iso': '例如 MX, ES, US',
@@ -632,6 +686,15 @@ LANG_STRINGS = {
         'btn_open': '📁 出力フォルダを開く',
         'proc_status': ' プロセスステータス ',
         'status_idle': 'ステータス: パラメータ開始待ち。',
+        'status_auth': 'ステータス: GBIF APIで認証中...',
+        'status_auth_err': 'ステータス: 認証エラー。',
+        'status_taxon_err': 'ステータス: 無効なカスタム分類群。',
+        'status_iso_err': 'ステータス: 無効なISO国コード。',
+        'status_inventory': 'ステータス: 種インベントリを取得中...',
+        'status_no_results': 'ステータス: 種の結果が見つかりません。',
+        'status_proc': 'ステータス: 処理中',
+        'status_done': 'ステータス: 処理が正常に完了しました！ 🎉',
+        'status_crit_err': 'ステータス: 致命的なエラー。',
         'console_title': ' 出力ログ (コンソール) ',
         'ph_taxon': '例: Pinus または 212',
         'ph_iso': '例: MX, ES, US',
@@ -710,6 +773,15 @@ LANG_STRINGS = {
         'btn_open': '📁 आउटपुट फ़ोल्डर खोलें',
         'proc_status': ' प्रक्रिया स्थिति ',
         'status_idle': 'स्थिति: पैरामीटर प्रारंभ की प्रतीक्षा में।',
+        'status_auth': 'स्थिति: GBIF API से प्रमाणीकृत किया जा रहा है...',
+        'status_auth_err': 'स्थिति: प्रमाणीकरण त्रुटि।',
+        'status_taxon_err': 'स्थिति: अमान्य कस्टम टैक्सोन।',
+        'status_iso_err': 'स्थिति: अमान्य ISO देश कोड।',
+        'status_inventory': 'स्थिति: प्रजाति सूची प्राप्त की जा रही है...',
+        'status_no_results': 'स्थिति: कोई प्रजाति परिणाम नहीं मिला।',
+        'status_proc': 'स्थिति: संसाधित किया जा रहा है',
+        'status_done': 'स्थिति: प्रक्रिया सफलतापूर्वक पूरी हुई! 🎉',
+        'status_crit_err': 'स्थिति: गंभीर त्रुटि।',
         'console_title': ' आउटपुट लॉग (कंसोल) ',
         'ph_taxon': 'जैसे Pinus या 212',
         'ph_iso': 'जैसे MX, ES, US',
@@ -740,7 +812,6 @@ LANG_STRINGS = {
         ]
     }
 }
-
 def sanitize_folder_name(name_str):
     nfkd = unicodedata.normalize('NFKD', str(name_str))
     no_accent = "".join([c for c in nfkd if not unicodedata.combining(c)])
@@ -1876,7 +1947,7 @@ class GBIFlowGUIApp(tk.Tk):
         os.makedirs(final_output_dir, exist_ok=True)
 
         self.btn_start.configure(state="disabled")
-        self.lbl_status.configure(text="Estado: Autenticando con GBIF API...")
+        self.lbl_status.configure(text=self._get_str('status_auth'))
         self.progressbar['value'] = 0
         self.is_running = True
 
@@ -1907,7 +1978,7 @@ class GBIFlowGUIApp(tk.Tk):
             resp = session.get(login_url, auth=(gbif_user, gbif_pass), timeout=15)
             if resp.status_code != 200:
                 self.log("[ERROR] User, password or registed e-mail incorrect")
-                self.lbl_status.configure(text="Estado: Error de autenticación.")
+                self.lbl_status.configure(text=self._get_str('status_auth_err'))
                 self.btn_start.configure(state="normal")
                 self.is_running = False
                 return
@@ -1916,7 +1987,7 @@ class GBIFlowGUIApp(tk.Tk):
             reg_email = user_info.get('email', '')
             if not reg_email or reg_email.lower() != user_email.lower():
                 self.log("[ERROR] User, password or registed e-mail incorrect")
-                self.lbl_status.configure(text="Estado: Error de autenticación.")
+                self.lbl_status.configure(text=self._get_str('status_auth_err'))
                 self.btn_start.configure(state="normal")
                 self.is_running = False
                 return
@@ -1931,7 +2002,7 @@ class GBIFlowGUIApp(tk.Tk):
                 is_valid, key_val, desc_msg = validate_gbif_taxon(session, raw_t)
                 if not is_valid:
                     self.log(f"[ERROR] Taxón inválido: {desc_msg}")
-                    self.lbl_status.configure(text="Estado: Error en taxón personalizado.")
+                    self.lbl_status.configure(text=self._get_str('status_taxon_err'))
                     self.btn_start.configure(state="normal")
                     self.is_running = False
                     return
@@ -1953,7 +2024,7 @@ class GBIFlowGUIApp(tk.Tk):
                         self.log(f"[WARNING] Código ISO ignorado: {desc_msg}")
                 if not valid_isos:
                     self.log("[ERROR] No se ingresaron códigos ISO de país válidos.")
-                    self.lbl_status.configure(text="Estado: Error en códigos ISO.")
+                    self.lbl_status.configure(text=self._get_str('status_iso_err'))
                     self.btn_start.configure(state="normal")
                     self.is_running = False
                     return
@@ -1986,24 +2057,24 @@ class GBIFlowGUIApp(tk.Tk):
                 supp_fields = validated_fields
 
             # 3. Fetch Inventory
-            self.lbl_status.configure(text="Estado: Obteniendo inventario de especies...")
+            self.lbl_status.configure(text=self._get_str('status_inventory'))
             species_keys = fetch_species_inventory(session, taxon_keys, countries_list, bor_selected, coord_filter, log_callback=self.log)
 
             if not species_keys:
                 self.log("[WARNING] No se encontraron especies para los criterios seleccionados.")
-                self.lbl_status.configure(text="Estado: Sin resultados.")
+                self.lbl_status.configure(text=self._get_str('status_no_results'))
                 self.btn_start.configure(state="normal")
                 self.is_running = False
                 return
 
             # 4. Process Batch with Progress Updates
             self.log(f"[INFO] Procesando {len(species_keys)} especies en paralelo...")
-            self.lbl_status.configure(text=f"Estado: Procesando 0/{len(species_keys)} especies...")
+            self.lbl_status.configure(text=f"{self._get_str('status_proc')} {processed_count}/{total_total} ({pct:.1f}%)...", foreground="#0284C7")
 
             # Execute batch processing internally
             self._process_batch_gui(session, species_keys, region_name, countries_list, bor_selected, coord_filter, generate_supp, supp_fields, output_dir, user_email, taxon_name)
 
-            self.lbl_status.configure(text="Estado: ¡Proceso completado exitosamente! 🎉")
+            self.lbl_status.configure(text=self._get_str('status_done'))
             self.log("\n==================================================")
             self.log(" 🎉 PROCESO COMPLETADO EXITOSAMENTE")
             self.log(f" Total especies procesadas: {len(species_keys)}")
@@ -2012,7 +2083,7 @@ class GBIFlowGUIApp(tk.Tk):
 
         except Exception as e:
             self.log(f"[CRITICAL ERROR] Ocurrió un error inesperado: {e}")
-            self.lbl_status.configure(text="Estado: Error crítico.")
+            self.lbl_status.configure(text=self._get_str('status_crit_err'))
         finally:
             self.btn_start.configure(state="normal")
             self.is_running = False
