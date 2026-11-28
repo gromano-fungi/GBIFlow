@@ -42,8 +42,8 @@ jobs:
         Write-Host "Windows Console SHA-256: $hash_console"
         
         Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value "### 🔒 Windows Executables Checksums (SHA-256)"
-        Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value "**GBIFlow_App_Windows.exe** (Interfaz Gráfica): `$hash_app`"
-        Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value "**GBIFlow_Console_Windows.exe** (Consola/Terminal): `$hash_console`"
+        Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value "**GBIFlow_App_Windows.exe** (Interfaz Grafica): $hash_app"
+        Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value "**GBIFlow_Console_Windows.exe** (Consola y Terminal): $hash_console"
         
         Set-Content -Path dist/checksums_windows.txt -Value "$hash_app  GBIFlow_App_Windows.exe`n$hash_console  GBIFlow_Console_Windows.exe"
 
@@ -91,8 +91,8 @@ jobs:
         echo "macOS Console SHA-256: $HASH_CONSOLE"
         
         echo "### 🔒 macOS Executables Checksums (SHA-256)" >> $GITHUB_STEP_SUMMARY
-        echo "**GBIFlow_App_macOS** (Interfaz Gráfica): `$HASH_APP`" >> $GITHUB_STEP_SUMMARY
-        echo "**GBIFlow_Console_macOS** (Consola/Terminal): `$HASH_CONSOLE`" >> $GITHUB_STEP_SUMMARY
+        echo "**GBIFlow_App_macOS** (Interfaz Grafica): $HASH_APP" >> $GITHUB_STEP_SUMMARY
+        echo "**GBIFlow_Console_macOS** (Consola y Terminal): $HASH_CONSOLE" >> $GITHUB_STEP_SUMMARY
         
         echo "$HASH_APP  GBIFlow_App_macOS" > dist/checksums_macos.txt
         echo "$HASH_CONSOLE  GBIFlow_Console_macOS" >> dist/checksums_macos.txt
