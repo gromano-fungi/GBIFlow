@@ -1169,6 +1169,7 @@ class GBIFlowGUIApp(tk.Tk):
         self._load_saved_config()
 
         self._create_widgets()
+        self._apply_language_strings()
         self._apply_theme_colors()
         self.after(100, self._process_log_queue)
 
@@ -1549,6 +1550,13 @@ class GBIFlowGUIApp(tk.Tk):
         self.sec_theme.configure(text=self._get_str('sec_theme_title'))
         self.lbl_theme.configure(text=self._get_str('lbl_theme'))
 
+        c_theme = self.combo_theme.current()
+        self.combo_theme.configure(values=[self._get_str('theme_light'), self._get_str('theme_dark'), self._get_str('theme_system')])
+        if c_theme >= 0:
+            self.combo_theme.current(c_theme)
+        else:
+            self.combo_theme.set(self._get_str('theme_' + self.current_theme.lower()))
+
         self.sec_info.configure(text=self._get_str('sec_info_title'))
         self.lbl_disc.configure(text=self._get_str('disclaimer'))
         self.lbl_cit.configure(text=self._get_str('citation'))
@@ -1612,10 +1620,10 @@ class GBIFlowGUIApp(tk.Tk):
             self._save_config()
 
     def _on_theme_change(self, event):
-        sel_theme = self.combo_theme.get()
-        if sel_theme == self._get_str('theme_light'):
+        idx = self.combo_theme.current()
+        if idx == 0:
             self.current_theme = 'Light'
-        elif sel_theme == self._get_str('theme_dark'):
+        elif idx == 1:
             self.current_theme = 'Dark'
         else:
             self.current_theme = 'System'
