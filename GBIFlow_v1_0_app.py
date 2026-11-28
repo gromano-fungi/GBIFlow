@@ -102,7 +102,6 @@ SUPP_PRESETS = {
     'Personalizado (Ingresar nombres de campos Darwin Core)': (True, [], 'Custom')
 }
 
-# Language translations dictionary
 LANGUAGES = {
     'English (Default)': 'en',
     'Español': 'es',
@@ -597,14 +596,14 @@ class GBIFlowGUIApp(tk.Tk):
         info_grid.columnconfigure(0, weight=3)
         info_grid.columnconfigure(1, weight=1)
 
-        # Left Info Text
+        # Left Info Text (INT FONT SIZES 8, 9 TO PREVENT TCL FLOAT ERROR)
         left_info = ttk.Frame(info_grid)
         left_info.grid(row=0, column=0, sticky="nsew", padx=5)
 
         lbl_disc = ttk.Label(
             left_info, 
             text="📌 Disclaimer: GBIFlow is an independent open-source tool and is not officially affiliated with, maintained by, or endorsed by the GBIF Secretariat.",
-            wraplength=520, justify=tk.LEFT, font=('Segoe UI', 8.5, 'italic'), foreground="#555555"
+            wraplength=520, justify=tk.LEFT, font=('Segoe UI', 8, 'italic'), foreground="#555555"
         )
         lbl_disc.pack(anchor=tk.W, pady=(0, 6))
 
