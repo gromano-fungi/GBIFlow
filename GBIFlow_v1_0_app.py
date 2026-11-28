@@ -228,6 +228,348 @@ LANG_STRINGS = {
         'ph_taxon': 'Ej. Pinus o 212',
         'ph_iso': 'Ej. MX, ES, US',
         'ph_fields': 'Campos separados por coma (ej: elevation, recordedBy, sex)'
+    },
+    'de': {
+        'title': 'GBIFlow v1.0 — Desktop Biodiversitäts-Workflow (GUI)',
+        'header_title': '🌿 GBIFlow v1.0 — Desktop-Workflow',
+        'header_sub': 'Reproduzierbare Biodiversitätsinventarisierung und räumliche Datenextraktion via GBIF API',
+        'tab_gen': '⚙️ Allgemeine Einstellungen',
+        'tab_bio': '🧬 Biologische Filter',
+        'tab_exec': '🚀 Ausführung & Konsole',
+        'sec1_title': ' 1. GBIF Zugangsdaten & Ausgabeordner ',
+        'lbl_user': 'GBIF Benutzername:',
+        'lbl_pass': 'GBIF Passwort:',
+        'lbl_email': 'Registrierte E-Mail:',
+        'lbl_outdir': 'Ausgabeordner:',
+        'btn_browse': '📁 Durchsuchen...',
+        'chk_auto_subfolder': "Automatisch Unterordner 'Taxon_Region' erstellen (z.B. Plantae_Lateinamerika)",
+        'sec_lang_title': ' 2. Sprache der Anwendung ',
+        'lbl_lang': 'Sprache auswählen:',
+        'sec_theme_title': ' 3. Farbschema ',
+        'lbl_theme': 'Farbthema:',
+        'theme_light': 'Hell',
+        'theme_dark': 'Dunkel',
+        'theme_system': 'Systemstandard',
+        'theme_custom': 'Benutzerdefiniert',
+        'btn_bg_color': '🎨 Hintergrundfarbe',
+        'btn_fg_color': '🎨 Schriftfarbe',
+        'sec_info_title': ' 4. Information, Zitation & Lizenz ',
+        'disclaimer': '📌 Hinweis: GBIFlow ist ein unabhängiges Open-Source-Tool und steht in keiner offiziellen Verbindung zu GBIF.',
+        'citation': '📖 Zitation: Romano, G.M. (2026). GBIFlow: An interactive Python workflow for reproducible biodiversity inventorying and spatial data extraction.',
+        'btn_gbif': '🌐 GBIF.org',
+        'btn_github': '💻 GitHub Repository',
+        'btn_save_cfg': '💾 Einstellungen speichern',
+        'btn_next_bio': 'Weiter zu Biologischen Filtern ➔',
+        'msg_cfg_saved': '✔ Einstellungen erfolgreich gespeichert!',
+        'sec2_title': ' Biologische, Räumliche Filter & Fotovorschau ',
+        'photo_title': ' 📷 Arten-Fotoprobe (GBIF / iNat Foto) ',
+        'photo_placeholder': 'Fotovorschau\n(Wird bei Validierung geladen)',
+        'lbl_taxon_group': 'Taxonomische Gruppe:',
+        'lbl_geo_region': 'Geografische Region:',
+        'lbl_basis_of_record': 'Datensatzbasis:',
+        'lbl_coord_filter': 'Koordinaten-Filter:',
+        'sec3_title': ' Zusätzlicher CSV-Datensatz ',
+        'lbl_supp_format': 'Zusatzformat:',
+        'btn_validate': '🔍 Filter validieren',
+        'btn_next_exec': 'Weiter zum Ausführungsbildschirm ➔',
+        'msg_validating': '🔍 Validierung der Filter über die GBIF API...',
+        'msg_valid_all': '✔ Alle Filter erfolgreich validiert',
+        'msg_invalid_both': '⚠️ Taxon- und Regio-Filter prüfen',
+        'msg_invalid_taxon': '⚠️ Taxonomischen Gruppenfilter prüfen',
+        'msg_invalid_region': '⚠️ Geografischen Regionenfilter prüfen',
+        'btn_start': '▶ GBIFlow Ausführung starten',
+        'btn_open': '📁 Ausgabeordner öffnen',
+        'proc_status': ' Prozessstatus ',
+        'status_idle': 'Status: Warten auf Parameterstart.',
+        'console_title': ' Ausgabeprotokoll (Konsole) ',
+        'ph_taxon': 'Z.B. Pinus oder 212',
+        'ph_iso': 'Z.B. MX, ES, US',
+        'ph_fields': 'Kommagetrennte Felder (z.B. elevation, recordedBy, sex)'
+    },
+    'pt': {
+        'title': 'GBIFlow v1.0 — Fluxo de Biodiversidade para Desktop (GUI)',
+        'header_title': '🌿 GBIFlow v1.0 — Fluxo de Trabalho Desktop',
+        'header_sub': 'Inventariação reprodutível de biodiversidade e extração de dados espaciais via API GBIF',
+        'tab_gen': '⚙️ Configurações Gerais',
+        'tab_bio': '🧬 Filtros Biológicos',
+        'tab_exec': '🚀 Execução e Console',
+        'sec1_title': ' 1. Credenciais GBIF e Diretório de Saída ',
+        'lbl_user': 'Usuário GBIF:',
+        'lbl_pass': 'Senha GBIF:',
+        'lbl_email': 'E-mail Registrado:',
+        'lbl_outdir': 'Diretório de Saída:',
+        'btn_browse': '📁 Procurar...',
+        'chk_auto_subfolder': "Criar subpasta automática 'taxon_regiao' (ex. Plantae_AmericaLatina)",
+        'sec_lang_title': ' 2. Idioma do Aplicativo ',
+        'lbl_lang': 'Selecionar Idioma:',
+        'sec_theme_title': ' 3. Esquema de Cores ',
+        'lbl_theme': 'Tema de Cor:',
+        'theme_light': 'Claro',
+        'theme_dark': 'Escuro',
+        'theme_system': 'Padrão do Sistema',
+        'theme_custom': 'Personalizado',
+        'btn_bg_color': '🎨 Cor de Fundo',
+        'btn_fg_color': '🎨 Cor do Texto',
+        'sec_info_title': ' 4. Informações, Citação e Licença ',
+        'disclaimer': '📌 Aviso: GBIFlow é uma ferramenta independente de código aberto e não possui afiliação oficial com o GBIF.',
+        'citation': '📖 Citação: Romano, G.M. (2026). GBIFlow: An interactive Python workflow for reproducible biodiversity inventorying and spatial data extraction.',
+        'btn_gbif': '🌐 GBIF.org',
+        'btn_github': '💻 Repositório GitHub',
+        'btn_save_cfg': '💾 Salvar Configurações',
+        'btn_next_bio': 'Ir para Filtros Biológicos ➔',
+        'msg_cfg_saved': '✔ Configurações salvas com sucesso!',
+        'sec2_title': ' Filtros Biológicos, Espaciais e Amostra de Foto ',
+        'photo_title': ' 📷 Amostra de Espécie (Foto GBIF / iNat) ',
+        'photo_placeholder': 'Pré-visualização da foto\n(Carregará na validação)',
+        'lbl_taxon_group': 'Grupo Taxonômico:',
+        'lbl_geo_region': 'Região Geográfica:',
+        'lbl_basis_of_record': 'Base do Registro:',
+        'lbl_coord_filter': 'Filtro de Coordenadas:',
+        'sec3_title': ' Conjunto de Dados CSV Suplementar ',
+        'lbl_supp_format': 'Formato Suplementar:',
+        'btn_validate': '🔍 Validar Filtros',
+        'btn_next_exec': 'Continuar para Execução ➔',
+        'msg_validating': '🔍 Validando filtros na API do GBIF...',
+        'msg_valid_all': '✔ Todos os filtros validados com sucesso',
+        'msg_invalid_both': '⚠️ Verifique os filtros de táxon e região',
+        'msg_invalid_taxon': '⚠️ Verifique o filtro do grupo taxonômico',
+        'msg_invalid_region': '⚠️ Verifique o filtro da região geográfica',
+        'btn_start': '▶ Iniciar Execução do GBIFlow',
+        'btn_open': '📁 Abrir Pasta de Saída',
+        'proc_status': ' Status do Processo ',
+        'status_idle': 'Status: Aguardando início dos parâmetros.',
+        'console_title': ' Logs de Saída (Console) ',
+        'ph_taxon': 'Ex. Pinus ou 212',
+        'ph_iso': 'Ex. MX, ES, US',
+        'ph_fields': 'Campos separados por vírgula (ex. elevation, recordedBy, sex)'
+    },
+    'fr': {
+        'title': 'GBIFlow v1.0 — Flux de Travail Biodiversité Desktop (GUI)',
+        'header_title': '🌿 GBIFlow v1.0 — Flux de Travail Desktop',
+        'header_sub': 'Inventaire reproductible de la biodiversité et extraction de données spatiales via API GBIF',
+        'tab_gen': '⚙️ Paramètres Généraux',
+        'tab_bio': '🧬 Filtres Biologiques',
+        'tab_exec': '🚀 Exécution & Console',
+        'sec1_title': ' 1. Identifiants GBIF & Dossier de Sortie ',
+        'lbl_user': 'Nom d\'utilisateur GBIF:',
+        'lbl_pass': 'Mot de passe GBIF:',
+        'lbl_email': 'E-mail Enregistré:',
+        'lbl_outdir': 'Dossier de Sortie:',
+        'btn_browse': '📁 Parcourir...',
+        'chk_auto_subfolder': "Créer sous-dossier automatique 'taxon_region' (ex. Plantae_AmeriqueLatine)",
+        'sec_lang_title': ' 2. Langue de l\'Application ',
+        'lbl_lang': 'Sélectionner la Langue:',
+        'sec_theme_title': ' 3. Thème de Couleur ',
+        'lbl_theme': 'Thème de Couleur:',
+        'theme_light': 'Clair',
+        'theme_dark': 'Sombre',
+        'theme_system': 'Système par Défaut',
+        'theme_custom': 'Personnalisé',
+        'btn_bg_color': '🎨 Couleur de Fond',
+        'btn_fg_color': '🎨 Couleur du Texte',
+        'sec_info_title': ' 4. Informations, Citation & Licence ',
+        'disclaimer': '📌 Avertissement: GBIFlow est un outil indépendant open-source et n\'est pas affilié officiellement au GBIF.',
+        'citation': '📖 Citation: Romano, G.M. (2026). GBIFlow: An interactive Python workflow for reproducible biodiversity inventorying and spatial data extraction.',
+        'btn_gbif': '🌐 GBIF.org',
+        'btn_github': '💻 Dépôt GitHub',
+        'btn_save_cfg': '💾 Enregistrer Paramètres',
+        'btn_next_bio': 'Aller aux Filtres Biologiques ➔',
+        'msg_cfg_saved': '✔ Paramètres enregistrés avec succès!',
+        'sec2_title': ' Filtres Biologiques, Spatiaux & Aperçu Photo ',
+        'photo_title': ' 📷 Échantillon d\'Espèce (Photo GBIF / iNat) ',
+        'photo_placeholder': 'Aperçu photo\n(Chargé lors de la validation)',
+        'lbl_taxon_group': 'Groupe Taxonomique:',
+        'lbl_geo_region': 'Région Géographique:',
+        'lbl_basis_of_record': 'Base de l\'Enregistrement:',
+        'lbl_coord_filter': 'Filtre de Coordonnées:',
+        'sec3_title': ' Jeu de Données CSV Supplémentaire ',
+        'lbl_supp_format': 'Format Supplémentaire:',
+        'btn_validate': '🔍 Valider les Filtres',
+        'btn_next_exec': 'Continuer vers l\'Exécution ➔',
+        'msg_validating': '🔍 Validation des filtres via l\'API GBIF...',
+        'msg_valid_all': '✔ Tous les filtres sont validés avec succès',
+        'msg_invalid_both': '⚠️ Vérifier les filtres taxon et région',
+        'msg_invalid_taxon': '⚠️ Vérifier le filtre de groupe taxonomique',
+        'msg_invalid_region': '⚠️ Vérifier le filtre de région géographique',
+        'btn_start': '▶ Démarrer l\'Exécution GBIFlow',
+        'btn_open': '📁 Ouvrir Dossier de Sortie',
+        'proc_status': ' État du Processus ',
+        'status_idle': 'État: En attente des paramètres.',
+        'console_title': ' Journaux de Sortie (Console) ',
+        'ph_taxon': 'Ex. Pinus ou 212',
+        'ph_iso': 'Ex. MX, ES, US',
+        'ph_fields': 'Champs séparés par des virgules (ex. elevation, recordedBy, sex)'
+    },
+    'zh': {
+        'title': 'GBIFlow v1.0 — 桌面生物多样性工作流 (GUI)',
+        'header_title': '🌿 GBIFlow v1.0 — 桌面工作流',
+        'header_sub': '通过 GBIF API 实现可重复的生物多样性清查与空间数据提取',
+        'tab_gen': '⚙️ 通用设置',
+        'tab_bio': '🧬 生物学过滤器',
+        'tab_exec': '🚀 执行与控制台',
+        'sec1_title': ' 1. GBIF 凭据与输出目录 ',
+        'lbl_user': 'GBIF 用户名:',
+        'lbl_pass': 'GBIF 密码:',
+        'lbl_email': '注册邮箱:',
+        'lbl_outdir': '输出目录:',
+        'btn_browse': '📁 浏览...',
+        'chk_auto_subfolder': "自动创建 '分类群_区域' 子文件夹 (例如 Plantae_LatinAmerica)",
+        'sec_lang_title': ' 2. 应用程序语言 ',
+        'lbl_lang': '选择语言:',
+        'sec_theme_title': ' 3. 配色方案 ',
+        'lbl_theme': '颜色主题:',
+        'theme_light': '浅色',
+        'theme_dark': '深色',
+        'theme_system': '系统默认',
+        'theme_custom': '自定义',
+        'btn_bg_color': '🎨 背景颜色',
+        'btn_fg_color': '🎨 字体颜色',
+        'sec_info_title': ' 4. 信息、引用与许可 ',
+        'disclaimer': '📌 免责声明: GBIFlow 是一个独立的开源工具，未获得 GBIF 秘书处的官方认可或关联。',
+        'citation': '📖 引用: Romano, G.M. (2026). GBIFlow: An interactive Python workflow for reproducible biodiversity inventorying and spatial data extraction.',
+        'btn_gbif': '🌐 GBIF.org',
+        'btn_github': '💻 GitHub 仓库',
+        'btn_save_cfg': '💾 保存设置',
+        'btn_next_bio': '转到生物学过滤器 ➔',
+        'msg_cfg_saved': '✔ 设置保存成功！',
+        'sec2_title': ' 生物与空间过滤器及样品照片预览 ',
+        'photo_title': ' 📷 物种样品照片 (GBIF / iNat Photo) ',
+        'photo_placeholder': '照片预览\n(验证后加载)',
+        'lbl_taxon_group': '分类群组:',
+        'lbl_geo_region': '地理区域:',
+        'lbl_basis_of_record': '记录依据:',
+        'lbl_coord_filter': '坐标过滤器:',
+        'sec3_title': ' 补充 CSV 数据集 ',
+        'lbl_supp_format': '补充格式:',
+        'btn_validate': '🔍 验证过滤器',
+        'btn_next_exec': '继续前往执行界面 ➔',
+        'msg_validating': '🔍 正在通过 GBIF API 验证过滤器...',
+        'msg_valid_all': '✔ 所有过滤器验证成功',
+        'msg_invalid_both': '⚠️ 请检查分类群和区域过滤器',
+        'msg_invalid_taxon': '⚠️ 请检查分类群组过滤器',
+        'msg_invalid_region': '⚠️ 请检查地理区域过滤器',
+        'btn_start': '▶ 开始执行 GBIFlow',
+        'btn_open': '📁 打开输出文件夹',
+        'proc_status': ' 进程状态 ',
+        'status_idle': '状态：等待启动参数。',
+        'console_title': ' 输出日志 (控制台) ',
+        'ph_taxon': '例如 Pinus 或 212',
+        'ph_iso': '例如 MX, ES, US',
+        'ph_fields': '逗号分隔字段 (例如 elevation, recordedBy, sex)'
+    },
+    'ja': {
+        'title': 'GBIFlow v1.0 — デスクトップ生物多様性ワークフロー (GUI)',
+        'header_title': '🌿 GBIFlow v1.0 — デスクトップワークフロー',
+        'header_sub': 'GBIF APIを介した再現可能な生物多様性インベントリ作成と空間データ抽出',
+        'tab_gen': '⚙️ 一般設定',
+        'tab_bio': '🧬 生物学的フィルター',
+        'tab_exec': '🚀 実行とコンソール',
+        'sec1_title': ' 1. GBIF 認証情報 & 出力ディレクトリ ',
+        'lbl_user': 'GBIF ユーザー名:',
+        'lbl_pass': 'GBIF パスワード:',
+        'lbl_email': '登録メールアドレス:',
+        'lbl_outdir': '出力ディレクトリ:',
+        'btn_browse': '📁 参照...',
+        'chk_auto_subfolder': "自動サブフォルダ '分類群_地域' を作成 (例: Plantae_LatinAmerica)",
+        'sec_lang_title': ' 2. アプリケーション言語 ',
+        'lbl_lang': '言語を選択:',
+        'sec_theme_title': ' 3. カラーテーマ ',
+        'lbl_theme': 'カラーテーマ:',
+        'theme_light': 'ライト',
+        'theme_dark': 'ダーク',
+        'theme_system': 'システム標準',
+        'theme_custom': 'カスタム',
+        'btn_bg_color': '🎨 背景色',
+        'btn_fg_color': '🎨 文字色',
+        'sec_info_title': ' 4. 情報・引用・ライセンス ',
+        'disclaimer': '📌 免責事項: GBIFlowは独立したオープンソースツールであり、GBIF事務局の公式承認を受けたものではありません。',
+        'citation': '📖 引用: Romano, G.M. (2026). GBIFlow: An interactive Python workflow for reproducible biodiversity inventorying and spatial data extraction.',
+        'btn_gbif': '🌐 GBIF.org',
+        'btn_github': '💻 GitHub リポジトリ',
+        'btn_save_cfg': '💾 設定を保存',
+        'btn_next_bio': '生物学的フィルターへ ➔',
+        'msg_cfg_saved': '✔ 設定が正常に保存されました！',
+        'sec2_title': ' 生物学的・空間フィルター & 写真プレビュー ',
+        'photo_title': ' 📷 種サンプル写真 (GBIF / iNat Photo) ',
+        'photo_placeholder': '写真プレビュー\n(検証時に読み込み)',
+        'lbl_taxon_group': '分類群グループ:',
+        'lbl_geo_region': '地理的地域:',
+        'lbl_basis_of_record': '記録の根拠:',
+        'lbl_coord_filter': '座標フィルター:',
+        'sec3_title': ' 追加 CSV データセット ',
+        'lbl_supp_format': '追加フォーマット:',
+        'btn_validate': '🔍 フィルターを検証',
+        'btn_next_exec': '実行画面へ進む ➔',
+        'msg_validating': '🔍 GBIF APIでフィルターを検証中...',
+        'msg_valid_all': '✔ すべてのフィルターの検証が成功しました',
+        'msg_invalid_both': '⚠️ 分類群および地域フィルターを確認してください',
+        'msg_invalid_taxon': '⚠️ 分類群グループフィルターを確認してください',
+        'msg_invalid_region': '⚠️ 地理的地域フィルターを確認してください',
+        'btn_start': '▶ GBIFlow 実行開始',
+        'btn_open': '📁 出力フォルダを開く',
+        'proc_status': ' プロセスステータス ',
+        'status_idle': 'ステータス: パラメータ開始待ち。',
+        'console_title': ' 出力ログ (コンソール) ',
+        'ph_taxon': '例: Pinus または 212',
+        'ph_iso': '例: MX, ES, US',
+        'ph_fields': 'カンマ区切りフィールド (例: elevation, recordedBy, sex)'
+    },
+    'hi': {
+        'title': 'GBIFlow v1.0 — डेस्कटॉप जैव विविधता कार्यप्रवाह (GUI)',
+        'header_title': '🌿 GBIFlow v1.0 — डेस्कटॉप कार्यप्रवाह',
+        'header_sub': 'GBIF API के माध्यम से पुनरुत्पादक जैव विविधता सूची और स्थानिक डेटा निष्कर्षण',
+        'tab_gen': '⚙️ सामान्य सेटिंग्स',
+        'tab_bio': '🧬 जैविक फ़िल्टर',
+        'tab_exec': '🚀 निष्पादन और कंसोल',
+        'sec1_title': ' 1. GBIF क्रेडेंशियल और आउटपुट डायरेक्टरी ',
+        'lbl_user': 'GBIF उपयोगकर्ता नाम:',
+        'lbl_pass': 'GBIF पासवर्ड:',
+        'lbl_email': 'पंजीकृत ईमेल:',
+        'lbl_outdir': 'आउटपुट डायरेक्टरी:',
+        'btn_browse': '📁 ब्राउज़ करें...',
+        'chk_auto_subfolder': "स्वतः 'वर्ग_क्षेत्र' सबफ़ोल्डर बनाएं (जैसे Plantae_LatinAmerica)",
+        'sec_lang_title': ' 2. एप्लिकेशन भाषा ',
+        'lbl_lang': 'भाषा चुनें:',
+        'sec_theme_title': ' 3. रंग योजना ',
+        'lbl_theme': 'रंग विषय:',
+        'theme_light': 'हल्का',
+        'theme_dark': 'गहरा',
+        'theme_system': 'सिस्टम डिफ़ॉल्ट',
+        'theme_custom': 'कस्टम',
+        'btn_bg_color': '🎨 पृष्ठभूमि रंग',
+        'btn_fg_color': '🎨 फ़ॉन्ट रंग',
+        'sec_info_title': ' 4. जानकारी, उद्धरण और लाइसेंस ',
+        'disclaimer': '📌 अस्वीकरण: GBIFlow एक स्वतंत्र ओपन-सोर्स टूल है और आधिकारिक तौर पर GBIF से संबद्ध नहीं है।',
+        'citation': '📖 उद्धरण: Romano, G.M. (2026). GBIFlow: An interactive Python workflow for reproducible biodiversity inventorying and spatial data extraction.',
+        'btn_gbif': '🌐 GBIF.org',
+        'btn_github': '💻 GitHub रिपॉजिटरी',
+        'btn_save_cfg': '💾 सेटिंग्स सहेजें',
+        'btn_next_bio': 'जैविक फ़िल्टर पर जाएं ➔',
+        'msg_cfg_saved': '✔ सेटिंग्स सफलतापूर्वक सहेजी गईं!',
+        'sec2_title': ' जैविक, स्थानिक फ़िल्टर और फ़ोटो पूर्वावलोकन ',
+        'photo_title': ' 📷 प्रजाति का फोटो (GBIF / iNat Photo) ',
+        'photo_placeholder': 'फ़ोटो पूर्वावलोकन\n(सत्यापन पर लोड होगा)',
+        'lbl_taxon_group': 'वर्गीकरण समूह:',
+        'lbl_geo_region': 'भौगोलिक क्षेत्र:',
+        'lbl_basis_of_record': 'रिकॉर्ड का आधार:',
+        'lbl_coord_filter': 'निर्देशांक फ़िल्टर:',
+        'sec3_title': ' पूरक CSV डेटासेट ',
+        'lbl_supp_format': 'पूरक प्रारूप:',
+        'btn_validate': '🔍 फ़िल्टर सत्यापित करें',
+        'btn_next_exec': 'निष्पादन स्क्रीन पर जारी रखें ➔',
+        'msg_validating': '🔍 GBIF API के माध्यम से फ़िल्टर सत्यापित हो रहे हैं...',
+        'msg_valid_all': '✔ सभी फ़िल्टर सफलतापूर्वक सत्यापित हुए',
+        'msg_invalid_both': '⚠️ वर्गीकरण और क्षेत्र फ़िल्टर जांचें',
+        'msg_invalid_taxon': '⚠️ वर्गीकरण समूह फ़िल्टर जांचें',
+        'msg_invalid_region': '⚠️ भौगोलिक क्षेत्र फ़िल्टर जांचें',
+        'btn_start': '▶ GBIFlow निष्पादन शुरू करें',
+        'btn_open': '📁 आउटपुट फ़ोल्डर खोलें',
+        'proc_status': ' प्रक्रिया स्थिति ',
+        'status_idle': 'स्थिति: पैरामीटर प्रारंभ की प्रतीक्षा में।',
+        'console_title': ' आउटपुट लॉग (कंसोल) ',
+        'ph_taxon': 'जैसे Pinus या 212',
+        'ph_iso': 'जैसे MX, ES, US',
+        'ph_fields': 'अल्पविराम से अलग किए गए फ़ील्ड (जैसे elevation, recordedBy, sex)'
     }
 }
 
@@ -631,13 +973,13 @@ class GBIFlowGUIApp(tk.Tk):
                 self.lbl_save_status.configure(text=f"⚠️ {e}", foreground="#D90429")
 
     def _create_widgets(self):
-        # Header Banner
+        # Header Banner with Bolder/Larger Title
         self.header_frame = ttk.Frame(self, padding=(15, 12, 15, 5))
         self.header_frame.pack(fill=tk.X)
         
-        self.lbl_header_title = ttk.Label(self.header_frame, text=self._get_str('header_title'), style='Header.TLabel')
+        self.lbl_header_title = ttk.Label(self.header_frame, text=self._get_str('header_title'), font=('Segoe UI', 18, 'bold'), foreground="#2D6A4F")
         self.lbl_header_title.pack(anchor=tk.W)
-        self.lbl_header_sub = ttk.Label(self.header_frame, text=self._get_str('header_sub'), style='SubHeader.TLabel')
+        self.lbl_header_sub = ttk.Label(self.header_frame, text=self._get_str('header_sub'), font=('Segoe UI', 9, 'italic'), foreground="#555555")
         self.lbl_header_sub.pack(anchor=tk.W)
 
         # Main Container (Notebook with 3 Tabs)
@@ -665,7 +1007,7 @@ class GBIFlowGUIApp(tk.Tk):
         self.sec1.pack(fill=tk.X, pady=(0, 8))
 
         self.sec1.columnconfigure(1, weight=1)
-        self.sec1.columnconfigure(3, weight=1)
+        self.sec1.columnconfigure(3, weight=2)
 
         # Row 0: Usuario (Left) | Carpeta Salida (Right)
         self.lbl_user = ttk.Label(self.sec1, text=self._get_str('lbl_user'))
@@ -680,14 +1022,20 @@ class GBIFlowGUIApp(tk.Tk):
         self.ent_output_dir.insert(0, default_dir)
         self.ent_output_dir.grid(row=0, column=3, sticky=tk.EW, padx=5, pady=4)
 
-        # Row 1: Contraseña (Left) | Examinar Button + Auto-Subfolder Checkbox (Right)
+        # Row 1: Contraseña (Left) | Browse Button aligned with Output Directory entry
         self.lbl_pass = ttk.Label(self.sec1, text=self._get_str('lbl_pass'))
         self.lbl_pass.grid(row=1, column=0, sticky=tk.W, padx=5, pady=4)
         self.ent_pass = ttk.Entry(self.sec1, show="*")
         self.ent_pass.grid(row=1, column=1, sticky=tk.EW, padx=5, pady=4)
 
         self.btn_browse = ttk.Button(self.sec1, text=self._get_str('btn_browse'), command=self._browse_folder)
-        self.btn_browse.grid(row=1, column=2, sticky=tk.W, padx=5, pady=4)
+        self.btn_browse.grid(row=1, column=3, sticky=tk.W, padx=5, pady=4)
+
+        # Row 2: Email (Left) | Auto-Subfolder Checkbox aligned with Output Directory entry
+        self.lbl_email = ttk.Label(self.sec1, text=self._get_str('lbl_email'))
+        self.lbl_email.grid(row=2, column=0, sticky=tk.W, padx=5, pady=4)
+        self.ent_email = ttk.Entry(self.sec1)
+        self.ent_email.grid(row=2, column=1, sticky=tk.EW, padx=5, pady=4)
 
         self.var_auto_subfolder = tk.BooleanVar(value=True)
         self.chk_auto_subfolder = ttk.Checkbutton(
@@ -695,13 +1043,7 @@ class GBIFlowGUIApp(tk.Tk):
             text=self._get_str('chk_auto_subfolder'),
             variable=self.var_auto_subfolder
         )
-        self.chk_auto_subfolder.grid(row=1, column=3, sticky=tk.W, padx=5, pady=4)
-
-        # Row 2: Email Registrado (Left)
-        self.lbl_email = ttk.Label(self.sec1, text=self._get_str('lbl_email'))
-        self.lbl_email.grid(row=2, column=0, sticky=tk.W, padx=5, pady=4)
-        self.ent_email = ttk.Entry(self.sec1)
-        self.ent_email.grid(row=2, column=1, sticky=tk.EW, padx=5, pady=4)
+        self.chk_auto_subfolder.grid(row=2, column=3, sticky=tk.W, padx=5, pady=4)
 
         # 2. Idioma de la Aplicación
         self.sec_lang = ttk.LabelFrame(self.tab_gen, text=self._get_str('sec_lang_title'), padding=10)
@@ -817,21 +1159,23 @@ class GBIFlowGUIApp(tk.Tk):
         self.sec2_right = ttk.LabelFrame(self.sec2, text=self._get_str('photo_title'), padding=6)
         self.sec2_right.grid(row=0, column=1, sticky="nsew")
 
-        # Photo Container Widgets inside sec2_right
+        # Square Box Container
+        self.photo_box_frame = tk.Frame(self.sec2_right, width=200, height=200, bg="#EAEAEA", relief="groove", bd=1)
+        self.photo_box_frame.pack_propagate(False)
+        self.photo_box_frame.pack(padx=2, pady=2)
+
+        # Photo Container Widgets inside photo_box_frame
         self.lbl_species_photo = tk.Label(
-            self.sec2_right, 
+            self.photo_box_frame, 
             text=self._get_str('photo_placeholder'), 
             bg="#EAEAEA", 
             fg="#666666", 
-            font=('Segoe UI', 8, 'italic'),
-            width=20, 
-            height=9,
-            relief="groove"
+            font=('Segoe UI', 8, 'italic')
         )
-        self.lbl_species_photo.pack(fill=tk.BOTH, expand=True, padx=2, pady=2)
+        self.lbl_species_photo.pack(fill=tk.BOTH, expand=True)
 
-        self.lbl_species_caption = ttk.Label(self.sec2_right, text="", font=('Segoe UI', 8, 'italic'), foreground="#333333", wraplength=180, justify=tk.CENTER)
-        self.lbl_species_caption.pack(fill=tk.X, pady=(2, 0))
+        self.lbl_species_caption = ttk.Label(self.sec2_right, text="", font=('Segoe UI', 8, 'italic'), foreground="#333333", wraplength=190, justify=tk.CENTER)
+        self.lbl_species_caption.pack(fill=tk.X, pady=(4, 0))
 
         # --- FILTERS IN SEC2_LEFT ---
         # Grupo Taxonómico (Col 1 = 50% Combobox, Col 2 = 50% Custom Entry)
@@ -999,6 +1343,10 @@ class GBIFlowGUIApp(tk.Tk):
         self.status_frame.configure(text=self._get_str('proc_status'))
         self.console_frame.configure(text=self._get_str('console_title'))
 
+        self.PH_TAXON = self._get_str('ph_taxon')
+        self.PH_ISO = self._get_str('ph_iso')
+        self.PH_FIELDS = self._get_str('ph_fields')
+
     def _on_language_change(self, event):
         sel_name = self.combo_lang.get()
         if sel_name in LANGUAGES:
@@ -1070,6 +1418,8 @@ class GBIFlowGUIApp(tk.Tk):
             self.style.configure('SubHeader.TLabel', background=bg)
             if hasattr(self, 'lbl_species_photo'):
                 self.lbl_species_photo.configure(bg="#2D2D2D" if self.current_theme == 'Dark' else "#EAEAEA", fg=fg)
+            if hasattr(self, 'photo_box_frame'):
+                self.photo_box_frame.configure(bg="#2D2D2D" if self.current_theme == 'Dark' else "#EAEAEA")
         except Exception:
             pass
 
@@ -1241,7 +1591,7 @@ class GBIFlowGUIApp(tk.Tk):
 
         headers = {'User-Agent': 'GBIFlow/1.0'}
 
-        # 1. Try iNaturalist API first for high-quality specimen photo
+        # 1. Try iNaturalist API first for high-quality specimen photo + Attribution
         try:
             inat_url = "https://api.inaturalist.org/v1/taxa"
             resp_inat = session.get(inat_url, params={'q': taxon_name, 'per_page': 5}, headers=headers, timeout=8)
@@ -1252,24 +1602,40 @@ class GBIFlowGUIApp(tk.Tk):
                     if photo:
                         img_url = photo.get('medium_url', photo.get('url', ''))
                         sp_name = item.get('name', taxon_name)
+                        
+                        # Extract author/attribution
+                        attrib = photo.get('attribution', '')
+                        user_obj = photo.get('user', {}) or item.get('user', {})
+                        user_name = user_obj.get('login') or user_obj.get('name') or ''
+                        
+                        if attrib:
+                            # e.g., "(c) John Doe, cc-by" -> clean copyright text
+                            author_str = attrib.split(',')[0].strip()
+                        elif user_name:
+                            author_str = f"@{user_name}"
+                        else:
+                            author_str = "iNat User"
+
                         if img_url:
                             img_resp = session.get(img_url, headers=headers, timeout=10)
                             if img_resp.status_code == 200 and HAS_PIL:
                                 img = Image.open(io.BytesIO(img_resp.content))
-                                img.thumbnail((180, 180), Image.Resampling.LANCZOS if hasattr(Image, 'Resampling') else Image.ANTIALIAS)
+                                img.thumbnail((190, 190), Image.Resampling.LANCZOS if hasattr(Image, 'Resampling') else Image.ANTIALIAS)
                                 photo_tk = ImageTk.PhotoImage(img)
+
+                                caption_text = f"📷 {sp_name}\n(iNat - {author_str})"
 
                                 def _update_inat_ui():
                                     self.lbl_species_photo.configure(image=photo_tk, text="")
                                     self.lbl_species_photo.image = photo_tk
-                                    self.lbl_species_caption.configure(text=f"📷 {sp_name} (iNat)")
+                                    self.lbl_species_caption.configure(text=caption_text)
 
                                 self.after(0, _update_inat_ui)
                                 return
         except Exception:
             pass
 
-        # 2. Fallback to GBIF Occurrence Search API for photo
+        # 2. Fallback to GBIF Occurrence Search API for photo + Attribution
         try:
             gbif_url = OCCURRENCE_SEARCH_URL
             params = {'taxonKey': taxon_key, 'mediaType': 'StillImage', 'limit': 20}
@@ -1281,20 +1647,23 @@ class GBIFlowGUIApp(tk.Tk):
                     sp_name = rec.get('species', rec.get('scientificName', f'Taxon_{taxon_key}'))
                     for m in rec.get('media', []):
                         if m.get('type') == 'StillImage' and 'identifier' in m:
-                            candidates.append((m['identifier'], sp_name))
+                            author_name = m.get('rightsHolder') or m.get('creator') or rec.get('recordedBy') or 'GBIF'
+                            candidates.append((m['identifier'], sp_name, author_name))
 
                 if candidates:
-                    img_url, sp_name = random.choice(candidates)
+                    img_url, sp_name, author_name = random.choice(candidates)
                     img_resp = session.get(img_url, headers=headers, timeout=10)
                     if img_resp.status_code == 200 and HAS_PIL:
                         img = Image.open(io.BytesIO(img_resp.content))
-                        img.thumbnail((180, 180), Image.Resampling.LANCZOS if hasattr(Image, 'Resampling') else Image.ANTIALIAS)
+                        img.thumbnail((190, 190), Image.Resampling.LANCZOS if hasattr(Image, 'Resampling') else Image.ANTIALIAS)
                         photo_tk = ImageTk.PhotoImage(img)
+
+                        caption_text = f"📷 {sp_name}\n(GBIF - © {author_name})"
 
                         def _update_gbif_ui():
                             self.lbl_species_photo.configure(image=photo_tk, text="")
                             self.lbl_species_photo.image = photo_tk
-                            self.lbl_species_caption.configure(text=f"📷 {sp_name} (GBIF)")
+                            self.lbl_species_caption.configure(text=caption_text)
 
                         self.after(0, _update_gbif_ui)
                         return
