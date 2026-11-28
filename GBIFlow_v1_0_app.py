@@ -18,7 +18,7 @@ from requests.adapters import HTTPAdapter
 from urllib3.util import Retry
 
 import tkinter as tk
-from tkinter import ttk, filedialog, messagebox, scrolledtext, colorchooser
+from tkinter import ttk, filedialog, messagebox, scrolledtext
 
 try:
     from PIL import Image, ImageTk
@@ -61,24 +61,24 @@ KNOWN_GBIF_FIELDS = {
     'disposition': 'disposition', 'associatedsequences': 'associatedSequences', 'issue': 'issue'
 }
 
-TAXON_PRESETS = {
-    'Animalia': (['1'], 'Animalia'),
-    'Archaea': (['2'], 'Archaea'),
-    'Bacteria': (['3'], 'Bacteria'),
-    'Chromista': (['4'], 'Chromista'),
-    'Fungi': (['5'], 'Fungi'),
-    'Plantae': (['6'], 'Plantae'),
-    'Viruses': (['7'], 'Viruses')
-}
+TAXON_PRESET_DATA = [
+    (['1'], 'Animalia'),
+    (['2'], 'Archaea'),
+    (['3'], 'Bacteria'),
+    (['4'], 'Chromista'),
+    (['5'], 'Fungi'),
+    (['6'], 'Plantae'),
+    (['7'], 'Viruses')
+]
 
-REGION_PRESETS = {
-    'África': ('Africa', ['AO', 'BF', 'BI', 'BJ', 'BW', 'CD', 'CF', 'CG', 'CI', 'CM', 'CV', 'DJ', 'DZ', 'EG', 'ER', 'ET', 'GA', 'GH', 'GM', 'GN', 'GQ', 'GW', 'KE', 'KM', 'LR', 'LS', 'LY', 'MA', 'MG', 'ML', 'MR', 'MU', 'MW', 'MZ', 'NA', 'NE', 'NG', 'RW', 'SC', 'SD', 'SL', 'SN', 'SO', 'SS', 'ST', 'SZ', 'TD', 'TG', 'TN', 'TZ', 'UG', 'ZA', 'ZM', 'ZW']),
-    'Asia': ('Asia', ['AF', 'AM', 'AZ', 'BD', 'BH', 'BN', 'BT', 'CN', 'CY', 'GE', 'ID', 'IL', 'IN', 'IQ', 'IR', 'JO', 'JP', 'KG', 'KH', 'KP', 'KR', 'KW', 'KZ', 'LA', 'LB', 'LK', 'MM', 'MN', 'MY', 'NP', 'OM', 'PH', 'PK', 'PS', 'QA', 'SA', 'SG', 'SY', 'TH', 'TJ', 'TL', 'TM', 'TW', 'UZ', 'VN', 'YE']),
-    'Europa': ('Europe', ['AD', 'AL', 'AT', 'BA', 'BE', 'BG', 'BY', 'CH', 'CZ', 'DE', 'DK', 'EE', 'ES', 'FI', 'FR', 'GB', 'GR', 'HR', 'HU', 'IE', 'IS', 'IT', 'LI', 'LT', 'LU', 'LV', 'MC', 'MD', 'ME', 'MK', 'MT', 'NL', 'NO', 'PL', 'PT', 'RO', 'RS', 'SE', 'SI', 'SK', 'SM', 'UA', 'VA']),
-    'Latinoamérica y Caribe': ('Latin America & Caribbean', ['AG', 'AR', 'BS', 'BB', 'BZ', 'BO', 'BR', 'CL', 'CO', 'CR', 'CU', 'DM', 'DO', 'EC', 'SV', 'GD', 'GT', 'GY', 'HT', 'HN', 'JM', 'MX', 'NI', 'PA', 'PY', 'PE', 'KN', 'LC', 'VC', 'SR', 'TT', 'UY', 'VE']),
-    'Norteamérica': ('North America', ['CA', 'US', 'BM', 'GL', 'PM']),
-    'Oceanía': ('Oceania', ['AU', 'FJ', 'FM', 'KI', 'MH', 'NR', 'NZ', 'PW', 'PG', 'SB', 'TO', 'TV', 'VU', 'WS'])
-}
+REGION_PRESET_DATA = [
+    ('Africa', ['AO', 'BF', 'BI', 'BJ', 'BW', 'CD', 'CF', 'CG', 'CI', 'CM', 'CV', 'DJ', 'DZ', 'EG', 'ER', 'ET', 'GA', 'GH', 'GM', 'GN', 'GQ', 'GW', 'KE', 'KM', 'LR', 'LS', 'LY', 'MA', 'MG', 'ML', 'MR', 'MU', 'MW', 'MZ', 'NA', 'NE', 'NG', 'RW', 'SC', 'SD', 'SL', 'SN', 'SO', 'SS', 'ST', 'SZ', 'TD', 'TG', 'TN', 'TZ', 'UG', 'ZA', 'ZM', 'ZW']),
+    ('Asia', ['AF', 'AM', 'AZ', 'BD', 'BH', 'BN', 'BT', 'CN', 'CY', 'GE', 'ID', 'IL', 'IN', 'IQ', 'IR', 'JO', 'JP', 'KG', 'KH', 'KP', 'KR', 'KW', 'KZ', 'LA', 'LB', 'LK', 'MM', 'MN', 'MY', 'NP', 'OM', 'PH', 'PK', 'PS', 'QA', 'SA', 'SG', 'SY', 'TH', 'TJ', 'TL', 'TM', 'TW', 'UZ', 'VN', 'YE']),
+    ('Europe', ['AD', 'AL', 'AT', 'BA', 'BE', 'BG', 'BY', 'CH', 'CZ', 'DE', 'DK', 'EE', 'ES', 'FI', 'FR', 'GB', 'GR', 'HR', 'HU', 'IE', 'IS', 'IT', 'LI', 'LT', 'LU', 'LV', 'MC', 'MD', 'ME', 'MK', 'MT', 'NL', 'NO', 'PL', 'PT', 'RO', 'RS', 'SE', 'SI', 'SK', 'SM', 'UA', 'VA']),
+    ('Latin America & Caribbean', ['AG', 'AR', 'BS', 'BB', 'BZ', 'BO', 'BR', 'CL', 'CO', 'CR', 'CU', 'DM', 'DO', 'EC', 'SV', 'GD', 'GT', 'GY', 'HT', 'HN', 'JM', 'MX', 'NI', 'PA', 'PY', 'PE', 'KN', 'LC', 'VC', 'SR', 'TT', 'UY', 'VE']),
+    ('North America', ['CA', 'US', 'BM', 'GL', 'PM']),
+    ('Oceania', ['AU', 'FJ', 'FM', 'KI', 'MH', 'NR', 'NZ', 'PW', 'PG', 'SB', 'TO', 'TV', 'VU', 'WS'])
+]
 
 BASIS_OF_RECORD_OPTIONS = [
     'ALL',
@@ -96,12 +96,12 @@ COORD_FILTER_OPTIONS = [
     'WITHOUT_COORDINATES_ONLY'
 ]
 
-SUPP_PRESETS = {
-    'Ninguno (Solo inventario principal)': (False, [], 'NONE'),
-    'Preset SDM / MaxEnt (6 columnas)': (True, ['speciesKey', 'species', 'decimalLatitude', 'decimalLongitude', 'coordinateUncertaintyInMeters', 'year'], 'SDM_Preset'),
-    'Preset Auditoría Museo / Ecológica (10 columnas)': (True, ['gbifID', 'species', 'basisOfRecord', 'eventDate', 'countryCode', 'stateProvince', 'locality', 'decimalLatitude', 'decimalLongitude', 'datasetKey'], 'Audit_Preset'),
-    'Personalizado (Ingresar nombres de campos Darwin Core)': (True, [], 'Custom')
-}
+SUPP_PRESET_DATA = [
+    (False, [], 'NONE'),
+    (True, ['speciesKey', 'species', 'decimalLatitude', 'decimalLongitude', 'coordinateUncertaintyInMeters', 'year'], 'SDM_Preset'),
+    (True, ['gbifID', 'species', 'basisOfRecord', 'eventDate', 'countryCode', 'stateProvince', 'locality', 'decimalLatitude', 'decimalLongitude', 'datasetKey'], 'Audit_Preset'),
+    (True, [], 'Custom')
+]
 
 LANGUAGES = {
     'English (Default)': 'en',
@@ -128,7 +128,7 @@ LANG_STRINGS = {
         'lbl_email': 'Registered Email:',
         'lbl_outdir': 'Output Directory:',
         'btn_browse': '📁 Browse...',
-        'chk_auto_subfolder': "Auto-create 'taxon_region' subfolder (e.g. Plantae_LatinAmerica)",
+        'chk_auto_subfolder': "Auto-create 'taxon_region' subfolder",
         'sec_lang_title': ' 2. Application Language ',
         'lbl_lang': 'Select Language:',
         'sec_theme_title': ' 3. Color Scheme ',
@@ -136,14 +136,11 @@ LANG_STRINGS = {
         'theme_light': 'Light',
         'theme_dark': 'Dark',
         'theme_system': 'System Default',
-        'theme_custom': 'Custom',
-        'btn_bg_color': '🎨 Background Color',
-        'btn_fg_color': '🎨 Font Color',
         'sec_info_title': ' 4. Information, Citation & License ',
         'disclaimer': '📌 Disclaimer: GBIFlow is an independent open-source tool and is not officially affiliated with, maintained by, or endorsed by the GBIF Secretariat.',
         'citation': '📖 Citation: Romano, G.M. (2026). GBIFlow: An interactive Python workflow for reproducible biodiversity inventorying and spatial data extraction.',
-        'btn_gbif': '🌐 GBIF.org',
-        'btn_github': '💻 GitHub Repository',
+        'btn_gbif': '🌐 Official GBIF.org Website',
+        'btn_github': '💻 GBIFlow GitHub Repository',
         'btn_save_cfg': '💾 Save Settings',
         'btn_next_bio': 'Go to Biological Filters ➔',
         'msg_cfg_saved': '✔ Settings saved successfully!',
@@ -170,7 +167,31 @@ LANG_STRINGS = {
         'console_title': ' Output Logs (Console) ',
         'ph_taxon': 'E.g. Pinus or 212',
         'ph_iso': 'E.g. MX, ES, US',
-        'ph_fields': 'Comma-separated fields (e.g. elevation, recordedBy, sex)'
+        'ph_fields': 'Comma-separated fields (e.g. elevation, recordedBy, sex)',
+        'valid_tag': '✔ Valid',
+        'invalid_tag': '❌ Invalid',
+        'regions': ['Africa', 'Asia', 'Europe', 'Latin America & Caribbean', 'North America', 'Oceania', 'Custom (Enter ISO country codes e.g. MX, ES)'],
+        'taxons': ['Animalia', 'Archaea', 'Bacteria', 'Chromista', 'Fungi', 'Plantae', 'Viruses', 'Custom (Enter taxonKey or Name)'],
+        'bor': [
+            'ALL (All records)',
+            'Human Observation (HUMAN_OBSERVATION)',
+            'Preserved Specimen (PRESERVED_SPECIMEN)',
+            'Living Specimen (LIVING_SPECIMEN)',
+            'Machine Observation (MACHINE_OBSERVATION)',
+            'Material Sample (MATERIAL_SAMPLE)',
+            'Fossil Specimen (FOSSIL_SPECIMEN)'
+        ],
+        'coord': [
+            'ALL (All records)',
+            'With Coordinates Only (WITH_COORDINATES_ONLY)',
+            'Without Coordinates Only (WITHOUT_COORDINATES_ONLY)'
+        ],
+        'supp': [
+            'None (Main inventory only)',
+            'SDM / MaxEnt Preset (6 columns)',
+            'Museum / Ecological Audit Preset (10 columns)',
+            'Custom (Enter Darwin Core field names)'
+        ]
     },
     'es': {
         'title': 'GBIFlow v1.0 — Flujo de Biodiversidad de Escritorio (GUI)',
@@ -185,7 +206,7 @@ LANG_STRINGS = {
         'lbl_email': 'Email Registrado:',
         'lbl_outdir': 'Carpeta Salida:',
         'btn_browse': '📁 Examinar...',
-        'chk_auto_subfolder': "Crear subcarpeta automática 'taxón_región' (ej. Plantae_Latinoamérica)",
+        'chk_auto_subfolder': "Crear subcarpeta automática 'taxón_región'",
         'sec_lang_title': ' 2. Idioma de la Aplicación ',
         'lbl_lang': 'Seleccionar Idioma:',
         'sec_theme_title': ' 3. Esquema de Colores ',
@@ -193,14 +214,11 @@ LANG_STRINGS = {
         'theme_light': 'Claro',
         'theme_dark': 'Oscuro',
         'theme_system': 'Predeterminado del Sistema',
-        'theme_custom': 'Personalizado',
-        'btn_bg_color': '🎨 Color de Fondo',
-        'btn_fg_color': '🎨 Color de Texto',
         'sec_info_title': ' 4. Información, Cita y Licencia ',
         'disclaimer': '📌 Descargo: GBIFlow es una herramienta independiente de código abierto y no está afiliada ni respaldada oficialmente por GBIF.',
         'citation': '📖 Cita: Romano, G.M. (2026). GBIFlow: An interactive Python workflow for reproducible biodiversity inventorying and spatial data extraction.',
-        'btn_gbif': '🌐 GBIF.org',
-        'btn_github': '💻 Repositorio GitHub',
+        'btn_gbif': '🌐 Sitio Oficial GBIF.org',
+        'btn_github': '💻 Repositorio GitHub de GBIFlow',
         'btn_save_cfg': '💾 Guardar Configuración',
         'btn_next_bio': 'Ir a Filtros Biológicos ➔',
         'msg_cfg_saved': '✔ ¡Configuración guardada correctamente!',
@@ -227,7 +245,31 @@ LANG_STRINGS = {
         'console_title': ' Registro de Salida (Console Logs) ',
         'ph_taxon': 'Ej. Pinus o 212',
         'ph_iso': 'Ej. MX, ES, US',
-        'ph_fields': 'Campos separados por coma (ej: elevation, recordedBy, sex)'
+        'ph_fields': 'Campos separados por coma (ej: elevation, recordedBy, sex)',
+        'valid_tag': '✔ Válido',
+        'invalid_tag': '❌ Inválido',
+        'regions': ['África', 'Asia', 'Europa', 'Latinoamérica y Caribe', 'Norteamérica', 'Oceanía', 'Personalizado (Ingresar códigos ISO ej. MX, ES)'],
+        'taxons': ['Animalia', 'Archaea', 'Bacteria', 'Chromista', 'Fungi', 'Plantae', 'Viruses', 'Personalizado (Ingresar taxonKey o Nombre)'],
+        'bor': [
+            'TODOS (Todos los registros)',
+            'Observación humana (HUMAN_OBSERVATION)',
+            'Especimen preservado (PRESERVED_SPECIMEN)',
+            'Especimen vivo (LIVING_SPECIMEN)',
+            'Observación por máquina (MACHINE_OBSERVATION)',
+            'Muestra de material (MATERIAL_SAMPLE)',
+            'Especimen fósil (FOSSIL_SPECIMEN)'
+        ],
+        'coord': [
+            'TODOS (Todos los registros)',
+            'Solo con coordenadas (WITH_COORDINATES_ONLY)',
+            'Solo sin coordenadas (WITHOUT_COORDINATES_ONLY)'
+        ],
+        'supp': [
+            'Ninguno (Solo inventario principal)',
+            'Preset SDM / MaxEnt (6 columnas)',
+            'Preset Auditoría Museo / Ecológica (10 columnas)',
+            'Personalizado (Ingresar nombres de campos Darwin Core)'
+        ]
     },
     'de': {
         'title': 'GBIFlow v1.0 — Desktop Biodiversitäts-Workflow (GUI)',
@@ -242,7 +284,7 @@ LANG_STRINGS = {
         'lbl_email': 'Registrierte E-Mail:',
         'lbl_outdir': 'Ausgabeordner:',
         'btn_browse': '📁 Durchsuchen...',
-        'chk_auto_subfolder': "Automatisch Unterordner 'Taxon_Region' erstellen (z.B. Plantae_Lateinamerika)",
+        'chk_auto_subfolder': "Automatisch Unterordner 'Taxon_Region' erstellen",
         'sec_lang_title': ' 2. Sprache der Anwendung ',
         'lbl_lang': 'Sprache auswählen:',
         'sec_theme_title': ' 3. Farbschema ',
@@ -250,14 +292,11 @@ LANG_STRINGS = {
         'theme_light': 'Hell',
         'theme_dark': 'Dunkel',
         'theme_system': 'Systemstandard',
-        'theme_custom': 'Benutzerdefiniert',
-        'btn_bg_color': '🎨 Hintergrundfarbe',
-        'btn_fg_color': '🎨 Schriftfarbe',
         'sec_info_title': ' 4. Information, Zitation & Lizenz ',
         'disclaimer': '📌 Hinweis: GBIFlow ist ein unabhängiges Open-Source-Tool und steht in keiner offiziellen Verbindung zu GBIF.',
         'citation': '📖 Zitation: Romano, G.M. (2026). GBIFlow: An interactive Python workflow for reproducible biodiversity inventorying and spatial data extraction.',
-        'btn_gbif': '🌐 GBIF.org',
-        'btn_github': '💻 GitHub Repository',
+        'btn_gbif': '🌐 Offizielle GBIF.org-Website',
+        'btn_github': '💻 GBIFlow GitHub-Repository',
         'btn_save_cfg': '💾 Einstellungen speichern',
         'btn_next_bio': 'Weiter zu Biologischen Filtern ➔',
         'msg_cfg_saved': '✔ Einstellungen erfolgreich gespeichert!',
@@ -284,7 +323,31 @@ LANG_STRINGS = {
         'console_title': ' Ausgabeprotokoll (Konsole) ',
         'ph_taxon': 'Z.B. Pinus oder 212',
         'ph_iso': 'Z.B. MX, ES, US',
-        'ph_fields': 'Kommagetrennte Felder (z.B. elevation, recordedBy, sex)'
+        'ph_fields': 'Kommagetrennte Felder (z.B. elevation, recordedBy, sex)',
+        'valid_tag': '✔ Gültig',
+        'invalid_tag': '❌ Ungültig',
+        'regions': ['Afrika', 'Asien', 'Europa', 'Lateinamerika & Karibik', 'Nordamerika', 'Ozeanien', 'Benutzerdefiniert (ISO-Ländercodes eingeben z.B. MX, ES)'],
+        'taxons': ['Animalia', 'Archaea', 'Bacteria', 'Chromista', 'Fungi', 'Plantae', 'Viruses', 'Benutzerdefiniert (taxonKey oder Name eingeben)'],
+        'bor': [
+            'ALLE (Alle Datensätze)',
+            'Menschliche Beobachtung (HUMAN_OBSERVATION)',
+            'Konserviertes Präparat (PRESERVED_SPECIMEN)',
+            'Lebendpräparat (LIVING_SPECIMEN)',
+            'Maschinelle Beobachtung (MACHINE_OBSERVATION)',
+            'Materialprobe (MATERIAL_SAMPLE)',
+            'Fossiles Präparat (FOSSIL_SPECIMEN)'
+        ],
+        'coord': [
+            'ALLE (Alle Datensätze)',
+            'Nur mit Koordinaten (WITH_COORDINATES_ONLY)',
+            'Nur ohne Koordinaten (WITHOUT_COORDINATES_ONLY)'
+        ],
+        'supp': [
+            'Keine (Nur Hauptinventar)',
+            'SDM / MaxEnt Voreinstellung (6 Spalten)',
+            'Museums / Ökologische Audit Voreinstellung (10 Spalten)',
+            'Benutzerdefiniert (Darwin Core Feldnamen eingeben)'
+        ]
     },
     'pt': {
         'title': 'GBIFlow v1.0 — Fluxo de Biodiversidade para Desktop (GUI)',
@@ -299,7 +362,7 @@ LANG_STRINGS = {
         'lbl_email': 'E-mail Registrado:',
         'lbl_outdir': 'Diretório de Saída:',
         'btn_browse': '📁 Procurar...',
-        'chk_auto_subfolder': "Criar subpasta automática 'taxon_regiao' (ex. Plantae_AmericaLatina)",
+        'chk_auto_subfolder': "Criar subpasta automática 'taxon_regiao'",
         'sec_lang_title': ' 2. Idioma do Aplicativo ',
         'lbl_lang': 'Selecionar Idioma:',
         'sec_theme_title': ' 3. Esquema de Cores ',
@@ -307,14 +370,11 @@ LANG_STRINGS = {
         'theme_light': 'Claro',
         'theme_dark': 'Escuro',
         'theme_system': 'Padrão do Sistema',
-        'theme_custom': 'Personalizado',
-        'btn_bg_color': '🎨 Cor de Fundo',
-        'btn_fg_color': '🎨 Cor do Texto',
         'sec_info_title': ' 4. Informações, Citação e Licença ',
         'disclaimer': '📌 Aviso: GBIFlow é uma ferramenta independente de código aberto e não possui afiliação oficial com o GBIF.',
         'citation': '📖 Citação: Romano, G.M. (2026). GBIFlow: An interactive Python workflow for reproducible biodiversity inventorying and spatial data extraction.',
-        'btn_gbif': '🌐 GBIF.org',
-        'btn_github': '💻 Repositório GitHub',
+        'btn_gbif': '🌐 Site Oficial GBIF.org',
+        'btn_github': '💻 Repositório GitHub do GBIFlow',
         'btn_save_cfg': '💾 Salvar Configurações',
         'btn_next_bio': 'Ir para Filtros Biológicos ➔',
         'msg_cfg_saved': '✔ Configurações salvas com sucesso!',
@@ -341,7 +401,31 @@ LANG_STRINGS = {
         'console_title': ' Logs de Saída (Console) ',
         'ph_taxon': 'Ex. Pinus ou 212',
         'ph_iso': 'Ex. MX, ES, US',
-        'ph_fields': 'Campos separados por vírgula (ex. elevation, recordedBy, sex)'
+        'ph_fields': 'Campos separados por vírgula (ex. elevation, recordedBy, sex)',
+        'valid_tag': '✔ Válido',
+        'invalid_tag': '❌ Inválido',
+        'regions': ['África', 'Ásia', 'Europa', 'América Latina e Caribe', 'América do Norte', 'Oceania', 'Personalizado (Inserir códigos ISO ex. MX, ES)'],
+        'taxons': ['Animalia', 'Archaea', 'Bacteria', 'Chromista', 'Fungi', 'Plantae', 'Viruses', 'Personalizado (Inserir taxonKey ou Nome)'],
+        'bor': [
+            'TODOS (Todos os registros)',
+            'Observação humana (HUMAN_OBSERVATION)',
+            'Espécime preservado (PRESERVED_SPECIMEN)',
+            'Espécime vivo (LIVING_SPECIMEN)',
+            'Observação por máquina (MACHINE_OBSERVATION)',
+            'Amostra de material (MATERIAL_SAMPLE)',
+            'Espécime fóssil (FOSSIL_SPECIMEN)'
+        ],
+        'coord': [
+            'TODOS (Todos os registros)',
+            'Apenas com coordenadas (WITH_COORDINATES_ONLY)',
+            'Apenas sem coordenadas (WITHOUT_COORDINATES_ONLY)'
+        ],
+        'supp': [
+            'Nenhum (Apenas inventário principal)',
+            'Predefinição SDM / MaxEnt (6 colunas)',
+            'Predefinição Auditoria de Museu / Ecológica (10 colunas)',
+            'Personalizado (Inserir nomes de campos Darwin Core)'
+        ]
     },
     'fr': {
         'title': 'GBIFlow v1.0 — Flux de Travail Biodiversité Desktop (GUI)',
@@ -356,7 +440,7 @@ LANG_STRINGS = {
         'lbl_email': 'E-mail Enregistré:',
         'lbl_outdir': 'Dossier de Sortie:',
         'btn_browse': '📁 Parcourir...',
-        'chk_auto_subfolder': "Créer sous-dossier automatique 'taxon_region' (ex. Plantae_AmeriqueLatine)",
+        'chk_auto_subfolder': "Créer sous-dossier automatique 'taxon_region'",
         'sec_lang_title': ' 2. Langue de l\'Application ',
         'lbl_lang': 'Sélectionner la Langue:',
         'sec_theme_title': ' 3. Thème de Couleur ',
@@ -364,14 +448,11 @@ LANG_STRINGS = {
         'theme_light': 'Clair',
         'theme_dark': 'Sombre',
         'theme_system': 'Système par Défaut',
-        'theme_custom': 'Personnalisé',
-        'btn_bg_color': '🎨 Couleur de Fond',
-        'btn_fg_color': '🎨 Couleur du Texte',
         'sec_info_title': ' 4. Informations, Citation & Licence ',
         'disclaimer': '📌 Avertissement: GBIFlow est un outil indépendant open-source et n\'est pas affilié officiellement au GBIF.',
         'citation': '📖 Citation: Romano, G.M. (2026). GBIFlow: An interactive Python workflow for reproducible biodiversity inventorying and spatial data extraction.',
-        'btn_gbif': '🌐 GBIF.org',
-        'btn_github': '💻 Dépôt GitHub',
+        'btn_gbif': '🌐 Site Officiel GBIF.org',
+        'btn_github': '💻 Dépôt GitHub GBIFlow',
         'btn_save_cfg': '💾 Enregistrer Paramètres',
         'btn_next_bio': 'Aller aux Filtres Biologiques ➔',
         'msg_cfg_saved': '✔ Paramètres enregistrés avec succès!',
@@ -398,7 +479,31 @@ LANG_STRINGS = {
         'console_title': ' Journaux de Sortie (Console) ',
         'ph_taxon': 'Ex. Pinus ou 212',
         'ph_iso': 'Ex. MX, ES, US',
-        'ph_fields': 'Champs séparés par des virgules (ex. elevation, recordedBy, sex)'
+        'ph_fields': 'Champs séparés par des virgules (ex. elevation, recordedBy, sex)',
+        'valid_tag': '✔ Valide',
+        'invalid_tag': '❌ Invalide',
+        'regions': ['Afrique', 'Asie', 'Europe', 'Amérique Latine & Caraïbes', 'Amérique du Nord', 'Océanie', 'Personnalisé (Codes ISO ex. MX, ES)'],
+        'taxons': ['Animalia', 'Archaea', 'Bacteria', 'Chromista', 'Fungi', 'Plantae', 'Viruses', 'Personnalisé (taxonKey ou Nom)'],
+        'bor': [
+            'TOUS (Tous les enregistrements)',
+            'Observation humaine (HUMAN_OBSERVATION)',
+            'Spécimen conservé (PRESERVED_SPECIMEN)',
+            'Spécimen vivant (LIVING_SPECIMEN)',
+            'Observation machine (MACHINE_OBSERVATION)',
+            'Échantillon matériel (MATERIAL_SAMPLE)',
+            'Spécimen fossile (FOSSIL_SPECIMEN)'
+        ],
+        'coord': [
+            'TOUS (Tous les enregistrements)',
+            'Uniquement avec coordonnées (WITH_COORDINATES_ONLY)',
+            'Uniquement sans coordonnées (WITHOUT_COORDINATES_ONLY)'
+        ],
+        'supp': [
+            'Aucun (Inventaire principal uniquement)',
+            'Préréglage SDM / MaxEnt (6 colonnes)',
+            'Préréglage Audit Muséum / Écologique (10 colonnes)',
+            'Personnalisé (Noms de champs Darwin Core)'
+        ]
     },
     'zh': {
         'title': 'GBIFlow v1.0 — 桌面生物多样性工作流 (GUI)',
@@ -413,7 +518,7 @@ LANG_STRINGS = {
         'lbl_email': '注册邮箱:',
         'lbl_outdir': '输出目录:',
         'btn_browse': '📁 浏览...',
-        'chk_auto_subfolder': "自动创建 '分类群_区域' 子文件夹 (例如 Plantae_LatinAmerica)",
+        'chk_auto_subfolder': "自动创建 '分类群_区域' 子文件夹",
         'sec_lang_title': ' 2. 应用程序语言 ',
         'lbl_lang': '选择语言:',
         'sec_theme_title': ' 3. 配色方案 ',
@@ -421,14 +526,11 @@ LANG_STRINGS = {
         'theme_light': '浅色',
         'theme_dark': '深色',
         'theme_system': '系统默认',
-        'theme_custom': '自定义',
-        'btn_bg_color': '🎨 背景颜色',
-        'btn_fg_color': '🎨 字体颜色',
         'sec_info_title': ' 4. 信息、引用与许可 ',
         'disclaimer': '📌 免责声明: GBIFlow 是一个独立的开源工具，未获得 GBIF 秘书处的官方认可或关联。',
         'citation': '📖 引用: Romano, G.M. (2026). GBIFlow: An interactive Python workflow for reproducible biodiversity inventorying and spatial data extraction.',
-        'btn_gbif': '🌐 GBIF.org',
-        'btn_github': '💻 GitHub 仓库',
+        'btn_gbif': '🌐 官方 GBIF.org 网站',
+        'btn_github': '💻 GBIFlow GitHub 仓库',
         'btn_save_cfg': '💾 保存设置',
         'btn_next_bio': '转到生物学过滤器 ➔',
         'msg_cfg_saved': '✔ 设置保存成功！',
@@ -455,7 +557,31 @@ LANG_STRINGS = {
         'console_title': ' 输出日志 (控制台) ',
         'ph_taxon': '例如 Pinus 或 212',
         'ph_iso': '例如 MX, ES, US',
-        'ph_fields': '逗号分隔字段 (例如 elevation, recordedBy, sex)'
+        'ph_fields': '逗号分隔字段 (例如 elevation, recordedBy, sex)',
+        'valid_tag': '✔ 有效',
+        'invalid_tag': '❌ 无效',
+        'regions': ['非洲', '亚洲', '欧洲', '拉丁美洲与加勒比', '北美洲', '大洋洲', '自定义 (输入 ISO 国家代码 例如 MX, ES)'],
+        'taxons': ['Animalia', 'Archaea', 'Bacteria', 'Chromista', 'Fungi', 'Plantae', 'Viruses', '自定义 (输入 taxonKey 或名称)'],
+        'bor': [
+            '全部 (所有记录)',
+            '人工观测 (HUMAN_OBSERVATION)',
+            '保存标本 (PRESERVED_SPECIMEN)',
+            '活体标本 (LIVING_SPECIMEN)',
+            '机器观测 (MACHINE_OBSERVATION)',
+            '材料样品 (MATERIAL_SAMPLE)',
+            '化石标本 (FOSSIL_SPECIMEN)'
+        ],
+        'coord': [
+            '全部 (所有记录)',
+            '仅含坐标 (WITH_COORDINATES_ONLY)',
+            '仅无坐标 (WITHOUT_COORDINATES_ONLY)'
+        ],
+        'supp': [
+            '无 (仅主清单)',
+            'SDM / MaxEnt 预设 (6 列)',
+            '博物馆 / 生态审计预设 (10 列)',
+            '自定义 (输入 Darwin Core 字段名称)'
+        ]
     },
     'ja': {
         'title': 'GBIFlow v1.0 — デスクトップ生物多様性ワークフロー (GUI)',
@@ -470,7 +596,7 @@ LANG_STRINGS = {
         'lbl_email': '登録メールアドレス:',
         'lbl_outdir': '出力ディレクトリ:',
         'btn_browse': '📁 参照...',
-        'chk_auto_subfolder': "自動サブフォルダ '分類群_地域' を作成 (例: Plantae_LatinAmerica)",
+        'chk_auto_subfolder': "自動サブフォルダ '分類群_地域' を作成",
         'sec_lang_title': ' 2. アプリケーション言語 ',
         'lbl_lang': '言語を選択:',
         'sec_theme_title': ' 3. カラーテーマ ',
@@ -478,14 +604,11 @@ LANG_STRINGS = {
         'theme_light': 'ライト',
         'theme_dark': 'ダーク',
         'theme_system': 'システム標準',
-        'theme_custom': 'カスタム',
-        'btn_bg_color': '🎨 背景色',
-        'btn_fg_color': '🎨 文字色',
         'sec_info_title': ' 4. 情報・引用・ライセンス ',
         'disclaimer': '📌 免責事項: GBIFlowは独立したオープンソースツールであり、GBIF事務局の公式承認を受けたものではありません。',
         'citation': '📖 引用: Romano, G.M. (2026). GBIFlow: An interactive Python workflow for reproducible biodiversity inventorying and spatial data extraction.',
-        'btn_gbif': '🌐 GBIF.org',
-        'btn_github': '💻 GitHub リポジトリ',
+        'btn_gbif': '🌐 公式 GBIF.org Webサイト',
+        'btn_github': '💻 GBIFlow GitHub リポジトリ',
         'btn_save_cfg': '💾 設定を保存',
         'btn_next_bio': '生物学的フィルターへ ➔',
         'msg_cfg_saved': '✔ 設定が正常に保存されました！',
@@ -512,7 +635,31 @@ LANG_STRINGS = {
         'console_title': ' 出力ログ (コンソール) ',
         'ph_taxon': '例: Pinus または 212',
         'ph_iso': '例: MX, ES, US',
-        'ph_fields': 'カンマ区切りフィールド (例: elevation, recordedBy, sex)'
+        'ph_fields': 'カンマ区切りフィールド (例: elevation, recordedBy, sex)',
+        'valid_tag': '✔ 有効',
+        'invalid_tag': '❌ 無効',
+        'regions': ['アフリカ', 'アジア', 'ヨーロッパ', '中南米・カリブ海', '北米', 'オセアニア', 'カスタム (ISO国コードを入力 例: MX, ES)'],
+        'taxons': ['Animalia', 'Archaea', 'Bacteria', 'Chromista', 'Fungi', 'Plantae', 'Viruses', 'カスタム (taxonKeyまたは名前を入力)'],
+        'bor': [
+            'すべて (全記録)',
+            '人の観察 (HUMAN_OBSERVATION)',
+            '標本 (PRESERVED_SPECIMEN)',
+            '生体標本 (LIVING_SPECIMEN)',
+            '機械観察 (MACHINE_OBSERVATION)',
+            '材料サンプル (MATERIAL_SAMPLE)',
+            '化石標本 (FOSSIL_SPECIMEN)'
+        ],
+        'coord': [
+            'すべて (全記録)',
+            '座標ありのみ (WITH_COORDINATES_ONLY)',
+            '座標なしのみ (WITHOUT_COORDINATES_ONLY)'
+        ],
+        'supp': [
+            'なし (メインインベントリのみ)',
+            'SDM / MaxEnt プリセット (6列)',
+            '博物館 / 監査プリセット (10列)',
+            'カスタム (Darwin Core フィールド名を入力)'
+        ]
     },
     'hi': {
         'title': 'GBIFlow v1.0 — डेस्कटॉप जैव विविधता कार्यप्रवाह (GUI)',
@@ -527,7 +674,7 @@ LANG_STRINGS = {
         'lbl_email': 'पंजीकृत ईमेल:',
         'lbl_outdir': 'आउटपुट डायरेक्टरी:',
         'btn_browse': '📁 ब्राउज़ करें...',
-        'chk_auto_subfolder': "स्वतः 'वर्ग_क्षेत्र' सबफ़ोल्डर बनाएं (जैसे Plantae_LatinAmerica)",
+        'chk_auto_subfolder': "स्वतः 'वर्ग_क्षेत्र' सबफ़ोल्डर बनाएं",
         'sec_lang_title': ' 2. एप्लिकेशन भाषा ',
         'lbl_lang': 'भाषा चुनें:',
         'sec_theme_title': ' 3. रंग योजना ',
@@ -535,14 +682,11 @@ LANG_STRINGS = {
         'theme_light': 'हल्का',
         'theme_dark': 'गहरा',
         'theme_system': 'सिस्टम डिफ़ॉल्ट',
-        'theme_custom': 'कस्टम',
-        'btn_bg_color': '🎨 पृष्ठभूमि रंग',
-        'btn_fg_color': '🎨 फ़ॉन्ट रंग',
         'sec_info_title': ' 4. जानकारी, उद्धरण और लाइसेंस ',
         'disclaimer': '📌 अस्वीकरण: GBIFlow एक स्वतंत्र ओपन-सोर्स टूल है और आधिकारिक तौर पर GBIF से संबद्ध नहीं है।',
         'citation': '📖 उद्धरण: Romano, G.M. (2026). GBIFlow: An interactive Python workflow for reproducible biodiversity inventorying and spatial data extraction.',
-        'btn_gbif': '🌐 GBIF.org',
-        'btn_github': '💻 GitHub रिपॉजिटरी',
+        'btn_gbif': '🌐 आधिकारिक GBIF.org वेबसाइट',
+        'btn_github': '💻 GBIFlow GitHub रिपॉजिटरी',
         'btn_save_cfg': '💾 सेटिंग्स सहेजें',
         'btn_next_bio': 'जैविक फ़िल्टर पर जाएं ➔',
         'msg_cfg_saved': '✔ सेटिंग्स सफलतापूर्वक सहेजी गईं!',
@@ -569,7 +713,31 @@ LANG_STRINGS = {
         'console_title': ' आउटपुट लॉग (कंसोल) ',
         'ph_taxon': 'जैसे Pinus या 212',
         'ph_iso': 'जैसे MX, ES, US',
-        'ph_fields': 'अल्पविराम से अलग किए गए फ़ील्ड (जैसे elevation, recordedBy, sex)'
+        'ph_fields': 'अल्पविराम से अलग किए गए फ़ील्ड (जैसे elevation, recordedBy, sex)',
+        'valid_tag': '✔ मान्य',
+        'invalid_tag': '❌ अमान्य',
+        'regions': ['अफ्रीका', 'एशिया', 'यूरोप', 'लैटिन अमेरिका और कैरिबियन', 'उत्तरी अमेरिका', 'ओशिनिया', 'कस्टम (ISO देश कोड दर्ज करें जैसे MX, ES)'],
+        'taxons': ['Animalia', 'Archaea', 'Bacteria', 'Chromista', 'Fungi', 'Plantae', 'Viruses', 'कस्टम (taxonKey या नाम दर्ज करें)'],
+        'bor': [
+            'सभी (सभी रिकॉर्ड)',
+            'मानव अवलोकन (HUMAN_OBSERVATION)',
+            'संरक्षित नमूना (PRESERVED_SPECIMEN)',
+            'जीवित नमूना (LIVING_SPECIMEN)',
+            'मशीन अवलोकन (MACHINE_OBSERVATION)',
+            'सामग्री नमूना (MATERIAL_SAMPLE)',
+            'जीवाश्म नमूना (FOSSIL_SPECIMEN)'
+        ],
+        'coord': [
+            'सभी (सभी रिकॉर्ड)',
+            'केवल निर्देशांक के साथ (WITH_COORDINATES_ONLY)',
+            'केवल बिना निर्देशांक के (WITHOUT_COORDINATES_ONLY)'
+        ],
+        'supp': [
+            'कोई नहीं (केवल मुख्य सूची)',
+            'SDM / MaxEnt प्रीसेट (6 कॉलम)',
+            'संग्रहालय / पारिस्थितिक लेखापरीक्षा प्रीसेट (10 कॉलम)',
+            'कस्टम (Darwin Core फ़ील्ड नाम दर्ज करें)'
+        ]
     }
 }
 
@@ -927,8 +1095,6 @@ class GBIFlowGUIApp(tk.Tk):
         # Saved Config State
         self.current_lang = 'en'
         self.current_theme = 'Light'
-        self.custom_bg = "#F8F9FA"
-        self.custom_fg = "#1A1A1A"
         self._load_saved_config()
 
         self._create_widgets()
@@ -939,6 +1105,10 @@ class GBIFlowGUIApp(tk.Tk):
         lang_dict = LANG_STRINGS.get(self.current_lang, LANG_STRINGS['en'])
         return lang_dict.get(key, LANG_STRINGS['en'].get(key, ''))
 
+    def _get_list(self, key):
+        lang_dict = LANG_STRINGS.get(self.current_lang, LANG_STRINGS['en'])
+        return lang_dict.get(key, LANG_STRINGS['en'].get(key, []))
+
     def _load_saved_config(self):
         if os.path.exists(CONFIG_FILE_PATH):
             try:
@@ -946,8 +1116,6 @@ class GBIFlowGUIApp(tk.Tk):
                     cfg = json.load(f)
                     self.current_lang = cfg.get('language', 'en')
                     self.current_theme = cfg.get('theme', 'Light')
-                    self.custom_bg = cfg.get('custom_bg', '#F8F9FA')
-                    self.custom_fg = cfg.get('custom_fg', '#1A1A1A')
             except Exception:
                 self.current_lang = 'en'
                 self.current_theme = 'Light'
@@ -957,8 +1125,6 @@ class GBIFlowGUIApp(tk.Tk):
             cfg = {
                 'language': self.current_lang,
                 'theme': self.current_theme,
-                'custom_bg': self.custom_bg,
-                'custom_fg': self.custom_fg,
                 'user': self.ent_user.get().strip() if hasattr(self, 'ent_user') else '',
                 'email': self.ent_email.get().strip() if hasattr(self, 'ent_email') else '',
                 'out_dir': self.ent_output_dir.get().strip() if hasattr(self, 'ent_output_dir') else '',
@@ -1022,28 +1188,32 @@ class GBIFlowGUIApp(tk.Tk):
         self.ent_output_dir.insert(0, default_dir)
         self.ent_output_dir.grid(row=0, column=3, sticky=tk.EW, padx=5, pady=4)
 
-        # Row 1: Contraseña (Left) | Browse Button aligned with Output Directory entry
+        # Row 1: Contraseña (Left) | Browse Button + Checkbox in frame aligned under Output Directory entry (Right)
         self.lbl_pass = ttk.Label(self.sec1, text=self._get_str('lbl_pass'))
         self.lbl_pass.grid(row=1, column=0, sticky=tk.W, padx=5, pady=4)
         self.ent_pass = ttk.Entry(self.sec1, show="*")
         self.ent_pass.grid(row=1, column=1, sticky=tk.EW, padx=5, pady=4)
 
-        self.btn_browse = ttk.Button(self.sec1, text=self._get_str('btn_browse'), command=self._browse_folder)
-        self.btn_browse.grid(row=1, column=3, sticky=tk.W, padx=5, pady=4)
+        # Align browse and check_subfolder right under Output Directory entry
+        out_sub_frame = ttk.Frame(self.sec1)
+        out_sub_frame.grid(row=1, column=3, sticky=tk.W, padx=0, pady=0)
 
-        # Row 2: Email (Left) | Auto-Subfolder Checkbox aligned with Output Directory entry
+        self.btn_browse = ttk.Button(out_sub_frame, text=self._get_str('btn_browse'), command=self._browse_folder)
+        self.btn_browse.pack(side=tk.LEFT, padx=(5, 10))
+
+        self.var_auto_subfolder = tk.BooleanVar(value=True)
+        self.chk_auto_subfolder = ttk.Checkbutton(
+            out_sub_frame, 
+            text=self._get_str('chk_auto_subfolder'),
+            variable=self.var_auto_subfolder
+        )
+        self.chk_auto_subfolder.pack(side=tk.LEFT, padx=0)
+
+        # Row 2: Email Registrado (Left)
         self.lbl_email = ttk.Label(self.sec1, text=self._get_str('lbl_email'))
         self.lbl_email.grid(row=2, column=0, sticky=tk.W, padx=5, pady=4)
         self.ent_email = ttk.Entry(self.sec1)
         self.ent_email.grid(row=2, column=1, sticky=tk.EW, padx=5, pady=4)
-
-        self.var_auto_subfolder = tk.BooleanVar(value=True)
-        self.chk_auto_subfolder = ttk.Checkbutton(
-            self.sec1, 
-            text=self._get_str('chk_auto_subfolder'),
-            variable=self.var_auto_subfolder
-        )
-        self.chk_auto_subfolder.grid(row=2, column=3, sticky=tk.W, padx=5, pady=4)
 
         # 2. Idioma de la Aplicación
         self.sec_lang = ttk.LabelFrame(self.tab_gen, text=self._get_str('sec_lang_title'), padding=10)
@@ -1063,7 +1233,7 @@ class GBIFlowGUIApp(tk.Tk):
         self.combo_lang.pack(side=tk.LEFT, padx=5)
         self.combo_lang.bind("<<ComboboxSelected>>", self._on_language_change)
 
-        # 3. Esquema de Colores (Color Scheme)
+        # 3. Esquema de Colores (Light / Dark / System Default)
         self.sec_theme = ttk.LabelFrame(self.tab_gen, text=self._get_str('sec_theme_title'), padding=10)
         self.sec_theme.pack(fill=tk.X, pady=(0, 8))
 
@@ -1073,21 +1243,12 @@ class GBIFlowGUIApp(tk.Tk):
         self.combo_theme = ttk.Combobox(
             self.sec_theme, 
             state="readonly", 
-            values=[self._get_str('theme_light'), self._get_str('theme_dark'), self._get_str('theme_system'), self._get_str('theme_custom')],
+            values=[self._get_str('theme_light'), self._get_str('theme_dark'), self._get_str('theme_system')],
             width=22
         )
         self.combo_theme.set(self._get_str('theme_' + self.current_theme.lower()))
         self.combo_theme.pack(side=tk.LEFT, padx=5)
         self.combo_theme.bind("<<ComboboxSelected>>", self._on_theme_change)
-
-        self.btn_bg_color = ttk.Button(self.sec_theme, text=self._get_str('btn_bg_color'), command=self._pick_bg_color)
-        self.btn_bg_color.pack(side=tk.LEFT, padx=5)
-        self.btn_fg_color = ttk.Button(self.sec_theme, text=self._get_str('btn_fg_color'), command=self._pick_fg_color)
-        self.btn_fg_color.pack(side=tk.LEFT, padx=5)
-
-        if self.current_theme != 'Custom':
-            self.btn_bg_color.configure(state="disabled")
-            self.btn_fg_color.configure(state="disabled")
 
         # 4. Información, Cita y Licencia (Footer Panel Box)
         self.sec_info = ttk.LabelFrame(self.tab_gen, text=self._get_str('sec_info_title'), padding=8)
@@ -1098,9 +1259,16 @@ class GBIFlowGUIApp(tk.Tk):
         info_grid.columnconfigure(0, weight=3)
         info_grid.columnconfigure(1, weight=1)
 
-        # Left Info Text (Single Line per Sentence)
+        # Left Info Text (Citation FIRST, Disclaimer SECOND below it with same font size)
         left_info = ttk.Frame(info_grid)
         left_info.grid(row=0, column=0, sticky="ew", padx=5)
+
+        self.lbl_cit = ttk.Label(
+            left_info, 
+            text=self._get_str('citation'),
+            justify=tk.LEFT, font=('Segoe UI', 8, 'bold'), foreground="#2D6A4F"
+        )
+        self.lbl_cit.pack(anchor=tk.W, pady=(0, 3))
 
         self.lbl_disc = ttk.Label(
             left_info, 
@@ -1109,22 +1277,15 @@ class GBIFlowGUIApp(tk.Tk):
         )
         self.lbl_disc.pack(anchor=tk.W, pady=(0, 2))
 
-        self.lbl_cit = ttk.Label(
-            left_info, 
-            text=self._get_str('citation'),
-            justify=tk.LEFT, font=('Segoe UI', 8, 'bold'), foreground="#2D6A4F"
-        )
-        self.lbl_cit.pack(anchor=tk.W, pady=(0, 2))
-
-        # Right Links Buttons
+        # Right Links Buttons (GitHub top line, Official GBIF.org bottom line)
         right_links = ttk.Frame(info_grid)
         right_links.grid(row=0, column=1, sticky="se", padx=5)
 
-        self.btn_gbif = ttk.Button(right_links, text=self._get_str('btn_gbif'), command=lambda: webbrowser.open("https://www.gbif.org"))
-        self.btn_gbif.pack(side=tk.LEFT, padx=2)
-
         self.btn_github = ttk.Button(right_links, text=self._get_str('btn_github'), command=lambda: webbrowser.open("https://github.com/gromano-fungi/GBIFlow"))
-        self.btn_github.pack(side=tk.LEFT, padx=2)
+        self.btn_github.pack(fill=tk.X, pady=2)
+
+        self.btn_gbif = ttk.Button(right_links, text=self._get_str('btn_gbif'), command=lambda: webbrowser.open("https://www.gbif.org"))
+        self.btn_gbif.pack(fill=tk.X, pady=2)
 
         # Navigation & Save Bar at bottom of Tab 1
         bottom_tab1_frame = ttk.Frame(self.tab_gen, padding=(0, 4))
@@ -1181,7 +1342,7 @@ class GBIFlowGUIApp(tk.Tk):
         # Grupo Taxonómico (Col 1 = 50% Combobox, Col 2 = 50% Custom Entry)
         self.lbl_taxon_group = ttk.Label(sec2_left, text=self._get_str('lbl_taxon_group'))
         self.lbl_taxon_group.grid(row=0, column=0, sticky=tk.W, padx=4, pady=4)
-        self.combo_taxon = ttk.Combobox(sec2_left, state="readonly", values=list(TAXON_PRESETS.keys()) + ["Personalizado (Ingresar taxonKey o Nombre)"])
+        self.combo_taxon = ttk.Combobox(sec2_left, state="readonly", values=self._get_list('taxons'))
         self.combo_taxon.current(5) # Plantae default
         self.combo_taxon.grid(row=0, column=1, sticky=tk.EW, padx=4, pady=4)
         self.combo_taxon.bind("<<ComboboxSelected>>", self._on_taxon_change)
@@ -1202,7 +1363,7 @@ class GBIFlowGUIApp(tk.Tk):
         # Región Geográfica
         self.lbl_geo_region = ttk.Label(sec2_left, text=self._get_str('lbl_geo_region'))
         self.lbl_geo_region.grid(row=1, column=0, sticky=tk.W, padx=4, pady=4)
-        self.combo_region = ttk.Combobox(sec2_left, state="readonly", values=list(REGION_PRESETS.keys()) + ["Personalizado (Ingresar códigos ISO ej. MX, ES)"])
+        self.combo_region = ttk.Combobox(sec2_left, state="readonly", values=self._get_list('regions'))
         self.combo_region.current(3) # Latam default
         self.combo_region.grid(row=1, column=1, sticky=tk.EW, padx=4, pady=4)
         self.combo_region.bind("<<ComboboxSelected>>", self._on_region_change)
@@ -1219,14 +1380,14 @@ class GBIFlowGUIApp(tk.Tk):
         # Basis of Record
         self.lbl_basis_of_record = ttk.Label(sec2_left, text=self._get_str('lbl_basis_of_record'))
         self.lbl_basis_of_record.grid(row=2, column=0, sticky=tk.W, padx=4, pady=4)
-        self.combo_bor = ttk.Combobox(sec2_left, state="readonly", values=BASIS_OF_RECORD_OPTIONS)
+        self.combo_bor = ttk.Combobox(sec2_left, state="readonly", values=self._get_list('bor'))
         self.combo_bor.current(0) # ALL
         self.combo_bor.grid(row=2, column=1, columnspan=2, sticky=tk.EW, padx=4, pady=4)
 
         # Filtro de Coordenadas
         self.lbl_coord_filter = ttk.Label(sec2_left, text=self._get_str('lbl_coord_filter'))
         self.lbl_coord_filter.grid(row=3, column=0, sticky=tk.W, padx=4, pady=4)
-        self.combo_coord = ttk.Combobox(sec2_left, state="readonly", values=COORD_FILTER_OPTIONS)
+        self.combo_coord = ttk.Combobox(sec2_left, state="readonly", values=self._get_list('coord'))
         self.combo_coord.current(0) # ALL
         self.combo_coord.grid(row=3, column=1, columnspan=2, sticky=tk.EW, padx=4, pady=4)
 
@@ -1237,7 +1398,7 @@ class GBIFlowGUIApp(tk.Tk):
 
         self.lbl_supp_format = ttk.Label(self.sec3, text=self._get_str('lbl_supp_format'))
         self.lbl_supp_format.grid(row=0, column=0, sticky=tk.W, padx=4, pady=4)
-        self.combo_supp = ttk.Combobox(self.sec3, state="readonly", values=list(SUPP_PRESETS.keys()))
+        self.combo_supp = ttk.Combobox(self.sec3, state="readonly", values=self._get_list('supp'))
         self.combo_supp.current(0) # Ninguno default
         self.combo_supp.grid(row=0, column=1, sticky=tk.EW, padx=4, pady=4)
         self.combo_supp.bind("<<ComboboxSelected>>", self._on_supp_change)
@@ -1296,6 +1457,7 @@ class GBIFlowGUIApp(tk.Tk):
     # ----------------------------------------------------------------------
     
     def _apply_language_strings(self):
+        self.title(self._get_str('title'))
         self.lbl_header_title.configure(text=self._get_str('header_title'))
         self.lbl_header_sub.configure(text=self._get_str('header_sub'))
         self.main_notebook.tab(0, text=self._get_str('tab_gen'))
@@ -1315,8 +1477,6 @@ class GBIFlowGUIApp(tk.Tk):
 
         self.sec_theme.configure(text=self._get_str('sec_theme_title'))
         self.lbl_theme.configure(text=self._get_str('lbl_theme'))
-        self.btn_bg_color.configure(text=self._get_str('btn_bg_color'))
-        self.btn_fg_color.configure(text=self._get_str('btn_fg_color'))
 
         self.sec_info.configure(text=self._get_str('sec_info_title'))
         self.lbl_disc.configure(text=self._get_str('disclaimer'))
@@ -1343,6 +1503,32 @@ class GBIFlowGUIApp(tk.Tk):
         self.status_frame.configure(text=self._get_str('proc_status'))
         self.console_frame.configure(text=self._get_str('console_title'))
 
+        # Update Combobox Values
+        c_taxon = self.combo_taxon.current()
+        self.combo_taxon.configure(values=self._get_list('taxons'))
+        if c_taxon >= 0:
+            self.combo_taxon.current(c_taxon)
+
+        c_region = self.combo_region.current()
+        self.combo_region.configure(values=self._get_list('regions'))
+        if c_region >= 0:
+            self.combo_region.current(c_region)
+
+        c_bor = self.combo_bor.current()
+        self.combo_bor.configure(values=self._get_list('bor'))
+        if c_bor >= 0:
+            self.combo_bor.current(c_bor)
+
+        c_coord = self.combo_coord.current()
+        self.combo_coord.configure(values=self._get_list('coord'))
+        if c_coord >= 0:
+            self.combo_coord.current(c_coord)
+
+        c_supp = self.combo_supp.current()
+        self.combo_supp.configure(values=self._get_list('supp'))
+        if c_supp >= 0:
+            self.combo_supp.current(c_supp)
+
         self.PH_TAXON = self._get_str('ph_taxon')
         self.PH_ISO = self._get_str('ph_iso')
         self.PH_FIELDS = self._get_str('ph_fields')
@@ -1358,47 +1544,19 @@ class GBIFlowGUIApp(tk.Tk):
         sel_theme = self.combo_theme.get()
         if sel_theme == self._get_str('theme_light'):
             self.current_theme = 'Light'
-            self.btn_bg_color.configure(state="disabled")
-            self.btn_fg_color.configure(state="disabled")
         elif sel_theme == self._get_str('theme_dark'):
             self.current_theme = 'Dark'
-            self.btn_bg_color.configure(state="disabled")
-            self.btn_fg_color.configure(state="disabled")
-        elif sel_theme == self._get_str('theme_system'):
-            self.current_theme = 'System'
-            self.btn_bg_color.configure(state="disabled")
-            self.btn_fg_color.configure(state="disabled")
         else:
-            self.current_theme = 'Custom'
-            self.btn_bg_color.configure(state="normal")
-            self.btn_fg_color.configure(state="normal")
+            self.current_theme = 'System'
 
         self._apply_theme_colors()
         self._save_config()
-
-    def _pick_bg_color(self):
-        color = colorchooser.askcolor(title="Choose Background Color", initialcolor=self.custom_bg)
-        if color[1]:
-            self.custom_bg = color[1]
-            self._apply_theme_colors()
-            self._save_config()
-
-    def _pick_fg_color(self):
-        color = colorchooser.askcolor(title="Choose Font Color", initialcolor=self.custom_fg)
-        if color[1]:
-            self.custom_fg = color[1]
-            self._apply_theme_colors()
-            self._save_config()
 
     def _apply_theme_colors(self):
         if self.current_theme == 'Dark':
             bg = "#1E1E1E"
             fg = "#E0E0E0"
             primary = "#52B788"
-        elif self.current_theme == 'Custom':
-            bg = self.custom_bg
-            fg = self.custom_fg
-            primary = "#2D6A4F"
         else: # Light / System Default
             bg = "#F8F9FA"
             fg = "#1A1A1A"
@@ -1430,8 +1588,8 @@ class GBIFlowGUIApp(tk.Tk):
             self.ent_output_dir.insert(0, folder)
 
     def _on_taxon_change(self, event):
-        val = self.combo_taxon.get()
-        if "Personalizado" in val:
+        idx = self.combo_taxon.current()
+        if idx == 7: # Custom
             self.ent_custom_taxon.configure(state="normal")
             if not self.ent_custom_taxon.get().strip():
                 self.ent_custom_taxon.insert(0, self.PH_TAXON)
@@ -1440,8 +1598,8 @@ class GBIFlowGUIApp(tk.Tk):
             self.ent_custom_taxon.configure(state="disabled")
 
     def _on_region_change(self, event):
-        val = self.combo_region.get()
-        if "Personalizado" in val:
+        idx = self.combo_region.current()
+        if idx == 6: # Custom
             self.ent_custom_iso.configure(state="normal")
             if not self.ent_custom_iso.get().strip():
                 self.ent_custom_iso.insert(0, self.PH_ISO)
@@ -1450,8 +1608,8 @@ class GBIFlowGUIApp(tk.Tk):
             self.ent_custom_iso.configure(state="disabled")
 
     def _on_supp_change(self, event):
-        val = self.combo_supp.get()
-        if "Personalizado" in val:
+        idx = self.combo_supp.current()
+        if idx == 3: # Custom
             self.ent_custom_fields.configure(state="normal")
             if not self.ent_custom_fields.get().strip():
                 self.ent_custom_fields.insert(0, self.PH_FIELDS)
@@ -1500,45 +1658,45 @@ class GBIFlowGUIApp(tk.Tk):
         session.mount('http://', adapter)
 
         # 1. Taxon Validation
-        taxon_sel = self.combo_taxon.get()
+        taxon_idx = self.combo_taxon.current()
         taxon_valid = False
         taxon_status_msg = ""
         target_taxon_key = None
-        target_taxon_name = taxon_sel
+        target_taxon_name = ""
 
-        if "Personalizado" in taxon_sel:
+        if taxon_idx == 7: # Custom
             raw_t = get_clean_entry_value(self.ent_custom_taxon, self.PH_TAXON)
             if not raw_t:
                 taxon_valid = False
-                taxon_status_msg = "❌ Ingresa un taxón"
+                taxon_status_msg = self._get_str('invalid_tag') + " (Taxon)"
             else:
                 is_val, key_val, desc_msg = validate_gbif_taxon(session, raw_t)
                 if is_val:
                     taxon_valid = True
-                    taxon_status_msg = "✔ Válido"
+                    taxon_status_msg = self._get_str('valid_tag')
                     target_taxon_key = key_val
                     target_taxon_name = raw_t
                 else:
                     taxon_valid = False
                     taxon_status_msg = f"❌ {desc_msg}"
         else:
-            taxon_keys, taxon_name = TAXON_PRESETS[taxon_sel]
+            taxon_keys, taxon_name = TAXON_PRESET_DATA[taxon_idx]
             taxon_valid = True
-            taxon_status_msg = "✔ Válido"
+            taxon_status_msg = self._get_str('valid_tag')
             target_taxon_key = taxon_keys[0]
             target_taxon_name = taxon_name
 
         # 2. Region Validation
-        region_sel = self.combo_region.get()
+        region_idx = self.combo_region.current()
         region_valid = False
         region_status_msg = ""
 
-        if "Personalizado" in region_sel:
+        if region_idx == 6: # Custom
             raw_iso_str = get_clean_entry_value(self.ent_custom_iso, self.PH_ISO)
             raw_isos = [x.strip().upper() for x in raw_iso_str.split(',') if x.strip()]
             if not raw_isos:
                 region_valid = False
-                region_status_msg = "❌ Ingresa código ISO"
+                region_status_msg = self._get_str('invalid_tag') + " (ISO)"
             else:
                 valid_cnt = 0
                 for iso in raw_isos:
@@ -1547,13 +1705,13 @@ class GBIFlowGUIApp(tk.Tk):
                         valid_cnt += 1
                 if valid_cnt == len(raw_isos):
                     region_valid = True
-                    region_status_msg = "✔ Válido"
+                    region_status_msg = self._get_str('valid_tag')
                 else:
                     region_valid = False
-                    region_status_msg = f"❌ ISO inválido ({valid_cnt}/{len(raw_isos)} OK)"
+                    region_status_msg = f"❌ ISO ({valid_cnt}/{len(raw_isos)} OK)"
         else:
             region_valid = True
-            region_status_msg = "✔ Válido"
+            region_status_msg = self._get_str('valid_tag')
 
         # Update Filter Checkmark Indicators on UI Thread
         def _update_filter_labels():
@@ -1603,13 +1761,11 @@ class GBIFlowGUIApp(tk.Tk):
                         img_url = photo.get('medium_url', photo.get('url', ''))
                         sp_name = item.get('name', taxon_name)
                         
-                        # Extract author/attribution
                         attrib = photo.get('attribution', '')
                         user_obj = photo.get('user', {}) or item.get('user', {})
                         user_name = user_obj.get('login') or user_obj.get('name') or ''
                         
                         if attrib:
-                            # e.g., "(c) John Doe, cc-by" -> clean copyright text
                             author_str = attrib.split(',')[0].strip()
                         elif user_name:
                             author_str = f"@{user_name}"
@@ -1696,19 +1852,19 @@ class GBIFlowGUIApp(tk.Tk):
             return
 
         # Parse Taxon and Region names for auto-subfolder
-        taxon_sel = self.combo_taxon.get()
-        if "Personalizado" in taxon_sel:
+        taxon_idx = self.combo_taxon.current()
+        if taxon_idx == 7: # Custom
             clean_t = get_clean_entry_value(self.ent_custom_taxon, self.PH_TAXON)
             clean_t_str = clean_t if clean_t else "CustomTaxon"
         else:
-            clean_t_str = taxon_sel
+            clean_t_str = TAXON_PRESET_DATA[taxon_idx][1]
 
-        region_sel = self.combo_region.get()
-        if "Personalizado" in region_sel:
+        region_idx = self.combo_region.current()
+        if region_idx == 6: # Custom
             clean_r = get_clean_entry_value(self.ent_custom_iso, self.PH_ISO)
             clean_r_str = clean_r if clean_r else "CustomRegion"
         else:
-            clean_r_str = region_sel
+            clean_r_str = REGION_PRESET_DATA[region_idx][0]
 
         # Auto subfolder check with accent/diacritic sanitization
         if self.var_auto_subfolder.get():
@@ -1769,8 +1925,8 @@ class GBIFlowGUIApp(tk.Tk):
             self.log("[SUCCESS] Autenticación exitosa con la API de GBIF.")
 
             # 2. Parse Parameters
-            taxon_sel = self.combo_taxon.get()
-            if "Personalizado" in taxon_sel:
+            taxon_idx = self.combo_taxon.current()
+            if taxon_idx == 7: # Custom
                 raw_t = get_clean_entry_value(self.ent_custom_taxon, self.PH_TAXON)
                 is_valid, key_val, desc_msg = validate_gbif_taxon(session, raw_t)
                 if not is_valid:
@@ -1782,10 +1938,10 @@ class GBIFlowGUIApp(tk.Tk):
                 taxon_keys = [key_val]
                 taxon_name = desc_msg
             else:
-                taxon_keys, taxon_name = TAXON_PRESETS[taxon_sel]
+                taxon_keys, taxon_name = TAXON_PRESET_DATA[taxon_idx]
 
-            region_sel = self.combo_region.get()
-            if "Personalizado" in region_sel:
+            region_idx = self.combo_region.current()
+            if region_idx == 6: # Custom
                 raw_iso_str = get_clean_entry_value(self.ent_custom_iso, self.PH_ISO)
                 raw_iso = [x.strip().upper() for x in raw_iso_str.split(',') if x.strip()]
                 valid_isos = []
@@ -1804,13 +1960,17 @@ class GBIFlowGUIApp(tk.Tk):
                 region_name = f"Custom_{'_'.join(valid_isos)}"
                 countries_list = valid_isos
             else:
-                region_name, countries_list = REGION_PRESETS[region_sel]
+                region_name, countries_list = REGION_PRESET_DATA[region_idx]
 
-            bor_selected = self.combo_bor.get()
-            coord_filter = self.combo_coord.get()
+            bor_idx = self.combo_bor.current()
+            bor_selected = BASIS_OF_RECORD_OPTIONS[bor_idx]
 
-            supp_sel = self.combo_supp.get()
-            generate_supp, supp_fields, supp_preset_name = SUPP_PRESETS[supp_sel]
+            coord_idx = self.combo_coord.current()
+            coord_filter = COORD_FILTER_OPTIONS[coord_idx]
+
+            supp_idx = self.combo_supp.current()
+            generate_supp, supp_fields, supp_preset_name = SUPP_PRESET_DATA[supp_idx]
+
             if supp_preset_name == 'Custom':
                 raw_fields_str = get_clean_entry_value(self.ent_custom_fields, self.PH_FIELDS)
                 raw_fields = [f.strip() for f in raw_fields_str.split(',') if f.strip()]
