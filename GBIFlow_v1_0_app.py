@@ -9,6 +9,7 @@ import random
 import threading
 import queue
 import webbrowser
+import unicodedata
 from datetime import datetime
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
@@ -17,7 +18,7 @@ from requests.adapters import HTTPAdapter
 from urllib3.util import Retry
 
 import tkinter as tk
-from tkinter import ttk, filedialog, messagebox, scrolledtext
+from tkinter import ttk, filedialog, messagebox, scrolledtext, colorchooser
 
 try:
     from PIL import Image, ImageTk
@@ -112,6 +113,130 @@ LANGUAGES = {
     '日本語 (Japanese)': 'ja',
     'हिन्दी (Hindi)': 'hi'
 }
+
+LANG_STRINGS = {
+    'en': {
+        'title': 'GBIFlow v1.0 — Desktop Biodiversity Workflow (GUI)',
+        'header_title': '🌿 GBIFlow v1.0 — Desktop Workflow',
+        'header_sub': 'Reproducible biodiversity inventorying and spatial data extraction via GBIF API',
+        'tab_gen': '⚙️ General Settings',
+        'tab_bio': '🧬 Biological Filters',
+        'tab_exec': '🚀 Execution & Console',
+        'sec1_title': ' 1. GBIF Credentials & Output Directory ',
+        'lbl_user': 'GBIF Username:',
+        'lbl_pass': 'GBIF Password:',
+        'lbl_email': 'Registered Email:',
+        'lbl_outdir': 'Output Directory:',
+        'btn_browse': '📁 Browse...',
+        'chk_auto_subfolder': "Auto-create 'taxon_region' subfolder (e.g. Plantae_LatinAmerica)",
+        'sec_lang_title': ' 2. Application Language ',
+        'lbl_lang': 'Select Language:',
+        'sec_theme_title': ' 3. Color Scheme ',
+        'lbl_theme': 'Color Theme:',
+        'theme_light': 'Light',
+        'theme_dark': 'Dark',
+        'theme_system': 'System Default',
+        'theme_custom': 'Custom',
+        'btn_bg_color': '🎨 Background Color',
+        'btn_fg_color': '🎨 Font Color',
+        'sec_info_title': ' 4. Information, Citation & License ',
+        'disclaimer': '📌 Disclaimer: GBIFlow is an independent open-source tool and is not officially affiliated with, maintained by, or endorsed by the GBIF Secretariat.',
+        'citation': '📖 Citation: Romano, G.M. (2026). GBIFlow: An interactive Python workflow for reproducible biodiversity inventorying and spatial data extraction.',
+        'btn_gbif': '🌐 GBIF.org',
+        'btn_github': '💻 GitHub Repository',
+        'btn_save_cfg': '💾 Save Settings',
+        'btn_next_bio': 'Go to Biological Filters ➔',
+        'msg_cfg_saved': '✔ Settings saved successfully!',
+        'sec2_title': ' Biological, Spatial Filters & Sample Preview ',
+        'photo_title': ' 📷 Species Sample (GBIF / iNat Photo) ',
+        'photo_placeholder': 'Photo preview\n(Loads upon validation)',
+        'lbl_taxon_group': 'Taxonomic Group:',
+        'lbl_geo_region': 'Geographic Region:',
+        'lbl_basis_of_record': 'Basis of Record:',
+        'lbl_coord_filter': 'Coordinates Filter:',
+        'sec3_title': ' Supplementary CSV Dataset ',
+        'lbl_supp_format': 'Supplementary Format:',
+        'btn_validate': '🔍 Validate Filters',
+        'btn_next_exec': 'Continue to Execution Screen ➔',
+        'msg_validating': '🔍 Validating filters against GBIF API...',
+        'msg_valid_all': '✔ All filters validated successfully',
+        'msg_invalid_both': '⚠️ Check taxon and region filters',
+        'msg_invalid_taxon': '⚠️ Check taxonomic group filter',
+        'msg_invalid_region': '⚠️ Check geographic region filter',
+        'btn_start': '▶ Start GBIFlow Execution',
+        'btn_open': '📁 Open Output Folder',
+        'proc_status': ' Process Status ',
+        'status_idle': 'Status: Waiting to start parameters.',
+        'console_title': ' Output Logs (Console) ',
+        'ph_taxon': 'E.g. Pinus or 212',
+        'ph_iso': 'E.g. MX, ES, US',
+        'ph_fields': 'Comma-separated fields (e.g. elevation, recordedBy, sex)'
+    },
+    'es': {
+        'title': 'GBIFlow v1.0 — Flujo de Biodiversidad de Escritorio (GUI)',
+        'header_title': '🌿 GBIFlow v1.0 — Flujo de Escritorio',
+        'header_sub': 'Inventariado reproducible de biodiversidad y extracción de datos espaciales GBIF API',
+        'tab_gen': '⚙️ Configuración General',
+        'tab_bio': '🧬 Filtros Biológicos',
+        'tab_exec': '🚀 Ejecución y Consola',
+        'sec1_title': ' 1. Credenciales GBIF y Directorio de Salida ',
+        'lbl_user': 'Usuario GBIF:',
+        'lbl_pass': 'Contraseña GBIF:',
+        'lbl_email': 'Email Registrado:',
+        'lbl_outdir': 'Carpeta Salida:',
+        'btn_browse': '📁 Examinar...',
+        'chk_auto_subfolder': "Crear subcarpeta automática 'taxón_región' (ej. Plantae_Latinoamérica)",
+        'sec_lang_title': ' 2. Idioma de la Aplicación ',
+        'lbl_lang': 'Seleccionar Idioma:',
+        'sec_theme_title': ' 3. Esquema de Colores ',
+        'lbl_theme': 'Tema de Color:',
+        'theme_light': 'Claro',
+        'theme_dark': 'Oscuro',
+        'theme_system': 'Predeterminado del Sistema',
+        'theme_custom': 'Personalizado',
+        'btn_bg_color': '🎨 Color de Fondo',
+        'btn_fg_color': '🎨 Color de Texto',
+        'sec_info_title': ' 4. Información, Cita y Licencia ',
+        'disclaimer': '📌 Descargo: GBIFlow es una herramienta independiente de código abierto y no está afiliada ni respaldada oficialmente por GBIF.',
+        'citation': '📖 Cita: Romano, G.M. (2026). GBIFlow: An interactive Python workflow for reproducible biodiversity inventorying and spatial data extraction.',
+        'btn_gbif': '🌐 GBIF.org',
+        'btn_github': '💻 Repositorio GitHub',
+        'btn_save_cfg': '💾 Guardar Configuración',
+        'btn_next_bio': 'Ir a Filtros Biológicos ➔',
+        'msg_cfg_saved': '✔ ¡Configuración guardada correctamente!',
+        'sec2_title': ' Filtros Biológicos, Espaciales y Muestra de Foto ',
+        'photo_title': ' 📷 Muestra de Especie (Foto GBIF / iNat) ',
+        'photo_placeholder': 'Vista previa de foto\n(Se cargará al validar)',
+        'lbl_taxon_group': 'Grupo Taxonómico:',
+        'lbl_geo_region': 'Región Geográfica:',
+        'lbl_basis_of_record': 'Base de Registro:',
+        'lbl_coord_filter': 'Filtro Coordenadas:',
+        'sec3_title': ' Dataset CSV Suplementario ',
+        'lbl_supp_format': 'Formato Suplementario:',
+        'btn_validate': '🔍 Validar Filtros',
+        'btn_next_exec': 'Continuar a Pantalla de Ejecución ➔',
+        'msg_validating': '🔍 Validando filtros en GBIF API...',
+        'msg_valid_all': '✔ Todos los filtros validados correctamente',
+        'msg_invalid_both': '⚠️ Revisa los filtros de taxón y región',
+        'msg_invalid_taxon': '⚠️ Revisa el filtro de grupo taxonómico',
+        'msg_invalid_region': '⚠️ Revisa el filtro de región geográfica',
+        'btn_start': '▶ Iniciar Ejecución GBIFlow',
+        'btn_open': '📁 Abrir Carpeta de Salida',
+        'proc_status': ' Estado del Proceso ',
+        'status_idle': 'Estado: En espera de iniciar parámetros.',
+        'console_title': ' Registro de Salida (Console Logs) ',
+        'ph_taxon': 'Ej. Pinus o 212',
+        'ph_iso': 'Ej. MX, ES, US',
+        'ph_fields': 'Campos separados por coma (ej: elevation, recordedBy, sex)'
+    }
+}
+
+def sanitize_folder_name(name_str):
+    nfkd = unicodedata.normalize('NFKD', str(name_str))
+    no_accent = "".join([c for c in nfkd if not unicodedata.combining(c)])
+    clean = re.sub(r'[^a-zA-Z0-9_-]', '_', no_accent)
+    clean = re.sub(r'_+', '_', clean).strip('_')
+    return clean if clean else "GBIFlow_Data"
 
 # ==============================================================================
 # PLACEHOLDER HELPERS
@@ -449,38 +574,28 @@ class GBIFlowGUIApp(tk.Tk):
         self.style.theme_use('clam')
         
         # Configure Colors
-        PRIMARY_COLOR = "#2D6A4F"    # Forest Green
-        BG_COLOR = "#F8F9FA"         # Clean Light Gray
-        ACCENT_COLOR = "#52B788"      # Emerald Green
+        self.PRIMARY_COLOR = "#2D6A4F"    # Forest Green
+        self.BG_COLOR = "#F8F9FA"         # Clean Light Gray
+        self.FG_COLOR = "#1A1A1A"
+        self.ACCENT_COLOR = "#52B788"      # Emerald Green
         
-        self.configure(bg=BG_COLOR)
-        self.style.configure('.', background=BG_COLOR, font=('Segoe UI', 10))
-        self.style.configure('TFrame', background=BG_COLOR)
-        self.style.configure('TLabelframe', background=BG_COLOR, font=('Segoe UI', 10, 'bold'))
-        self.style.configure('TLabelframe.Label', background=BG_COLOR, foreground=PRIMARY_COLOR, font=('Segoe UI', 10, 'bold'))
-        self.style.configure('Header.TLabel', font=('Segoe UI', 15, 'bold'), foreground=PRIMARY_COLOR, background=BG_COLOR)
-        self.style.configure('SubHeader.TLabel', font=('Segoe UI', 9, 'italic'), foreground="#555555", background=BG_COLOR)
-        
-        self.style.configure('Accent.TButton', font=('Segoe UI', 10, 'bold'), background=PRIMARY_COLOR, foreground="white", padding=6)
-        self.style.map('Accent.TButton', background=[('active', ACCENT_COLOR), ('disabled', '#CCCCCC')])
-
-        self.style.configure('Validate.TButton', font=('Segoe UI', 10, 'bold'), background="#0284C7", foreground="white", padding=6)
-        self.style.map('Validate.TButton', background=[('active', '#38BDF8'), ('disabled', '#CCCCCC')])
-
         self.log_queue = queue.Queue()
         self.is_running = False
 
-        # Placeholders
-        self.PH_TAXON = "Ej. Pinus o 212"
-        self.PH_ISO = "Ej. MX, ES, US"
-        self.PH_FIELDS = "Campos separados por coma (ej: elevation, recordedBy, sex)"
-
-        # Load Saved Config
+        # Saved Config State
         self.current_lang = 'en'
+        self.current_theme = 'Light'
+        self.custom_bg = "#F8F9FA"
+        self.custom_fg = "#1A1A1A"
         self._load_saved_config()
 
         self._create_widgets()
+        self._apply_theme_colors()
         self.after(100, self._process_log_queue)
+
+    def _get_str(self, key):
+        lang_dict = LANG_STRINGS.get(self.current_lang, LANG_STRINGS['en'])
+        return lang_dict.get(key, LANG_STRINGS['en'].get(key, ''))
 
     def _load_saved_config(self):
         if os.path.exists(CONFIG_FILE_PATH):
@@ -488,23 +603,42 @@ class GBIFlowGUIApp(tk.Tk):
                 with open(CONFIG_FILE_PATH, 'r', encoding='utf-8') as f:
                     cfg = json.load(f)
                     self.current_lang = cfg.get('language', 'en')
+                    self.current_theme = cfg.get('theme', 'Light')
+                    self.custom_bg = cfg.get('custom_bg', '#F8F9FA')
+                    self.custom_fg = cfg.get('custom_fg', '#1A1A1A')
             except Exception:
                 self.current_lang = 'en'
+                self.current_theme = 'Light'
 
     def _save_config(self):
         try:
+            cfg = {
+                'language': self.current_lang,
+                'theme': self.current_theme,
+                'custom_bg': self.custom_bg,
+                'custom_fg': self.custom_fg,
+                'user': self.ent_user.get().strip() if hasattr(self, 'ent_user') else '',
+                'email': self.ent_email.get().strip() if hasattr(self, 'ent_email') else '',
+                'out_dir': self.ent_output_dir.get().strip() if hasattr(self, 'ent_output_dir') else '',
+                'auto_subfolder': self.var_auto_subfolder.get() if hasattr(self, 'var_auto_subfolder') else True
+            }
             with open(CONFIG_FILE_PATH, 'w', encoding='utf-8') as f:
-                json.dump({'language': self.current_lang}, f)
-        except Exception:
-            pass
+                json.dump(cfg, f)
+            if hasattr(self, 'lbl_save_status'):
+                self.lbl_save_status.configure(text=self._get_str('msg_cfg_saved'), foreground="#2D6A4F")
+        except Exception as e:
+            if hasattr(self, 'lbl_save_status'):
+                self.lbl_save_status.configure(text=f"⚠️ {e}", foreground="#D90429")
 
     def _create_widgets(self):
         # Header Banner
-        header_frame = ttk.Frame(self, padding=(15, 12, 15, 5))
-        header_frame.pack(fill=tk.X)
+        self.header_frame = ttk.Frame(self, padding=(15, 12, 15, 5))
+        self.header_frame.pack(fill=tk.X)
         
-        ttk.Label(header_frame, text="🌿 GBIFlow v1.0 — Desktop Workflow", style='Header.TLabel').pack(anchor=tk.W)
-        ttk.Label(header_frame, text="Inventariado reproducible de biodiversidad y extracción de datos espaciales GBIF API", style='SubHeader.TLabel').pack(anchor=tk.W)
+        self.lbl_header_title = ttk.Label(self.header_frame, text=self._get_str('header_title'), style='Header.TLabel')
+        self.lbl_header_title.pack(anchor=tk.W)
+        self.lbl_header_sub = ttk.Label(self.header_frame, text=self._get_str('header_sub'), style='SubHeader.TLabel')
+        self.lbl_header_sub.pack(anchor=tk.W)
 
         # Main Container (Notebook with 3 Tabs)
         self.main_notebook = ttk.Notebook(self)
@@ -512,68 +646,68 @@ class GBIFlowGUIApp(tk.Tk):
 
         # TAB 1: Configuración General
         self.tab_gen = ttk.Frame(self.main_notebook, padding=12)
-        self.main_notebook.add(self.tab_gen, text="⚙️ Configuración General")
+        self.main_notebook.add(self.tab_gen, text=self._get_str('tab_gen'))
 
         # TAB 2: Filtros Biológicos y Espaciales
         self.tab_bio = ttk.Frame(self.main_notebook, padding=12)
-        self.main_notebook.add(self.tab_bio, text="🧬 Filtros Biológicos")
+        self.main_notebook.add(self.tab_bio, text=self._get_str('tab_bio'))
 
         # TAB 3: Ejecución y Consola
         self.tab_exec = ttk.Frame(self.main_notebook, padding=12)
-        self.main_notebook.add(self.tab_exec, text="🚀 Ejecución y Consola")
+        self.main_notebook.add(self.tab_exec, text=self._get_str('tab_exec'))
 
         # ----------------------------------------------------------------------
         # BUILD TAB 1 (CONFIGURACIÓN GENERAL)
         # ----------------------------------------------------------------------
         
         # 1. Credenciales y Carpeta
-        self.sec1 = ttk.LabelFrame(self.tab_gen, text=" 1. Credenciales GBIF y Directorio de Salida ", padding=10)
+        self.sec1 = ttk.LabelFrame(self.tab_gen, text=self._get_str('sec1_title'), padding=10)
         self.sec1.pack(fill=tk.X, pady=(0, 8))
 
         self.sec1.columnconfigure(1, weight=1)
         self.sec1.columnconfigure(3, weight=1)
 
         # Row 0: Usuario (Left) | Carpeta Salida (Right)
-        self.lbl_user = ttk.Label(self.sec1, text="Usuario GBIF:")
+        self.lbl_user = ttk.Label(self.sec1, text=self._get_str('lbl_user'))
         self.lbl_user.grid(row=0, column=0, sticky=tk.W, padx=5, pady=4)
         self.ent_user = ttk.Entry(self.sec1)
         self.ent_user.grid(row=0, column=1, sticky=tk.EW, padx=5, pady=4)
 
-        self.lbl_outdir = ttk.Label(self.sec1, text="Carpeta Salida:")
+        self.lbl_outdir = ttk.Label(self.sec1, text=self._get_str('lbl_outdir'))
         self.lbl_outdir.grid(row=0, column=2, sticky=tk.W, padx=5, pady=4)
         default_dir = os.path.join(os.path.expanduser('~'), 'Downloads', 'GBIFlow_Output')
         self.ent_output_dir = ttk.Entry(self.sec1)
         self.ent_output_dir.insert(0, default_dir)
         self.ent_output_dir.grid(row=0, column=3, sticky=tk.EW, padx=5, pady=4)
 
-        # Row 1: Contraseña (Left) | Examinar Button (Right)
-        self.lbl_pass = ttk.Label(self.sec1, text="Contraseña GBIF:")
+        # Row 1: Contraseña (Left) | Examinar Button + Auto-Subfolder Checkbox (Right)
+        self.lbl_pass = ttk.Label(self.sec1, text=self._get_str('lbl_pass'))
         self.lbl_pass.grid(row=1, column=0, sticky=tk.W, padx=5, pady=4)
         self.ent_pass = ttk.Entry(self.sec1, show="*")
         self.ent_pass.grid(row=1, column=1, sticky=tk.EW, padx=5, pady=4)
 
-        self.btn_browse = ttk.Button(self.sec1, text="📁 Examinar...", command=self._browse_folder)
-        self.btn_browse.grid(row=1, column=3, sticky=tk.W, padx=5, pady=4)
-
-        # Row 2: Email (Left - shortened width matching Usuario) | Auto-Subfolder Checkbox (Right)
-        self.lbl_email = ttk.Label(self.sec1, text="Email Registrado:")
-        self.lbl_email.grid(row=2, column=0, sticky=tk.W, padx=5, pady=4)
-        self.ent_email = ttk.Entry(self.sec1)
-        self.ent_email.grid(row=2, column=1, sticky=tk.EW, padx=5, pady=4)
+        self.btn_browse = ttk.Button(self.sec1, text=self._get_str('btn_browse'), command=self._browse_folder)
+        self.btn_browse.grid(row=1, column=2, sticky=tk.W, padx=5, pady=4)
 
         self.var_auto_subfolder = tk.BooleanVar(value=True)
         self.chk_auto_subfolder = ttk.Checkbutton(
             self.sec1, 
-            text="Crear subcarpeta automática 'taxón_región' (ej. Plantae_Latinoamérica)",
+            text=self._get_str('chk_auto_subfolder'),
             variable=self.var_auto_subfolder
         )
-        self.chk_auto_subfolder.grid(row=2, column=2, columnspan=2, sticky=tk.W, padx=5, pady=4)
+        self.chk_auto_subfolder.grid(row=1, column=3, sticky=tk.W, padx=5, pady=4)
+
+        # Row 2: Email Registrado (Left)
+        self.lbl_email = ttk.Label(self.sec1, text=self._get_str('lbl_email'))
+        self.lbl_email.grid(row=2, column=0, sticky=tk.W, padx=5, pady=4)
+        self.ent_email = ttk.Entry(self.sec1)
+        self.ent_email.grid(row=2, column=1, sticky=tk.EW, padx=5, pady=4)
 
         # 2. Idioma de la Aplicación
-        self.sec_lang = ttk.LabelFrame(self.tab_gen, text=" 2. Idioma de la Aplicación (App Language) ", padding=10)
+        self.sec_lang = ttk.LabelFrame(self.tab_gen, text=self._get_str('sec_lang_title'), padding=10)
         self.sec_lang.pack(fill=tk.X, pady=(0, 8))
 
-        self.lbl_lang = ttk.Label(self.sec_lang, text="Seleccionar Idioma / Select Language:")
+        self.lbl_lang = ttk.Label(self.sec_lang, text=self._get_str('lbl_lang'))
         self.lbl_lang.pack(side=tk.LEFT, padx=5)
 
         self.combo_lang = ttk.Combobox(self.sec_lang, state="readonly", values=list(LANGUAGES.keys()), width=25)
@@ -587,53 +721,88 @@ class GBIFlowGUIApp(tk.Tk):
         self.combo_lang.pack(side=tk.LEFT, padx=5)
         self.combo_lang.bind("<<ComboboxSelected>>", self._on_language_change)
 
-        # 3. Información, Cita y Licencia (Bottom Box)
-        self.sec_info = ttk.LabelFrame(self.tab_gen, text=" 3. Información, Cita y Licencia ", padding=10)
-        self.sec_info.pack(fill=tk.BOTH, expand=True, pady=(0, 8))
+        # 3. Esquema de Colores (Color Scheme)
+        self.sec_theme = ttk.LabelFrame(self.tab_gen, text=self._get_str('sec_theme_title'), padding=10)
+        self.sec_theme.pack(fill=tk.X, pady=(0, 8))
+
+        self.lbl_theme = ttk.Label(self.sec_theme, text=self._get_str('lbl_theme'))
+        self.lbl_theme.pack(side=tk.LEFT, padx=5)
+
+        self.combo_theme = ttk.Combobox(
+            self.sec_theme, 
+            state="readonly", 
+            values=[self._get_str('theme_light'), self._get_str('theme_dark'), self._get_str('theme_system'), self._get_str('theme_custom')],
+            width=22
+        )
+        self.combo_theme.set(self._get_str('theme_' + self.current_theme.lower()))
+        self.combo_theme.pack(side=tk.LEFT, padx=5)
+        self.combo_theme.bind("<<ComboboxSelected>>", self._on_theme_change)
+
+        self.btn_bg_color = ttk.Button(self.sec_theme, text=self._get_str('btn_bg_color'), command=self._pick_bg_color)
+        self.btn_bg_color.pack(side=tk.LEFT, padx=5)
+        self.btn_fg_color = ttk.Button(self.sec_theme, text=self._get_str('btn_fg_color'), command=self._pick_fg_color)
+        self.btn_fg_color.pack(side=tk.LEFT, padx=5)
+
+        if self.current_theme != 'Custom':
+            self.btn_bg_color.configure(state="disabled")
+            self.btn_fg_color.configure(state="disabled")
+
+        # 4. Información, Cita y Licencia (Footer Panel Box)
+        self.sec_info = ttk.LabelFrame(self.tab_gen, text=self._get_str('sec_info_title'), padding=8)
+        self.sec_info.pack(fill=tk.X, pady=(0, 8), side=tk.TOP)
 
         info_grid = ttk.Frame(self.sec_info)
-        info_grid.pack(fill=tk.BOTH, expand=True)
+        info_grid.pack(fill=tk.X, expand=True)
         info_grid.columnconfigure(0, weight=3)
         info_grid.columnconfigure(1, weight=1)
 
-        # Left Info Text (INT FONT SIZES 8, 9 TO PREVENT TCL FLOAT ERROR)
+        # Left Info Text (Single Line per Sentence)
         left_info = ttk.Frame(info_grid)
-        left_info.grid(row=0, column=0, sticky="nsew", padx=5)
+        left_info.grid(row=0, column=0, sticky="ew", padx=5)
 
-        lbl_disc = ttk.Label(
+        self.lbl_disc = ttk.Label(
             left_info, 
-            text="📌 Disclaimer: GBIFlow is an independent open-source tool and is not officially affiliated with, maintained by, or endorsed by the GBIF Secretariat.",
-            wraplength=520, justify=tk.LEFT, font=('Segoe UI', 8, 'italic'), foreground="#555555"
+            text=self._get_str('disclaimer'),
+            justify=tk.LEFT, font=('Segoe UI', 8, 'italic'), foreground="#555555"
         )
-        lbl_disc.pack(anchor=tk.W, pady=(0, 6))
+        self.lbl_disc.pack(anchor=tk.W, pady=(0, 2))
 
-        lbl_cit = ttk.Label(
+        self.lbl_cit = ttk.Label(
             left_info, 
-            text="📖 Citation: Romano, G.M. (2026). GBIFlow: An interactive Python workflow for reproducible biodiversity inventorying and spatial data extraction.",
-            wraplength=520, justify=tk.LEFT, font=('Segoe UI', 9, 'bold'), foreground="#2D6A4F"
+            text=self._get_str('citation'),
+            justify=tk.LEFT, font=('Segoe UI', 8, 'bold'), foreground="#2D6A4F"
         )
-        lbl_cit.pack(anchor=tk.W, pady=(0, 6))
+        self.lbl_cit.pack(anchor=tk.W, pady=(0, 2))
 
         # Right Links Buttons
         right_links = ttk.Frame(info_grid)
         right_links.grid(row=0, column=1, sticky="se", padx=5)
 
-        btn_gbif = ttk.Button(right_links, text="🌐 GBIF.org", command=lambda: webbrowser.open("https://www.gbif.org"))
-        btn_gbif.pack(fill=tk.X, pady=2)
+        self.btn_gbif = ttk.Button(right_links, text=self._get_str('btn_gbif'), command=lambda: webbrowser.open("https://www.gbif.org"))
+        self.btn_gbif.pack(side=tk.LEFT, padx=2)
 
-        btn_github = ttk.Button(right_links, text="💻 Repositorio GitHub", command=lambda: webbrowser.open("https://github.com/gromano-fungi/GBIFlow"))
-        btn_github.pack(fill=tk.X, pady=2)
+        self.btn_github = ttk.Button(right_links, text=self._get_str('btn_github'), command=lambda: webbrowser.open("https://github.com/gromano-fungi/GBIFlow"))
+        self.btn_github.pack(side=tk.LEFT, padx=2)
 
-        # Navigation Button to Tab 2
-        btn_to_bio = ttk.Button(self.tab_gen, text="Ir a Filtros Biológicos ➔", style='Accent.TButton', command=lambda: self.main_notebook.select(self.tab_bio))
-        btn_to_bio.pack(anchor=tk.E, pady=5)
+        # Navigation & Save Bar at bottom of Tab 1
+        bottom_tab1_frame = ttk.Frame(self.tab_gen, padding=(0, 4))
+        bottom_tab1_frame.pack(fill=tk.X, pady=4, side=tk.BOTTOM)
+
+        self.lbl_save_status = ttk.Label(bottom_tab1_frame, text="", font=('Segoe UI', 9, 'bold'))
+        self.lbl_save_status.pack(side=tk.LEFT, padx=5)
+
+        self.btn_to_bio = ttk.Button(bottom_tab1_frame, text=self._get_str('btn_next_bio'), style='Accent.TButton', command=lambda: self.main_notebook.select(self.tab_bio))
+        self.btn_to_bio.pack(side=tk.RIGHT, padx=5)
+
+        self.btn_save_cfg = ttk.Button(bottom_tab1_frame, text=self._get_str('btn_save_cfg'), style='Validate.TButton', command=self._save_config)
+        self.btn_save_cfg.pack(side=tk.RIGHT, padx=5)
 
         # ----------------------------------------------------------------------
         # BUILD TAB 2 (FILTROS BIOLÓGICOS)
         # ----------------------------------------------------------------------
         
         # 2. Filtros Biológicos y Espaciales + Photo Frame
-        self.sec2 = ttk.LabelFrame(self.tab_bio, text=" Filtros Biológicos, Espaciales y Muestra de Foto ", padding=10)
+        self.sec2 = ttk.LabelFrame(self.tab_bio, text=self._get_str('sec2_title'), padding=10)
         self.sec2.pack(fill=tk.X, pady=(0, 8))
         self.sec2.columnconfigure(0, weight=3)
         self.sec2.columnconfigure(1, weight=1)
@@ -644,33 +813,38 @@ class GBIFlowGUIApp(tk.Tk):
         sec2_left.columnconfigure(1, weight=1) # 50% width
         sec2_left.columnconfigure(2, weight=1) # 50% width
 
-        # Right Sub-frame for Photo Box
-        sec2_right = ttk.LabelFrame(self.sec2, text=" 📷 Muestra de Especie (GBIF Photo) ", padding=6)
-        sec2_right.grid(row=0, column=1, sticky="nsew")
+        # Right Sub-frame for Photo Box (Square Container)
+        self.sec2_right = ttk.LabelFrame(self.sec2, text=self._get_str('photo_title'), padding=6)
+        self.sec2_right.grid(row=0, column=1, sticky="nsew")
 
         # Photo Container Widgets inside sec2_right
         self.lbl_species_photo = tk.Label(
-            sec2_right, 
-            text="Vista previa de foto\n(Se cargará al validar)", 
+            self.sec2_right, 
+            text=self._get_str('photo_placeholder'), 
             bg="#EAEAEA", 
             fg="#666666", 
             font=('Segoe UI', 8, 'italic'),
             width=20, 
-            height=8,
+            height=9,
             relief="groove"
         )
         self.lbl_species_photo.pack(fill=tk.BOTH, expand=True, padx=2, pady=2)
 
-        self.lbl_species_caption = ttk.Label(sec2_right, text="", font=('Segoe UI', 8, 'italic'), foreground="#333333", wraplength=180, justify=tk.CENTER)
+        self.lbl_species_caption = ttk.Label(self.sec2_right, text="", font=('Segoe UI', 8, 'italic'), foreground="#333333", wraplength=180, justify=tk.CENTER)
         self.lbl_species_caption.pack(fill=tk.X, pady=(2, 0))
 
         # --- FILTERS IN SEC2_LEFT ---
         # Grupo Taxonómico (Col 1 = 50% Combobox, Col 2 = 50% Custom Entry)
-        ttk.Label(sec2_left, text="Grupo Taxonómico:").grid(row=0, column=0, sticky=tk.W, padx=4, pady=4)
+        self.lbl_taxon_group = ttk.Label(sec2_left, text=self._get_str('lbl_taxon_group'))
+        self.lbl_taxon_group.grid(row=0, column=0, sticky=tk.W, padx=4, pady=4)
         self.combo_taxon = ttk.Combobox(sec2_left, state="readonly", values=list(TAXON_PRESETS.keys()) + ["Personalizado (Ingresar taxonKey o Nombre)"])
         self.combo_taxon.current(5) # Plantae default
         self.combo_taxon.grid(row=0, column=1, sticky=tk.EW, padx=4, pady=4)
         self.combo_taxon.bind("<<ComboboxSelected>>", self._on_taxon_change)
+
+        self.PH_TAXON = self._get_str('ph_taxon')
+        self.PH_ISO = self._get_str('ph_iso')
+        self.PH_FIELDS = self._get_str('ph_fields')
 
         self.ent_custom_taxon = ttk.Entry(sec2_left)
         self.ent_custom_taxon.grid(row=0, column=2, sticky=tk.EW, padx=4, pady=4)
@@ -682,7 +856,8 @@ class GBIFlowGUIApp(tk.Tk):
         self.lbl_taxon_status.grid(row=0, column=3, sticky=tk.W, padx=4, pady=4)
 
         # Región Geográfica
-        ttk.Label(sec2_left, text="Región Geográfica:").grid(row=1, column=0, sticky=tk.W, padx=4, pady=4)
+        self.lbl_geo_region = ttk.Label(sec2_left, text=self._get_str('lbl_geo_region'))
+        self.lbl_geo_region.grid(row=1, column=0, sticky=tk.W, padx=4, pady=4)
         self.combo_region = ttk.Combobox(sec2_left, state="readonly", values=list(REGION_PRESETS.keys()) + ["Personalizado (Ingresar códigos ISO ej. MX, ES)"])
         self.combo_region.current(3) # Latam default
         self.combo_region.grid(row=1, column=1, sticky=tk.EW, padx=4, pady=4)
@@ -698,29 +873,32 @@ class GBIFlowGUIApp(tk.Tk):
         self.lbl_region_status.grid(row=1, column=3, sticky=tk.W, padx=4, pady=4)
 
         # Basis of Record
-        ttk.Label(sec2_left, text="Base de Registro:").grid(row=2, column=0, sticky=tk.W, padx=4, pady=4)
+        self.lbl_basis_of_record = ttk.Label(sec2_left, text=self._get_str('lbl_basis_of_record'))
+        self.lbl_basis_of_record.grid(row=2, column=0, sticky=tk.W, padx=4, pady=4)
         self.combo_bor = ttk.Combobox(sec2_left, state="readonly", values=BASIS_OF_RECORD_OPTIONS)
         self.combo_bor.current(0) # ALL
         self.combo_bor.grid(row=2, column=1, columnspan=2, sticky=tk.EW, padx=4, pady=4)
 
         # Filtro de Coordenadas
-        ttk.Label(sec2_left, text="Filtro Coordenadas:").grid(row=3, column=0, sticky=tk.W, padx=4, pady=4)
+        self.lbl_coord_filter = ttk.Label(sec2_left, text=self._get_str('lbl_coord_filter'))
+        self.lbl_coord_filter.grid(row=3, column=0, sticky=tk.W, padx=4, pady=4)
         self.combo_coord = ttk.Combobox(sec2_left, state="readonly", values=COORD_FILTER_OPTIONS)
         self.combo_coord.current(0) # ALL
         self.combo_coord.grid(row=3, column=1, columnspan=2, sticky=tk.EW, padx=4, pady=4)
 
         # 3. CSV Suplementario
-        sec3 = ttk.LabelFrame(self.tab_bio, text=" Dataset CSV Suplementario ", padding=10)
-        sec3.pack(fill=tk.X, pady=(0, 8))
-        sec3.columnconfigure(1, weight=1)
+        self.sec3 = ttk.LabelFrame(self.tab_bio, text=self._get_str('sec3_title'), padding=10)
+        self.sec3.pack(fill=tk.X, pady=(0, 8))
+        self.sec3.columnconfigure(1, weight=1)
 
-        ttk.Label(sec3, text="Formato Suplementario:").grid(row=0, column=0, sticky=tk.W, padx=4, pady=4)
-        self.combo_supp = ttk.Combobox(sec3, state="readonly", values=list(SUPP_PRESETS.keys()))
+        self.lbl_supp_format = ttk.Label(self.sec3, text=self._get_str('lbl_supp_format'))
+        self.lbl_supp_format.grid(row=0, column=0, sticky=tk.W, padx=4, pady=4)
+        self.combo_supp = ttk.Combobox(self.sec3, state="readonly", values=list(SUPP_PRESETS.keys()))
         self.combo_supp.current(0) # Ninguno default
         self.combo_supp.grid(row=0, column=1, sticky=tk.EW, padx=4, pady=4)
         self.combo_supp.bind("<<ComboboxSelected>>", self._on_supp_change)
 
-        self.ent_custom_fields = ttk.Entry(sec3)
+        self.ent_custom_fields = ttk.Entry(self.sec3)
         self.ent_custom_fields.grid(row=1, column=0, columnspan=2, sticky=tk.EW, padx=4, pady=4)
         self.ent_custom_fields.insert(0, self.PH_FIELDS)
         self.ent_custom_fields.configure(state="disabled", foreground="#888888")
@@ -733,10 +911,10 @@ class GBIFlowGUIApp(tk.Tk):
         self.lbl_val_msg = ttk.Label(bottom_frame, text="", font=('Segoe UI', 9, 'bold'))
         self.lbl_val_msg.pack(side=tk.LEFT, padx=5)
 
-        btn_next = ttk.Button(bottom_frame, text="Continuar a la Pantalla de Ejecución ➔", style='Accent.TButton', command=lambda: self.main_notebook.select(self.tab_exec))
-        btn_next.pack(side=tk.RIGHT, padx=5)
+        self.btn_next_exec = ttk.Button(bottom_frame, text=self._get_str('btn_next_exec'), style='Accent.TButton', command=lambda: self.main_notebook.select(self.tab_exec))
+        self.btn_next_exec.pack(side=tk.RIGHT, padx=5)
 
-        self.btn_validate = ttk.Button(bottom_frame, text="🔍 Validar Filtros", style='Validate.TButton', command=self._validate_filters_action)
+        self.btn_validate = ttk.Button(bottom_frame, text=self._get_str('btn_validate'), style='Validate.TButton', command=self._validate_filters_action)
         self.btn_validate.pack(side=tk.RIGHT, padx=5)
 
         # ----------------------------------------------------------------------
@@ -746,38 +924,154 @@ class GBIFlowGUIApp(tk.Tk):
         ctrl_frame = ttk.Frame(self.tab_exec, padding=5)
         ctrl_frame.pack(fill=tk.X, pady=(0, 10))
 
-        self.btn_start = ttk.Button(ctrl_frame, text="▶ Iniciar Ejecución GBIFlow", style='Accent.TButton', command=self._start_execution)
+        self.btn_start = ttk.Button(ctrl_frame, text=self._get_str('btn_start'), style='Accent.TButton', command=self._start_execution)
         self.btn_start.pack(side=tk.LEFT, padx=5)
 
-        self.btn_open_folder = ttk.Button(ctrl_frame, text="📁 Abrir Carpeta de Salida", command=self._open_output_folder)
+        self.btn_open_folder = ttk.Button(ctrl_frame, text=self._get_str('btn_open'), command=self._open_output_folder)
         self.btn_open_folder.pack(side=tk.LEFT, padx=5)
 
         # Status & Progress Bar
-        status_frame = ttk.LabelFrame(self.tab_exec, text=" Estado del Proceso ", padding=10)
-        status_frame.pack(fill=tk.X, pady=(0, 10))
+        self.status_frame = ttk.LabelFrame(self.tab_exec, text=self._get_str('proc_status'), padding=10)
+        self.status_frame.pack(fill=tk.X, pady=(0, 10))
 
-        self.lbl_status = ttk.Label(status_frame, text="Estado: En espera de iniciar parámetros.", font=('Segoe UI', 10, 'bold'))
+        self.lbl_status = ttk.Label(self.status_frame, text=self._get_str('status_idle'), font=('Segoe UI', 10, 'bold'))
         self.lbl_status.pack(anchor=tk.W, pady=(0, 5))
 
-        self.progressbar = ttk.Progressbar(status_frame, mode='determinate')
+        self.progressbar = ttk.Progressbar(self.status_frame, mode='determinate')
         self.progressbar.pack(fill=tk.X, pady=5)
 
         # Log Console
-        console_frame = ttk.LabelFrame(self.tab_exec, text=" Registro de Salida (Console Logs) ", padding=10)
-        console_frame.pack(fill=tk.BOTH, expand=True)
+        self.console_frame = ttk.LabelFrame(self.tab_exec, text=self._get_str('console_title'), padding=10)
+        self.console_frame.pack(fill=tk.BOTH, expand=True)
 
-        self.txt_console = scrolledtext.ScrolledText(console_frame, wrap=tk.WORD, font=('Consolas', 9), bg="#1E1E1E", fg="#D4D4D4")
+        self.txt_console = scrolledtext.ScrolledText(self.console_frame, wrap=tk.WORD, font=('Consolas', 9), bg="#1E1E1E", fg="#D4D4D4")
         self.txt_console.pack(fill=tk.BOTH, expand=True)
 
     # ----------------------------------------------------------------------
-    # EVENT HANDLERS & HELPERS
+    # LANGUAGE & THEME UPDATE HANDLERS
     # ----------------------------------------------------------------------
     
+    def _apply_language_strings(self):
+        self.lbl_header_title.configure(text=self._get_str('header_title'))
+        self.lbl_header_sub.configure(text=self._get_str('header_sub'))
+        self.main_notebook.tab(0, text=self._get_str('tab_gen'))
+        self.main_notebook.tab(1, text=self._get_str('tab_bio'))
+        self.main_notebook.tab(2, text=self._get_str('tab_exec'))
+
+        self.sec1.configure(text=self._get_str('sec1_title'))
+        self.lbl_user.configure(text=self._get_str('lbl_user'))
+        self.lbl_pass.configure(text=self._get_str('lbl_pass'))
+        self.lbl_email.configure(text=self._get_str('lbl_email'))
+        self.lbl_outdir.configure(text=self._get_str('lbl_outdir'))
+        self.btn_browse.configure(text=self._get_str('btn_browse'))
+        self.chk_auto_subfolder.configure(text=self._get_str('chk_auto_subfolder'))
+
+        self.sec_lang.configure(text=self._get_str('sec_lang_title'))
+        self.lbl_lang.configure(text=self._get_str('lbl_lang'))
+
+        self.sec_theme.configure(text=self._get_str('sec_theme_title'))
+        self.lbl_theme.configure(text=self._get_str('lbl_theme'))
+        self.btn_bg_color.configure(text=self._get_str('btn_bg_color'))
+        self.btn_fg_color.configure(text=self._get_str('btn_fg_color'))
+
+        self.sec_info.configure(text=self._get_str('sec_info_title'))
+        self.lbl_disc.configure(text=self._get_str('disclaimer'))
+        self.lbl_cit.configure(text=self._get_str('citation'))
+        self.btn_gbif.configure(text=self._get_str('btn_gbif'))
+        self.btn_github.configure(text=self._get_str('btn_github'))
+        self.btn_save_cfg.configure(text=self._get_str('btn_save_cfg'))
+        self.btn_to_bio.configure(text=self._get_str('btn_next_bio'))
+
+        self.sec2.configure(text=self._get_str('sec2_title'))
+        self.sec2_right.configure(text=self._get_str('photo_title'))
+        self.lbl_taxon_group.configure(text=self._get_str('lbl_taxon_group'))
+        self.lbl_geo_region.configure(text=self._get_str('lbl_geo_region'))
+        self.lbl_basis_of_record.configure(text=self._get_str('lbl_basis_of_record'))
+        self.lbl_coord_filter.configure(text=self._get_str('lbl_coord_filter'))
+
+        self.sec3.configure(text=self._get_str('sec3_title'))
+        self.lbl_supp_format.configure(text=self._get_str('lbl_supp_format'))
+        self.btn_validate.configure(text=self._get_str('btn_validate'))
+        self.btn_next_exec.configure(text=self._get_str('btn_next_exec'))
+
+        self.btn_start.configure(text=self._get_str('btn_start'))
+        self.btn_open.configure(text=self._get_str('btn_open'))
+        self.status_frame.configure(text=self._get_str('proc_status'))
+        self.console_frame.configure(text=self._get_str('console_title'))
+
     def _on_language_change(self, event):
         sel_name = self.combo_lang.get()
         if sel_name in LANGUAGES:
             self.current_lang = LANGUAGES[sel_name]
+            self._apply_language_strings()
             self._save_config()
+
+    def _on_theme_change(self, event):
+        sel_theme = self.combo_theme.get()
+        if sel_theme == self._get_str('theme_light'):
+            self.current_theme = 'Light'
+            self.btn_bg_color.configure(state="disabled")
+            self.btn_fg_color.configure(state="disabled")
+        elif sel_theme == self._get_str('theme_dark'):
+            self.current_theme = 'Dark'
+            self.btn_bg_color.configure(state="disabled")
+            self.btn_fg_color.configure(state="disabled")
+        elif sel_theme == self._get_str('theme_system'):
+            self.current_theme = 'System'
+            self.btn_bg_color.configure(state="disabled")
+            self.btn_fg_color.configure(state="disabled")
+        else:
+            self.current_theme = 'Custom'
+            self.btn_bg_color.configure(state="normal")
+            self.btn_fg_color.configure(state="normal")
+
+        self._apply_theme_colors()
+        self._save_config()
+
+    def _pick_bg_color(self):
+        color = colorchooser.askcolor(title="Choose Background Color", initialcolor=self.custom_bg)
+        if color[1]:
+            self.custom_bg = color[1]
+            self._apply_theme_colors()
+            self._save_config()
+
+    def _pick_fg_color(self):
+        color = colorchooser.askcolor(title="Choose Font Color", initialcolor=self.custom_fg)
+        if color[1]:
+            self.custom_fg = color[1]
+            self._apply_theme_colors()
+            self._save_config()
+
+    def _apply_theme_colors(self):
+        if self.current_theme == 'Dark':
+            bg = "#1E1E1E"
+            fg = "#E0E0E0"
+            primary = "#52B788"
+        elif self.current_theme == 'Custom':
+            bg = self.custom_bg
+            fg = self.custom_fg
+            primary = "#2D6A4F"
+        else: # Light / System Default
+            bg = "#F8F9FA"
+            fg = "#1A1A1A"
+            primary = "#2D6A4F"
+
+        self.BG_COLOR = bg
+        self.FG_COLOR = fg
+        self.PRIMARY_COLOR = primary
+
+        try:
+            self.configure(bg=bg)
+            self.style.configure('.', background=bg, foreground=fg)
+            self.style.configure('TFrame', background=bg)
+            self.style.configure('TLabelframe', background=bg, foreground=primary)
+            self.style.configure('TLabelframe.Label', background=bg, foreground=primary)
+            self.style.configure('Header.TLabel', background=bg, foreground=primary)
+            self.style.configure('SubHeader.TLabel', background=bg)
+            if hasattr(self, 'lbl_species_photo'):
+                self.lbl_species_photo.configure(bg="#2D2D2D" if self.current_theme == 'Dark' else "#EAEAEA", fg=fg)
+        except Exception:
+            pass
 
     def _browse_folder(self):
         folder = filedialog.askdirectory(initialdir=self.ent_output_dir.get())
@@ -845,7 +1139,7 @@ class GBIFlowGUIApp(tk.Tk):
 
     def _validate_filters_action(self):
         self.btn_validate.configure(state="disabled")
-        self.lbl_val_msg.configure(text="🔍 Validando filtros en GBIF API...", foreground="#0284C7")
+        self.lbl_val_msg.configure(text=self._get_str('msg_validating'), foreground="#0284C7")
         threading.Thread(target=self._validate_filters_worker, daemon=True).start()
 
     def _validate_filters_worker(self):
@@ -860,6 +1154,7 @@ class GBIFlowGUIApp(tk.Tk):
         taxon_valid = False
         taxon_status_msg = ""
         target_taxon_key = None
+        target_taxon_name = taxon_sel
 
         if "Personalizado" in taxon_sel:
             raw_t = get_clean_entry_value(self.ent_custom_taxon, self.PH_TAXON)
@@ -872,6 +1167,7 @@ class GBIFlowGUIApp(tk.Tk):
                     taxon_valid = True
                     taxon_status_msg = "✔ Válido"
                     target_taxon_key = key_val
+                    target_taxon_name = raw_t
                 else:
                     taxon_valid = False
                     taxon_status_msg = f"❌ {desc_msg}"
@@ -880,6 +1176,7 @@ class GBIFlowGUIApp(tk.Tk):
             taxon_valid = True
             taxon_status_msg = "✔ Válido"
             target_taxon_key = taxon_keys[0]
+            target_taxon_name = taxon_name
 
         # 2. Region Validation
         region_sel = self.combo_region.get()
@@ -920,14 +1217,14 @@ class GBIFlowGUIApp(tk.Tk):
             )
 
             if taxon_valid and region_valid:
-                self.lbl_val_msg.configure(text="✔ Todos los filtros validados correctamente", foreground="#2D6A4F")
+                self.lbl_val_msg.configure(text=self._get_str('msg_valid_all'), foreground="#2D6A4F")
             else:
                 if not taxon_valid and not region_valid:
-                    self.lbl_val_msg.configure(text="⚠️ Revisa los filtros de taxón y región", foreground="#D90429")
+                    self.lbl_val_msg.configure(text=self._get_str('msg_invalid_both'), foreground="#D90429")
                 elif not taxon_valid:
-                    self.lbl_val_msg.configure(text="⚠️ Revisa el filtro de grupo taxonómico", foreground="#D90429")
+                    self.lbl_val_msg.configure(text=self._get_str('msg_invalid_taxon'), foreground="#D90429")
                 else:
-                    self.lbl_val_msg.configure(text="⚠️ Revisa el filtro de región geográfica", foreground="#D90429")
+                    self.lbl_val_msg.configure(text=self._get_str('msg_invalid_region'), foreground="#D90429")
 
             self.btn_validate.configure(state="normal")
 
@@ -935,19 +1232,50 @@ class GBIFlowGUIApp(tk.Tk):
 
         # Fetch Taxon Photo if Valid
         if taxon_valid and target_taxon_key:
-            self._fetch_and_display_photo(session, target_taxon_key)
+            self._fetch_and_display_photo(session, target_taxon_key, target_taxon_name)
 
-    def _fetch_and_display_photo(self, session, taxon_key):
-        def _clear_photo(msg="📷 Sin foto en GBIF"):
-            self.lbl_species_photo.configure(image="", text=msg, width=20, height=8)
+    def _fetch_and_display_photo(self, session, taxon_key, taxon_name):
+        def _clear_photo(msg="📷 Sin foto disponible"):
+            self.lbl_species_photo.configure(image="", text=msg)
             self.lbl_species_caption.configure(text="")
 
-        url = OCCURRENCE_SEARCH_URL
-        params = {'taxonKey': taxon_key, 'mediaType': 'StillImage', 'limit': 20}
+        headers = {'User-Agent': 'GBIFlow/1.0'}
+
+        # 1. Try iNaturalist API first for high-quality specimen photo
         try:
-            resp = session.get(url, params=params, timeout=12)
-            if resp.status_code == 200:
-                results = resp.json().get('results', [])
+            inat_url = "https://api.inaturalist.org/v1/taxa"
+            resp_inat = session.get(inat_url, params={'q': taxon_name, 'per_page': 5}, headers=headers, timeout=8)
+            if resp_inat.status_code == 200:
+                results = resp_inat.json().get('results', [])
+                for item in results:
+                    photo = item.get('default_photo')
+                    if photo:
+                        img_url = photo.get('medium_url', photo.get('url', ''))
+                        sp_name = item.get('name', taxon_name)
+                        if img_url:
+                            img_resp = session.get(img_url, headers=headers, timeout=10)
+                            if img_resp.status_code == 200 and HAS_PIL:
+                                img = Image.open(io.BytesIO(img_resp.content))
+                                img.thumbnail((180, 180), Image.Resampling.LANCZOS if hasattr(Image, 'Resampling') else Image.ANTIALIAS)
+                                photo_tk = ImageTk.PhotoImage(img)
+
+                                def _update_inat_ui():
+                                    self.lbl_species_photo.configure(image=photo_tk, text="")
+                                    self.lbl_species_photo.image = photo_tk
+                                    self.lbl_species_caption.configure(text=f"📷 {sp_name} (iNat)")
+
+                                self.after(0, _update_inat_ui)
+                                return
+        except Exception:
+            pass
+
+        # 2. Fallback to GBIF Occurrence Search API for photo
+        try:
+            gbif_url = OCCURRENCE_SEARCH_URL
+            params = {'taxonKey': taxon_key, 'mediaType': 'StillImage', 'limit': 20}
+            resp_gbif = session.get(gbif_url, params=params, headers=headers, timeout=10)
+            if resp_gbif.status_code == 200:
+                results = resp_gbif.json().get('results', [])
                 candidates = []
                 for rec in results:
                     sp_name = rec.get('species', rec.get('scientificName', f'Taxon_{taxon_key}'))
@@ -957,21 +1285,19 @@ class GBIFlowGUIApp(tk.Tk):
 
                 if candidates:
                     img_url, sp_name = random.choice(candidates)
-                    img_resp = session.get(img_url, timeout=12)
-                    if img_resp.status_code == 200:
-                        if HAS_PIL:
-                            img = Image.open(io.BytesIO(img_resp.content))
-                            img.thumbnail((180, 180))
-                            photo = ImageTk.PhotoImage(img)
+                    img_resp = session.get(img_url, headers=headers, timeout=10)
+                    if img_resp.status_code == 200 and HAS_PIL:
+                        img = Image.open(io.BytesIO(img_resp.content))
+                        img.thumbnail((180, 180), Image.Resampling.LANCZOS if hasattr(Image, 'Resampling') else Image.ANTIALIAS)
+                        photo_tk = ImageTk.PhotoImage(img)
 
-                            def _update_photo_ui():
-                                self.lbl_species_photo.configure(image=photo, text="", width=180, height=180)
-                                self.lbl_species_photo.image = photo
-                                self.lbl_species_caption.configure(text=f"📷 {sp_name}")
+                        def _update_gbif_ui():
+                            self.lbl_species_photo.configure(image=photo_tk, text="")
+                            self.lbl_species_photo.image = photo_tk
+                            self.lbl_species_caption.configure(text=f"📷 {sp_name} (GBIF)")
 
-                            self.after(0, _update_photo_ui)
-                            return
-
+                        self.after(0, _update_gbif_ui)
+                        return
         except Exception:
             pass
 
@@ -1011,13 +1337,13 @@ class GBIFlowGUIApp(tk.Tk):
         region_sel = self.combo_region.get()
         if "Personalizado" in region_sel:
             clean_r = get_clean_entry_value(self.ent_custom_iso, self.PH_ISO)
-            clean_r_str = clean_r.replace(',', '_').replace(' ', '') if clean_r else "CustomRegion"
+            clean_r_str = clean_r if clean_r else "CustomRegion"
         else:
-            clean_r_str = region_sel.replace(' ', '')
+            clean_r_str = region_sel
 
-        # Auto subfolder check
+        # Auto subfolder check with accent/diacritic sanitization
         if self.var_auto_subfolder.get():
-            subfolder_name = re.sub(r'[^a-zA-Z0-9_-]', '_', f"{clean_t_str}_{clean_r_str}")
+            subfolder_name = sanitize_folder_name(f"{clean_t_str}_{clean_r_str}")
             final_output_dir = os.path.join(base_output_dir, subfolder_name)
         else:
             final_output_dir = base_output_dir
