@@ -1323,17 +1323,27 @@ class GBIFlowGUIApp(tk.Tk):
                 except Exception:
                     pass
 
-    def _write_config_file(self):
-        pwd = self.ent_pass.get().strip() if hasattr(self, 'ent_pass') else ''
-        encoded_pwd = base64.b64encode(pwd.encode('utf-8')).decode('utf-8') if pwd else ''
+    def _write_config_file(self, user=None, password=None, email=None, out_dir=None, auto_subfolder=None):
+        if user is None:
+            user = self.ent_user.get().strip() if hasattr(self, 'ent_user') else ''
+        if password is None:
+            password = self.ent_pass.get() if hasattr(self, 'ent_pass') else ''
+        if email is None:
+            email = self.ent_email.get().strip() if hasattr(self, 'ent_email') else ''
+        if out_dir is None:
+            out_dir = self.ent_output_dir.get().strip() if hasattr(self, 'ent_output_dir') else ''
+        if auto_subfolder is None:
+            auto_subfolder = self.var_auto_subfolder.get() if hasattr(self, 'var_auto_subfolder') else True
+
+        encoded_pwd = base64.b64encode(password.encode('utf-8')).decode('utf-8') if password else ''
         cfg = {
             'language': self.current_lang,
             'theme': self.current_theme,
-            'user': self.ent_user.get().strip() if hasattr(self, 'ent_user') else '',
+            'user': user,
             'password': encoded_pwd,
-            'email': self.ent_email.get().strip() if hasattr(self, 'ent_email') else '',
-            'out_dir': self.ent_output_dir.get().strip() if hasattr(self, 'ent_output_dir') else '',
-            'auto_subfolder': self.var_auto_subfolder.get() if hasattr(self, 'var_auto_subfolder') else True
+            'email': email,
+            'out_dir': out_dir,
+            'auto_subfolder': auto_subfolder
         }
         for p in get_config_file_paths():
             try:
@@ -1347,23 +1357,26 @@ class GBIFlowGUIApp(tk.Tk):
         self._write_config_file()
 
     def _save_config_action(self):
-        # 1. Read all inputs and write config on the MAIN (GUI) thread
-        self._write_config_file()
-
+        # 1. Read all inputs on MAIN GUI thread
         gbif_user = self.ent_user.get().strip() if hasattr(self, 'ent_user') else ''
-        gbif_pass = self.ent_pass.get().strip() if hasattr(self, 'ent_pass') else ''
+        gbif_pass = self.ent_pass.get() if hasattr(self, 'ent_pass') else ''
         user_email = self.ent_email.get().strip() if hasattr(self, 'ent_email') else ''
+        out_dir = self.ent_output_dir.get().strip() if hasattr(self, 'ent_output_dir') else ''
+        auto_sub = self.var_auto_subfolder.get() if hasattr(self, 'var_auto_subfolder') else True
+
+        # Write config file immediately on MAIN thread with exact password
+        self._write_config_file(gbif_user, gbif_pass, user_email, out_dir, auto_sub)
 
         if hasattr(self, 'btn_save_cfg'):
             self.btn_save_cfg.configure(state="disabled")
         if hasattr(self, 'lbl_save_status'):
             self.lbl_save_status.configure(text=self._get_str('msg_val_cred'), foreground="#0284C7")
 
-        # 2. Pass values as arguments to background thread for network validation
+        # 2. Start background thread ONLY for GBIF API network check
         threading.Thread(target=self._save_config_worker, args=(gbif_user, gbif_pass, user_email), daemon=True).start()
 
     def _save_config_worker(self, gbif_user, gbif_pass, user_email):
-        # If credentials are not completely provided, just report settings saved
+        # Config is ALREADY written on main thread! DO NOT call _write_config_file here.
         if not gbif_user or not gbif_pass or not user_email or '@' not in user_email or '.' not in user_email:
             def _ui_saved_only():
                 if hasattr(self, 'lbl_save_status'):
@@ -1373,19 +1386,10 @@ class GBIFlowGUIApp(tk.Tk):
             self.after(0, _ui_saved_only)
             return
 
-        # Validate credentials against GBIF API
-        session = requests.Session()
-        retry_strategy = Retry(total=2, backoff_factor=1, status_forcelist=[429, 500, 502, 503, 504], raise_on_status=False)
-        adapter = HTTPAdapter(max_retries=retry_strategy)
-        session.mount('https://', adapter)
-        session.mount('http://', adapter)
-
-        user_agent = f'GBIFlow/1.0 (contact: {user_email})'
-        session.headers.update({'User-Agent': user_agent})
-
+        headers = {'User-Agent': f'GBIFlow/1.0 (contact: {user_email})'}
         login_url = GBIF_BASE_URL + 'user/login'
         try:
-            resp = session.get(login_url, auth=(gbif_user, gbif_pass), timeout=12)
+            resp = requests.get(login_url, auth=(gbif_user, gbif_pass), headers=headers, timeout=6)
             if resp.status_code == 200:
                 user_info = resp.json()
                 reg_email = user_info.get('email', '')
@@ -1410,7 +1414,7 @@ class GBIFlowGUIApp(tk.Tk):
                     if hasattr(self, 'btn_save_cfg'):
                         self.btn_save_cfg.configure(state="normal")
                 self.after(0, _ui_auth_err)
-        except Exception as e:
+        except Exception:
             def _ui_net_warn():
                 if hasattr(self, 'lbl_save_status'):
                     self.lbl_save_status.configure(text=f"✔ {self._get_str('msg_cfg_saved')}", foreground="#2D6A4F")
@@ -2274,7 +2278,7 @@ class GBIFlowGUIApp(tk.Tk):
 
         # Validate entries
         gbif_user = self.ent_user.get().strip()
-        gbif_pass = self.ent_pass.get().strip()
+        gbif_pass = self.ent_pass.get()
         user_email = self.ent_email.get().strip()
         base_output_dir = self.ent_output_dir.get().strip()
 
