@@ -1629,7 +1629,7 @@ class GBIFlowGUIApp(tk.Tk):
         self.lbl_supp_format = ttk.Label(self.sec3, text=self._get_str('lbl_supp_format'))
         self.lbl_supp_format.grid(row=0, column=0, sticky=tk.W, padx=4, pady=4)
         self.combo_supp = ttk.Combobox(self.sec3, state="readonly", values=self._get_list('supp'))
-        self.combo_supp.current(3) # Custom default
+        self.combo_supp.current(1) # SDM / MaxEnt default
         self.combo_supp.grid(row=0, column=1, sticky=tk.EW, padx=4, pady=4)
         self.combo_supp.bind("<<ComboboxSelected>>", self._on_supp_change)
 
@@ -2245,12 +2245,22 @@ class GBIFlowGUIApp(tk.Tk):
         else:
             clean_r_str = REGION_PRESET_DATA[region_idx][0]
 
-        # Auto subfolder check with accent/diacritic sanitization
+        # Auto subfolder check with accent/diacritic sanitization and unique folder versioning
         if self.var_auto_subfolder.get():
             subfolder_name = sanitize_folder_name(f"{clean_t_str}_{clean_r_str}")
-            final_output_dir = os.path.join(base_output_dir, subfolder_name)
+            target_output_dir = os.path.join(base_output_dir, subfolder_name)
         else:
-            final_output_dir = base_output_dir
+            target_output_dir = base_output_dir
+
+        final_output_dir = target_output_dir
+        if os.path.exists(final_output_dir) and os.listdir(final_output_dir):
+            counter = 2
+            while True:
+                candidate_dir = f"{target_output_dir}_v{counter}"
+                if not os.path.exists(candidate_dir) or not os.listdir(candidate_dir):
+                    final_output_dir = candidate_dir
+                    break
+                counter += 1
 
         os.makedirs(final_output_dir, exist_ok=True)
 
@@ -2376,16 +2386,19 @@ class GBIFlowGUIApp(tk.Tk):
                 return
 
             # 4. Process Batch with Progress Updates
+            start_time = time.time()
             self.log(f"[INFO] Processing {len(species_keys)} species in parallel...")
             self.lbl_status.configure(text=f"{self._get_str('status_proc')} 0/{len(species_keys)} (0.0%)...", foreground="#0284C7")
 
             # Execute batch processing internally
-            self._process_batch_gui(session, species_keys, region_name, countries_list, bor_selected, coord_filter, generate_supp, supp_fields, output_dir, user_email, taxon_name)
+            total_occurrences = self._process_batch_gui(session, species_keys, region_name, countries_list, bor_selected, coord_filter, generate_supp, supp_fields, output_dir, user_email, taxon_name) or 0
+            elapsed_sec = time.time() - start_time
 
-            self.lbl_status.configure(text=self._get_str('status_done'))
+            self.lbl_status.configure(text=f"{self._get_str('status_done')} ({len(species_keys)} species, {total_occurrences:,} occurrences in {elapsed_sec:.2f}s)")
             self.log("\n==================================================")
-            self.log(" 🎉 PROCESS COMPLETED SUCCESSFULLY")
+            self.log(f" 🎉 PROCESS COMPLETED SUCCESSFULLY (in {elapsed_sec:.2f} seconds)")
             self.log(f" Total species processed: {len(species_keys)}")
+            self.log(f" Total occurrences retrieved: {total_occurrences:,}")
             self.log(f" Results directory: {os.path.abspath(output_dir)}")
             self.log("==================================================")
 
@@ -2415,7 +2428,20 @@ class GBIFlowGUIApp(tk.Tk):
         if not pending_keys:
             self.log('[INFO] All species were already processed according to checkpoint.')
             self.progressbar['value'] = 100
-            return
+            tot_occ = 0
+            for fname in os.listdir(output_dir):
+                if fname.startswith('gbiflow_results') and fname.endswith('.csv'):
+                    fpath = os.path.join(output_dir, fname)
+                    try:
+                        with open(fpath, 'r', encoding='utf-8') as f:
+                            reader = csv.DictReader(f)
+                            for row in reader:
+                                val = row.get('total_territory_occurrences', 0)
+                                if str(val).isdigit():
+                                    tot_occ += int(val)
+                    except Exception:
+                        pass
+            return tot_occ
 
         main_part = 1
         main_rows = 0
@@ -2521,6 +2547,21 @@ class GBIFlowGUIApp(tk.Tk):
                 if os.path.exists(final_supp_path):
                     os.remove(final_supp_path)
                 os.rename(sp1, final_supp_path)
+
+        tot_occ = 0
+        for fname in os.listdir(output_dir):
+            if fname.startswith('gbiflow_results') and fname.endswith('.csv'):
+                fpath = os.path.join(output_dir, fname)
+                try:
+                    with open(fpath, 'r', encoding='utf-8') as f:
+                        reader = csv.DictReader(f)
+                        for row in reader:
+                            val = row.get('total_territory_occurrences', 0)
+                            if str(val).isdigit():
+                                tot_occ += int(val)
+                except Exception:
+                    pass
+        return tot_occ
 
 
 if __name__ == '__main__':
