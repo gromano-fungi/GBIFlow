@@ -931,9 +931,20 @@ def sanitize_folder_name(name_str):
 # PLACEHOLDER HELPERS
 # ==============================================================================
 
+KNOWN_PLACEHOLDERS = [
+    "Ej. Pinus o 212", "E.g. Pinus or 212", "Z.B. Pinus oder 212", "Ex. Pinus ou 212",
+    "Ej. MX, ES, US", "E.g. MX, ES, US", "Z.B. MX, ES, US", "Ex. MX, ES, US",
+    "Campos separados por coma (ej: elevation, recordedBy, sex)",
+    "Comma-separated fields (e.g. elevation, recordedBy, sex)",
+    "Kommagetrennte Felder (z.B. elevation, recordedBy, sex)",
+    "Campos separados por vírgula (ex. elevation, recordedBy, sex)",
+    "Champs séparés par des virgules (ex. elevation, recordedBy, sex)"
+]
+
 def setup_entry_placeholder(entry, placeholder_text, app_ref=None):
     def _on_focus_in(event):
-        if entry.get().strip() == placeholder_text:
+        val = entry.get().strip()
+        if val == placeholder_text or val in KNOWN_PLACEHOLDERS:
             entry.delete(0, tk.END)
             fg = "#FFFFFF" if (app_ref and getattr(app_ref, 'current_theme', '') == 'Dark') else "#000000"
             entry.configure(foreground=fg)
@@ -949,8 +960,13 @@ def setup_entry_placeholder(entry, placeholder_text, app_ref=None):
 
 def get_clean_entry_value(entry, placeholder_text):
     val = entry.get().strip()
-    if val == placeholder_text:
+    if val == placeholder_text or val in KNOWN_PLACEHOLDERS:
         return ""
+    for ph in KNOWN_PLACEHOLDERS:
+        if ph in val and len(val) > len(ph):
+            val = val.replace(ph, "").strip()
+    if placeholder_text in val and len(val) > len(placeholder_text):
+        val = val.replace(placeholder_text, "").strip()
     return val
 
 # ==============================================================================
@@ -959,7 +975,7 @@ def get_clean_entry_value(entry, placeholder_text):
 
 def validate_gbif_taxon(session, input_str):
     input_clean = input_str.strip()
-    if not input_clean:
+    if not input_clean or any(p in input_clean for p in ["Pinus or 212", "Pinus o 212", "Pinus oder 212", "Pinus ou 212"]):
         return False, None, "El taxón no puede estar vacío."
     
     if input_clean.isdigit():
@@ -976,6 +992,7 @@ def validate_gbif_taxon(session, input_str):
         except Exception as e:
             return False, None, f"Error de red validando taxonKey: {e}"
     
+    # 1. Primary match via /v1/species/match
     match_url = SPECIES_INFO_URL + 'match'
     try:
         resp = session.get(match_url, params={'name': input_clean}, timeout=15)
@@ -987,12 +1004,27 @@ def validate_gbif_taxon(session, input_str):
                 sc_name = data.get('scientificName', input_clean)
                 rank = data.get('rank', 'Taxon')
                 return True, key, f"{sc_name} ({rank}, key={key}, match={match_type})"
-            else:
-                return False, None, f"No se encontró coincidencia para '{input_clean}'."
-        else:
-            return False, None, f"Error buscando taxón '{input_clean}'."
-    except Exception as e:
-        return False, None, f"Error de red buscando el taxón: {e}"
+    except Exception:
+        pass
+
+    # 2. Fallback suggestion via /v1/species/suggest
+    suggest_url = SPECIES_INFO_URL + 'suggest'
+    try:
+        resp = session.get(suggest_url, params={'q': input_clean, 'limit': 5}, timeout=15)
+        if resp.status_code == 200:
+            results = resp.json()
+            if results and isinstance(results, list):
+                top = results[0]
+                ukey = top.get('key', top.get('usageKey', top.get('speciesKey', top.get('genusKey'))))
+                if ukey:
+                    key = str(ukey)
+                    sc_name = top.get('scientificName', top.get('canonicalName', input_clean))
+                    rank = top.get('rank', 'Taxon')
+                    return True, key, f"{sc_name} ({rank}, key={key}, match=SUGGEST)"
+    except Exception:
+        pass
+
+    return False, None, f"No se encontró coincidencia para '{input_clean}'."
 
 
 def validate_gbif_country(session, iso_code):
@@ -1307,35 +1339,53 @@ class GBIFlowGUIApp(tk.Tk):
                     with open(p, 'r', encoding='utf-8') as f:
                         cfg = json.load(f)
                         if cfg:
-                            self.current_lang = cfg.get('language', 'en')
-                            self.current_theme = cfg.get('theme', 'Light')
-                            self.saved_user = cfg.get('user', '')
-                            raw_pwd = cfg.get('password', '')
-                            if raw_pwd:
-                                try:
-                                    self.saved_pass = base64.b64decode(raw_pwd.encode('utf-8')).decode('utf-8')
-                                except Exception:
-                                    self.saved_pass = raw_pwd
-                            self.saved_email = cfg.get('email', '')
-                            self.saved_out_dir = cfg.get('out_dir', '')
-                            self.saved_auto_subfolder = cfg.get('auto_subfolder', True)
-                            break
+                            if cfg.get('language'):
+                                self.current_lang = cfg.get('language')
+                            if cfg.get('theme'):
+                                self.current_theme = cfg.get('theme')
+                            if not self.saved_user and cfg.get('user'):
+                                self.saved_user = cfg.get('user', '')
+                            if not self.saved_pass and cfg.get('password'):
+                                raw_pwd = cfg.get('password', '')
+                                if raw_pwd.startswith('b64:'):
+                                    try:
+                                        self.saved_pass = base64.b64decode(raw_pwd[4:].encode('utf-8')).decode('utf-8')
+                                    except Exception:
+                                        self.saved_pass = raw_pwd[4:]
+                                else:
+                                    try:
+                                        self.saved_pass = base64.b64decode(raw_pwd.encode('utf-8')).decode('utf-8')
+                                    except Exception:
+                                        self.saved_pass = raw_pwd
+                            if not self.saved_email and cfg.get('email'):
+                                self.saved_email = cfg.get('email', '')
+                            if not self.saved_out_dir and cfg.get('out_dir'):
+                                self.saved_out_dir = cfg.get('out_dir', '')
+                            if 'auto_subfolder' in cfg:
+                                self.saved_auto_subfolder = cfg.get('auto_subfolder', True)
                 except Exception:
                     pass
 
     def _write_config_file(self, user=None, password=None, email=None, out_dir=None, auto_subfolder=None):
         if user is None:
-            user = self.ent_user.get().strip() if hasattr(self, 'ent_user') else ''
+            user = self.ent_user.get().strip() if hasattr(self, 'ent_user') else self.saved_user
         if password is None:
-            password = self.ent_pass.get() if hasattr(self, 'ent_pass') else ''
+            password = self.ent_pass.get() if hasattr(self, 'ent_pass') else self.saved_pass
         if email is None:
-            email = self.ent_email.get().strip() if hasattr(self, 'ent_email') else ''
+            email = self.ent_email.get().strip() if hasattr(self, 'ent_email') else self.saved_email
         if out_dir is None:
-            out_dir = self.ent_output_dir.get().strip() if hasattr(self, 'ent_output_dir') else ''
+            out_dir = self.ent_output_dir.get().strip() if hasattr(self, 'ent_output_dir') else self.saved_out_dir
         if auto_subfolder is None:
-            auto_subfolder = self.var_auto_subfolder.get() if hasattr(self, 'var_auto_subfolder') else True
+            auto_subfolder = self.var_auto_subfolder.get() if hasattr(self, 'var_auto_subfolder') else self.saved_auto_subfolder
 
-        encoded_pwd = base64.b64encode(password.encode('utf-8')).decode('utf-8') if password else ''
+        # Update in-memory state
+        self.saved_user = user
+        self.saved_pass = password
+        self.saved_email = email
+        self.saved_out_dir = out_dir
+        self.saved_auto_subfolder = auto_subfolder
+
+        encoded_pwd = "b64:" + base64.b64encode(password.encode('utf-8')).decode('utf-8') if password else ''
         cfg = {
             'language': self.current_lang,
             'theme': self.current_theme,
@@ -2289,6 +2339,9 @@ class GBIFlowGUIApp(tk.Tk):
         if not base_output_dir:
             messagebox.showerror(self._get_str("err_folder_title"), self._get_str("err_folder_msg"))
             return
+
+        # Persist config on execution start as well
+        self._write_config_file(gbif_user, gbif_pass, user_email, base_output_dir, self.var_auto_subfolder.get())
 
         # Parse Taxon and Region names for auto-subfolder
         taxon_idx = self.combo_taxon.current()
