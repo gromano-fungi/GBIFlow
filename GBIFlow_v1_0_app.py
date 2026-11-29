@@ -1744,14 +1744,19 @@ class GBIFlowGUIApp(tk.Tk):
         self._save_config()
 
     def _apply_theme_colors(self):
-        if self.current_theme == 'Dark':
+        is_dark = (self.current_theme == 'Dark')
+        if is_dark:
             bg = "#1E1E1E"
             fg = "#E0E0E0"
             primary = "#52B788"
+            card_bg = "#2D2D2D"
+            sub_fg = "#A0A0A0"
         else: # Light / System Default
             bg = "#F8F9FA"
             fg = "#1A1A1A"
             primary = "#2D6A4F"
+            card_bg = "#EAEAEA"
+            sub_fg = "#555555"
 
         self.BG_COLOR = bg
         self.FG_COLOR = fg
@@ -1759,16 +1764,82 @@ class GBIFlowGUIApp(tk.Tk):
 
         try:
             self.configure(bg=bg)
+            
+            # TTK Styles Configuration
             self.style.configure('.', background=bg, foreground=fg)
             self.style.configure('TFrame', background=bg)
+            self.style.configure('TLabel', background=bg, foreground=fg)
             self.style.configure('TLabelframe', background=bg, foreground=primary)
             self.style.configure('TLabelframe.Label', background=bg, foreground=primary)
             self.style.configure('Header.TLabel', background=bg, foreground=primary)
-            self.style.configure('SubHeader.TLabel', background=bg)
+            self.style.configure('SubHeader.TLabel', background=bg, foreground=sub_fg)
+            self.style.configure('TCheckbutton', background=bg, foreground=fg)
+            self.style.configure('TNotebook', background=bg, borderwidth=0)
+            self.style.configure(
+                'TNotebook.Tab', 
+                background="#333333" if is_dark else "#E0E0E0", 
+                foreground=fg, 
+                padding=[12, 5],
+                font=('Segoe UI', 9, 'bold')
+            )
+            self.style.map(
+                'TNotebook.Tab', 
+                background=[('selected', bg)], 
+                foreground=[('selected', primary)]
+            )
+            
+            self.style.configure(
+                'TEntry', 
+                fieldbackground="#2A2A2A" if is_dark else "#FFFFFF", 
+                foreground=fg,
+                insertcolor=fg
+            )
+            self.style.configure(
+                'TCombobox', 
+                fieldbackground="#2A2A2A" if is_dark else "#FFFFFF", 
+                background=bg, 
+                foreground=fg,
+                arrowcolor=primary
+            )
+            self.style.map(
+                'TCombobox', 
+                fieldbackground=[('readonly', "#2A2A2A" if is_dark else "#FFFFFF")], 
+                foreground=[('readonly', fg)], 
+                selectbackground=[('readonly', primary)]
+            )
+            
+            self.style.configure(
+                'TButton', 
+                background="#333333" if is_dark else "#E0E0E0", 
+                foreground=fg,
+                padding=6
+            )
+            self.style.map(
+                'TButton',
+                background=[('active', "#444444" if is_dark else "#D0D0D0")]
+            )
+
+            self.style.configure('Accent.TButton', background=primary, foreground="white")
+            self.style.configure('Validate.TButton', background="#0284C7", foreground="white")
+
+            # Direct Widget Color Overrides
+            if hasattr(self, 'lbl_header_title'):
+                self.lbl_header_title.configure(foreground=primary)
+            if hasattr(self, 'lbl_header_sub'):
+                self.lbl_header_sub.configure(foreground=sub_fg)
+            if hasattr(self, 'lbl_disc'):
+                self.lbl_disc.configure(foreground=sub_fg)
+            if hasattr(self, 'lbl_cit'):
+                self.lbl_cit.configure(foreground=primary)
+            if hasattr(self, 'lbl_species_caption'):
+                self.lbl_species_caption.configure(foreground="#CCCCCC" if is_dark else "#333333")
             if hasattr(self, 'lbl_species_photo'):
-                self.lbl_species_photo.configure(bg="#2D2D2D" if self.current_theme == 'Dark' else "#EAEAEA", fg=fg)
+                self.lbl_species_photo.configure(bg=card_bg, fg=fg)
             if hasattr(self, 'photo_box_frame'):
-                self.photo_box_frame.configure(bg="#2D2D2D" if self.current_theme == 'Dark' else "#EAEAEA")
+                self.photo_box_frame.configure(bg=card_bg)
+            if hasattr(self, 'txt_console'):
+                self.txt_console.configure(bg="#121212" if is_dark else "#1E1E1E", fg="#00FF66" if is_dark else "#D4D4D4")
+
         except Exception:
             pass
 
