@@ -1,25 +1,31 @@
-# GBIFlow v1.0: Interactive & Reproducible Biodiversity Data Extraction Workflow
+# GBIFlow v1.0: Desktop GUI & Interactive Biodiversity Data Extraction Workflow
 
 **GBIFlow** is an interactive, high-throughput Python workflow designed for scientific biodiversity inventorying, territorial species occurrence metrics extraction, spatial coordinate retrieval, and custom data modeling via the Global Biodiversity Information Facility (GBIF) REST API.
 
-Developed for researchers, taxonomists, biogeographers, and ecological niche modelers, GBIFlow bridges the gap between manual web queries and complex programming scripts. It offers a fully guided terminal interface with live API validation, automatic multi-threaded batch processing, state checkpointing and resuming, secure credential handling, modular CSV presets, automatic file chunking, and automated academic citation generation.
+Developed for researchers, taxonomists, biogeographers, and ecological niche modelers, GBIFlow bridges the gap between manual web queries and complex programming scripts. It offers both a **multilingual graphical user interface (GUI)** and a **command-line terminal workflow**, featuring live API validation, automatic multi-threaded batch processing, state checkpointing and resuming, secure credential persistence, modular CSV presets, automatic file chunking, unique output folder versioning, and automated academic citation generation.
 
 ---
 
 ## Key Features
 
-- **Multi-Platform Support**: Run seamlessly in **Google Colab**, as a **standalone desktop executable** (Windows `.exe` and macOS native binary), or directly via local Python.
-- **Secure Authentication & Header Compliance**: Masked password entry (`*` characters) and automatic GBIF User-Agent header formatting complying strictly with GBIF API usage policies.
-- **Live GBIF API Validation for Custom Fields**: All custom user inputs—including taxonomic names/keys, country ISO codes, dataset UUIDs (`datasetKey`), and occurrence field columns—are validated in real time against GBIF REST API endpoints (`api.gbif.org/v1/`) before acceptance.
-- **Accumulative Multi-Selection (Up to 10 Custom Values)**: Users can accumulate up to 10 validated custom values per field (e.g. 10 datasets, 10 taxa, 10 countries, or 10 custom CSV columns) with automatic limit notifications (`[INFO] Maximum limit of 10 custom values reached.`).
+- **Dual Execution Interfaces**:
+  - **Desktop GUI Application (`GBIFlow_v1_0_app.py`)**: Fully interactive graphical interface built with Tkinter, featuring dynamic 8-language localization, light/dark themes, photo previews, and one-click execution.
+  - **Terminal / Console & Cloud Workflow (`GBIFlow_v1_0_console.py` / `GBIFlow_v1_0.py`)**: Interactive command-line script for local terminal execution or cloud setup in Google Colab.
+- **Multilingual Support (8 Languages)**: Real-time dynamic language switching across 8 languages (English, Spanish, German, Portuguese, French, Chinese, Japanese, and Hindi).
+- **Color Theme Schemes**: Light, Dark, and System Default themes with high-contrast text tuning for custom entries and dark-mode console logs.
+- **Live Species Photo Preview & Copyright Attribution**: High-resolution specimen photo preview fetched from iNaturalist API / GBIF Media API with explicit rights holder/author attribution (e.g. `📷 Pinus sylvestris \n (iNat - @user)` / `(GBIF - © Author)`).
+- **Secure AppData Credential Persistence**: Credentials (GBIF username, Base64-encoded password, registered email, and output directory) are securely saved in system application directories (`%APPDATA%\GBIFlow\gbiflow_config.json` on Windows, `~/Library/Application Support/GBIFlow/` on macOS, `~/.config/GBIFlow/` on Linux) with instant auto-loading upon launch.
+- **Live GBIF API Validation & Flexible Preset Menus**: All custom user inputs—including taxonomic names/keys, country ISO codes, and occurrence field columns—are validated in real time against GBIF REST API endpoints (`api.gbif.org/v1/`) before acceptance.
 - **Modular Supplementary CSV Presets**:
-  - **Preset 1 (SDM / MaxEnt)**: Tailored for Species Distribution & Ecological Niche Modeling (`speciesKey`, `species`, `decimalLatitude`, `decimalLongitude`, `coordinateUncertaintyInMeters`, `year`).
+  - **Preset 1 (SDM / MaxEnt)** *(Default)*: Tailored for Species Distribution & Ecological Niche Modeling (`speciesKey`, `species`, `decimalLatitude`, `decimalLongitude`, `coordinateUncertaintyInMeters`, `year`).
   - **Preset 2 (Collections & Spatial Audit)**: Designed for museum/herbaria curators and spatial data auditing (`gbifID`, `species`, `basisOfRecord`, `eventDate`, `countryCode`, `stateProvince`, `locality`, `decimalLatitude`, `decimalLongitude`, `datasetKey`).
-  - **Preset 3 (Custom Output Builder)**: Build a custom CSV layout with up to 10 user-defined, API-validated occurrence columns.
+  - **Preset 3 (Custom Output Builder)**: Build a custom CSV layout with user-defined, API-validated occurrence columns.
+- **Unique Output Folder Versioning & Overwrite Protection**: Automatic non-destructive directory versioning (`_v2`, `_v3`, etc.) if previous execution data exists for the same taxon and region.
 - **Automatic Matrix Chunking (50,000 Rows Limit)**: To prevent file corruption and guarantee instant compatibility with AI tools and LLMs (such as Gemini, Claude, ChatGPT, etc.), Google Sheets, and Excel, datasets exceeding 50,000 rows are automatically split into sequential files (`gbiflow_results_part1.csv`, `gbiflow_results_part2.csv`, etc.).
 - **Parallel Batch Processing**: Multi-threaded extraction (`ThreadPoolExecutor`) with exponential backoff retry strategies to maximize throughput while avoiding rate-limiting.
 - **Incremental Checkpoint Management**: Automatic state persistence (`gbiflow_checkpoint.json`). Interrupted sessions can be resumed from the exact point of stoppage without repeating API queries.
-- **Academic Citation Compliance**: Automatically generates a `gbiflow_citation_metadata.txt` file containing execution parameters, dynamic execution year for GBIF data attribution, and methodology references.
+- **Google-Style Search Metrics & Summary**: Reports total species evaluated, total occurrences retrieved, and execution time in seconds (`Process completed successfully in X.XX seconds — N species, M occurrences`).
+- **Academic Citation Compliance**: Automatically generates a `gbiflow_citation_metadata.txt` file containing execution parameters, active filters, and dynamic execution year for GBIF data attribution.
 
 ---
 
@@ -27,26 +33,33 @@ Developed for researchers, taxonomists, biogeographers, and ecological niche mod
 
 GBIFlow is available in three tailored formats depending on your technical setup:
 
-### 1. Google Colab (Cloud Execution — Recommended for No-Install Setup)
-No local installation required. Open your Colab notebook and execute the cloud script:
+### 1. Desktop Graphical User Interface (GUI — Recommended for Desktop)
+Runs as an interactive desktop window with full language, theme, and filter controls:
 
-```python
-%run GBIFlow_v1_0_console.py
+```bash
+python GBIFlow_v1_0_app.py
 ```
 
 ### 2. Standalone Desktop Executables (No Python Required)
 For users who do not have Python installed on their personal computers:
 1. Go to the **Releases** section of this repository.
-2. Download the version corresponding to your operating system:
-   - **Windows**: Download `GBIFlow_v1.0_Windows.exe`
-   - **macOS**: Download `GBIFlow_v1.0_macOS`
+2. Download the executable corresponding to your operating system:
+   - **Windows**: Download `GBIFlow_v1_0_Windows.exe`
+   - **macOS**: Download `GBIFlow_v1_0_macOS`
 3. Double-click the downloaded file. Results will automatically save into your system's **Downloads** folder (`~/Downloads/GBIFlow_Output`).
 
-### 3. Local Python Execution
-Clone the repository and run the desktop script directly:
+### 3. Local Terminal / Console Script
+Interactive terminal workflow for command-line users:
 
 ```bash
-python GBIFlow_v1.0_desktop.py
+python GBIFlow_v1_0_console.py
+```
+
+### 4. Google Colab (Cloud Setup)
+No local installation required. Open your Colab notebook and execute the cloud script:
+
+```python
+%run GBIFlow_v1_0.py
 ```
 
 ---
@@ -56,24 +69,25 @@ python GBIFlow_v1.0_desktop.py
 ```text
 +-----------------------------------------------------------------------+
 |                         0. ENVIRONMENT SETUP                          |
-|    Detects OS / Colab -> Configures default output folder (Downloads) |
+|    Detects OS / AppData -> Loads stored credentials & output directory|
 +-----------------------------------------------------------------------+
                                    |
                                    v
 +-----------------------------------------------------------------------+
 |                    1. NETWORK & AUTHENTICATION                        |
 |   Prompt Username & Masked Password (*) -> Authenticate with GBIF API |
+|   Save credentials securely to AppData (%APPDATA%\GBIFlow\)           |
 +-----------------------------------------------------------------------+
                                    |
                                    v
 +-----------------------------------------------------------------------+
 |              2. INTERACTIVE MENUS & LIVE API VALIDATION               |
-|  - Taxonomy (Pre-set or up to 10 API-validated custom taxa)           |
-|  - Geographic Region (Pre-set or up to 10 API-validated ISO codes)    |
-|  - Basis of Record (Single or Custom selection)                       |
-|  - Dataset Key (ALL or up to 10 API-validated datasetKey UUIDs)       |
+|  - Taxonomy (Pre-set or API-validated custom taxa e.g. Pinus)         |
+|  - Geographic Region (Pre-set or API-validated ISO codes)             |
+|  - Basis of Record (Single or Custom selection e.g. HUMAN_OBSERVATION)|
 |  - Coordinates Filter (ALL / WITH_COORDINATES / WITHOUT_COORDINATES)  |
-|  - Supplementary CSV (SDM Preset / Curator Preset / Custom Columns)   |
+|  - Supplementary CSV (SDM Preset [Default] / Curator / Custom)        |
+|  - Live Specimen Photo Preview & Copyright Attribution (iNat / GBIF)  |
 +-----------------------------------------------------------------------+
                                    |
                                    v
@@ -91,9 +105,10 @@ python GBIFlow_v1.0_desktop.py
                                    v
 +-----------------------------------------------------------------------+
 |                         5. OUTPUT GENERATION                          |
-|   Main Inventory CSV(s) [Part 1, 2...] (50k rows chunking)            |
-|   Supplementary CSV(s) [SDM / Curator / Custom] (50k rows chunking)   |
+|   Main Inventory CSV (`gbiflow_results.csv` or `_part1.csv`)           |
+|   Supplementary CSV (`gbiflow_supplementary.csv` or `_part1.csv`)     |
 |   Error Log | Citation Metadata TXT                                   |
+|   Google-style summary: N species, M occurrences, X.XX seconds        |
 +-----------------------------------------------------------------------+
 ```
 
@@ -101,9 +116,9 @@ python GBIFlow_v1.0_desktop.py
 
 ## Output Data Structure & Presets
 
-All output files are saved into the configured destination folder (`./gbif_output` or `~/Downloads/GBIFlow_Output/`). Files exceeding 50,000 rows are automatically split into sequential parts (`_part1.csv`, `_part2.csv`, etc.).
+All output files are saved into the configured destination folder (`~/Downloads/GBIFlow_Output/Plantae_LatinAmerica`). If a folder with the same name already exists from a previous run, GBIFlow automatically creates a non-destructive versioned folder (`Plantae_LatinAmerica_v2`, `Plantae_LatinAmerica_v3`). Files exceeding 50,000 rows are automatically split into sequential parts (`_part1.csv`, `_part2.csv`, etc.).
 
-### 1. Main Inventory Dataset (`gbiflow_results_part1.csv`)
+### 1. Main Inventory Dataset (`gbiflow_results.csv`)
 
 | Field Header | Description | Example |
 | :--- | :--- | :--- |
@@ -123,9 +138,9 @@ All output files are saved into the configured destination folder (`./gbif_outpu
 | `first_year_recorded` | Earliest recorded occurrence year | `1882` |
 | `last_year_recorded` | Most recent recorded occurrence year | `2025` |
 
-### 2. Supplementary CSV Modules (`gbiflow_results_supplementary_part1.csv`)
+### 2. Supplementary CSV Modules (`gbiflow_supplementary.csv`)
 
-#### Preset 1: Species Distribution Modeling (SDM / MaxEnt)
+#### Preset 1: Species Distribution Modeling (SDM / MaxEnt) *(Default)*
 | Field Header | Description |
 | :--- | :--- |
 | `speciesKey` | GBIF species key |
@@ -150,28 +165,31 @@ All output files are saved into the configured destination folder (`./gbif_outpu
 | `datasetKey` | Source dataset UUID |
 
 #### Preset 3: Custom Column Builder
-Select up to 10 API-validated Darwin Core / GBIF occurrence properties (e.g., `elevation`, `recordedBy`, `catalogNumber`, `lifeStage`, `sex`).
+Select API-validated Darwin Core / GBIF occurrence properties (e.g., `elevation`, `recordedBy`, `catalogNumber`, `lifeStage`, `sex`).
 
 ### 3. Citation & Metadata Report (`gbiflow_citation_metadata.txt`)
 Contains full execution parameters, active filters, custom selection lists, and the dynamic GBIF data citation string corresponding to the year of extraction.
 
 ```text
 ==============================================================================
-GBIFlow v1.0 - CITATION & METADATA
+GBIFlow v1.0 GUI - CITATION & METADATA
 ==============================================================================
-Execution Date: 2026-11-17 13:25:00 UTC
+Execution Date: 2026-11-29 10:15:00 UTC
 Contact Email: [user_contact_email]
 
 WORKFLOW PARAMETERS:
-  - Taxonomic Group: Fungi
-  - Surveyed Territory: Europe
-  - Basis of Record Filter: PRESERVED_SPECIMEN
-  - Coordinates Filter: WITH_COORDINATES_ONLY
-  - Supplementary CSV Preset: SDM (Species Distribution Modeling)
-  - Total Unique Species Inventory: 4820
+  - Taxonomic Group: Plantae
+  - Surveyed Territory: Latin America & Caribbean
+  - Basis of Record Filter: ALL
+  - Coordinates Filter: ALL
+  - Total Unique Species Inventory: 14250
+  - Maximum Rows Per CSV File: 50000 (Auto-partitioning active)
+
+LICENSE & USE TERMS:
+  - License: MIT License
 
 HOW TO CITE THIS WORKFLOW & METHODOLOGY:
-  Romano, G.M. 2026. GBIFlow: An interactive Python workflow for reproducible biodiversity inventorying and spatial data extraction. Journal X(X): xx-xx. DOI:
+  Romano, G.M. (2026). GBIFlow: An interactive Python workflow for reproducible biodiversity inventorying and spatial data extraction. Journal X(X): xx-xx. DOI:
 
 RECOMMENDED GBIF DATA CITATION STANDARD:
   GBIF.org (2026), GBIF Occurrence API Download.
@@ -204,9 +222,9 @@ When using data or methodology generated by **GBIFlow** in scientific publicatio
 
 This project is licensed under the **MIT License**.
 
-
 ---
 
 ## Disclaimer
 
 **GBIFlow** is an independent, community-developed open-source workflow and is not officially affiliated with, maintained by, or endorsed by the Global Biodiversity Information Facility (GBIF) Secretariat.
+
