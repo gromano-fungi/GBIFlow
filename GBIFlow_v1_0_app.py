@@ -38,7 +38,19 @@ DATASET_INFO_URL = GBIF_BASE_URL + 'dataset/'
 
 MAX_ROWS_PER_FILE = 50000
 
-CONFIG_FILE_PATH = os.path.join(os.path.expanduser('~'), '.gbiflow_config.json')
+def get_config_file_path():
+    if sys.platform == 'win32':
+        base_dir = os.environ.get('APPDATA', os.path.join(os.path.expanduser('~'), 'AppData', 'Roaming'))
+    elif sys.platform == 'darwin':
+        base_dir = os.path.join(os.path.expanduser('~'), 'Library', 'Application Support')
+    else:
+        base_dir = os.environ.get('XDG_CONFIG_HOME', os.path.join(os.path.expanduser('~'), '.config'))
+    
+    app_dir = os.path.join(base_dir, 'GBIFlow')
+    os.makedirs(app_dir, exist_ok=True)
+    return os.path.join(app_dir, 'gbiflow_config.json')
+
+CONFIG_FILE_PATH = get_config_file_path()
 
 KNOWN_GBIF_FIELDS = {
     'gbifid': 'gbifID', 'datasetkey': 'datasetKey', 'occurrenceid': 'occurrenceID',
@@ -1273,28 +1285,46 @@ class GBIFlowGUIApp(tk.Tk):
         return lang_dict.get(key, LANG_STRINGS['en'].get(key, []))
 
     def _load_saved_config(self):
+        self.saved_user = ''
+        self.saved_pass = ''
+        self.saved_email = ''
+        self.saved_out_dir = ''
+        self.saved_auto_subfolder = True
         if os.path.exists(CONFIG_FILE_PATH):
             try:
                 with open(CONFIG_FILE_PATH, 'r', encoding='utf-8') as f:
                     cfg = json.load(f)
                     self.current_lang = cfg.get('language', 'en')
                     self.current_theme = cfg.get('theme', 'Light')
+                    self.saved_user = cfg.get('user', '')
+                    raw_pwd = cfg.get('password', '')
+                    if raw_pwd:
+                        try:
+                            self.saved_pass = base64.b64decode(raw_pwd.encode('utf-8')).decode('utf-8')
+                        except Exception:
+                            self.saved_pass = raw_pwd
+                    self.saved_email = cfg.get('email', '')
+                    self.saved_out_dir = cfg.get('out_dir', '')
+                    self.saved_auto_subfolder = cfg.get('auto_subfolder', True)
             except Exception:
                 self.current_lang = 'en'
                 self.current_theme = 'Light'
 
     def _write_config_file(self):
         try:
+            pwd = self.ent_pass.get().strip() if hasattr(self, 'ent_pass') else ''
+            encoded_pwd = base64.b64encode(pwd.encode('utf-8')).decode('utf-8') if pwd else ''
             cfg = {
                 'language': self.current_lang,
                 'theme': self.current_theme,
                 'user': self.ent_user.get().strip() if hasattr(self, 'ent_user') else '',
+                'password': encoded_pwd,
                 'email': self.ent_email.get().strip() if hasattr(self, 'ent_email') else '',
                 'out_dir': self.ent_output_dir.get().strip() if hasattr(self, 'ent_output_dir') else '',
                 'auto_subfolder': self.var_auto_subfolder.get() if hasattr(self, 'var_auto_subfolder') else True
             }
             with open(CONFIG_FILE_PATH, 'w', encoding='utf-8') as f:
-                json.dump(cfg, f)
+                json.dump(cfg, f, indent=2)
         except Exception:
             pass
 
@@ -1409,11 +1439,13 @@ class GBIFlowGUIApp(tk.Tk):
         self.lbl_user = ttk.Label(self.sec1, text=self._get_str('lbl_user'))
         self.lbl_user.grid(row=0, column=0, sticky=tk.W, padx=5, pady=4)
         self.ent_user = ttk.Entry(self.sec1)
+        if getattr(self, 'saved_user', ''):
+            self.ent_user.insert(0, self.saved_user)
         self.ent_user.grid(row=0, column=1, sticky=tk.EW, padx=5, pady=4)
 
         self.lbl_outdir = ttk.Label(self.sec1, text=self._get_str('lbl_outdir'))
         self.lbl_outdir.grid(row=0, column=2, sticky=tk.W, padx=5, pady=4)
-        default_dir = os.path.join(os.path.expanduser('~'), 'Downloads', 'GBIFlow_Output')
+        default_dir = self.saved_out_dir if getattr(self, 'saved_out_dir', '') else os.path.join(os.path.expanduser('~'), 'Downloads', 'GBIFlow_Output')
         self.ent_output_dir = ttk.Entry(self.sec1)
         self.ent_output_dir.insert(0, default_dir)
         self.ent_output_dir.grid(row=0, column=3, sticky=tk.EW, padx=5, pady=4)
@@ -1422,6 +1454,8 @@ class GBIFlowGUIApp(tk.Tk):
         self.lbl_pass = ttk.Label(self.sec1, text=self._get_str('lbl_pass'))
         self.lbl_pass.grid(row=1, column=0, sticky=tk.W, padx=5, pady=4)
         self.ent_pass = ttk.Entry(self.sec1, show="*")
+        if getattr(self, 'saved_pass', ''):
+            self.ent_pass.insert(0, self.saved_pass)
         self.ent_pass.grid(row=1, column=1, sticky=tk.EW, padx=5, pady=4)
 
         # Align browse and check_subfolder right under Output Directory entry
@@ -1431,7 +1465,7 @@ class GBIFlowGUIApp(tk.Tk):
         self.btn_browse = ttk.Button(out_sub_frame, text=self._get_str('btn_browse'), command=self._browse_folder)
         self.btn_browse.pack(side=tk.LEFT, padx=(5, 10))
 
-        self.var_auto_subfolder = tk.BooleanVar(value=True)
+        self.var_auto_subfolder = tk.BooleanVar(value=getattr(self, 'saved_auto_subfolder', True))
         self.chk_auto_subfolder = ttk.Checkbutton(
             out_sub_frame, 
             text=self._get_str('chk_auto_subfolder'),
@@ -1443,6 +1477,8 @@ class GBIFlowGUIApp(tk.Tk):
         self.lbl_email = ttk.Label(self.sec1, text=self._get_str('lbl_email'))
         self.lbl_email.grid(row=2, column=0, sticky=tk.W, padx=5, pady=4)
         self.ent_email = ttk.Entry(self.sec1)
+        if getattr(self, 'saved_email', ''):
+            self.ent_email.insert(0, self.saved_email)
         self.ent_email.grid(row=2, column=1, sticky=tk.EW, padx=5, pady=4)
 
         # 2. Idioma de la Aplicación
@@ -2387,6 +2423,7 @@ class GBIFlowGUIApp(tk.Tk):
 
             # 4. Process Batch with Progress Updates
             start_time = time.time()
+            generate_citation_metadata(output_dir, region_name, taxon_name, bor_selected, coord_filter, len(species_keys), user_email, log_callback=self.log)
             self.log(f"[INFO] Processing {len(species_keys)} species in parallel...")
             self.lbl_status.configure(text=f"{self._get_str('status_proc')} 0/{len(species_keys)} (0.0%)...", foreground="#0284C7")
 
@@ -2410,7 +2447,6 @@ class GBIFlowGUIApp(tk.Tk):
             self.is_running = False
 
     def _process_batch_gui(self, session, species_keys, region_name, countries, bor_selected, coord_filter, generate_supp, supp_fields, output_dir, user_email, taxon_name):
-        generate_citation_metadata(output_dir, region_name, taxon_name, bor_selected, coord_filter, len(species_keys), user_email, log_callback=self.log)
 
         checkpoint_json = os.path.join(output_dir, 'gbiflow_checkpoint.json')
         processed_keys = set()
