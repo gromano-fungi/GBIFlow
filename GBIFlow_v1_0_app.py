@@ -38,7 +38,8 @@ DATASET_INFO_URL = GBIF_BASE_URL + 'dataset/'
 
 MAX_ROWS_PER_FILE = 50000
 
-def get_config_file_path():
+def get_config_file_paths():
+    paths = []
     if sys.platform == 'win32':
         base_dir = os.environ.get('APPDATA', os.path.join(os.path.expanduser('~'), 'AppData', 'Roaming'))
     elif sys.platform == 'darwin':
@@ -47,10 +48,17 @@ def get_config_file_path():
         base_dir = os.environ.get('XDG_CONFIG_HOME', os.path.join(os.path.expanduser('~'), '.config'))
     
     app_dir = os.path.join(base_dir, 'GBIFlow')
-    os.makedirs(app_dir, exist_ok=True)
-    return os.path.join(app_dir, 'gbiflow_config.json')
+    try:
+        os.makedirs(app_dir, exist_ok=True)
+        paths.append(os.path.join(app_dir, 'gbiflow_config.json'))
+    except Exception:
+        pass
+    
+    # Fallback home location
+    paths.append(os.path.join(os.path.expanduser('~'), '.gbiflow_config.json'))
+    return paths
 
-CONFIG_FILE_PATH = get_config_file_path()
+CONFIG_FILE_PATH = get_config_file_paths()[0]
 
 KNOWN_GBIF_FIELDS = {
     'gbifid': 'gbifID', 'datasetkey': 'datasetKey', 'occurrenceid': 'occurrenceID',
@@ -1236,7 +1244,7 @@ RECOMMENDED GBIF DATA CITATION STANDARD:
     try:
         with open(citation_path, 'w', encoding='utf-8') as f:
             f.write(content)
-        log_callback(f'[INFO] Citation and Metadata file generated: {citation_path}')
+        log_callback('[INFO] Citation and Metadata file generated')
     except Exception as e:
         log_callback(f'[WARNING] Metadata generation error: {e}')
 
@@ -1290,43 +1298,50 @@ class GBIFlowGUIApp(tk.Tk):
         self.saved_email = ''
         self.saved_out_dir = ''
         self.saved_auto_subfolder = True
-        if os.path.exists(CONFIG_FILE_PATH):
-            try:
-                with open(CONFIG_FILE_PATH, 'r', encoding='utf-8') as f:
-                    cfg = json.load(f)
-                    self.current_lang = cfg.get('language', 'en')
-                    self.current_theme = cfg.get('theme', 'Light')
-                    self.saved_user = cfg.get('user', '')
-                    raw_pwd = cfg.get('password', '')
-                    if raw_pwd:
-                        try:
-                            self.saved_pass = base64.b64decode(raw_pwd.encode('utf-8')).decode('utf-8')
-                        except Exception:
-                            self.saved_pass = raw_pwd
-                    self.saved_email = cfg.get('email', '')
-                    self.saved_out_dir = cfg.get('out_dir', '')
-                    self.saved_auto_subfolder = cfg.get('auto_subfolder', True)
-            except Exception:
-                self.current_lang = 'en'
-                self.current_theme = 'Light'
+        self.current_lang = 'en'
+        self.current_theme = 'Light'
+        
+        for p in get_config_file_paths():
+            if os.path.exists(p):
+                try:
+                    with open(p, 'r', encoding='utf-8') as f:
+                        cfg = json.load(f)
+                        if cfg:
+                            self.current_lang = cfg.get('language', 'en')
+                            self.current_theme = cfg.get('theme', 'Light')
+                            self.saved_user = cfg.get('user', '')
+                            raw_pwd = cfg.get('password', '')
+                            if raw_pwd:
+                                try:
+                                    self.saved_pass = base64.b64decode(raw_pwd.encode('utf-8')).decode('utf-8')
+                                except Exception:
+                                    self.saved_pass = raw_pwd
+                            self.saved_email = cfg.get('email', '')
+                            self.saved_out_dir = cfg.get('out_dir', '')
+                            self.saved_auto_subfolder = cfg.get('auto_subfolder', True)
+                            break
+                except Exception:
+                    pass
 
     def _write_config_file(self):
-        try:
-            pwd = self.ent_pass.get().strip() if hasattr(self, 'ent_pass') else ''
-            encoded_pwd = base64.b64encode(pwd.encode('utf-8')).decode('utf-8') if pwd else ''
-            cfg = {
-                'language': self.current_lang,
-                'theme': self.current_theme,
-                'user': self.ent_user.get().strip() if hasattr(self, 'ent_user') else '',
-                'password': encoded_pwd,
-                'email': self.ent_email.get().strip() if hasattr(self, 'ent_email') else '',
-                'out_dir': self.ent_output_dir.get().strip() if hasattr(self, 'ent_output_dir') else '',
-                'auto_subfolder': self.var_auto_subfolder.get() if hasattr(self, 'var_auto_subfolder') else True
-            }
-            with open(CONFIG_FILE_PATH, 'w', encoding='utf-8') as f:
-                json.dump(cfg, f, indent=2)
-        except Exception:
-            pass
+        pwd = self.ent_pass.get().strip() if hasattr(self, 'ent_pass') else ''
+        encoded_pwd = base64.b64encode(pwd.encode('utf-8')).decode('utf-8') if pwd else ''
+        cfg = {
+            'language': self.current_lang,
+            'theme': self.current_theme,
+            'user': self.ent_user.get().strip() if hasattr(self, 'ent_user') else '',
+            'password': encoded_pwd,
+            'email': self.ent_email.get().strip() if hasattr(self, 'ent_email') else '',
+            'out_dir': self.ent_output_dir.get().strip() if hasattr(self, 'ent_output_dir') else '',
+            'auto_subfolder': self.var_auto_subfolder.get() if hasattr(self, 'var_auto_subfolder') else True
+        }
+        for p in get_config_file_paths():
+            try:
+                os.makedirs(os.path.dirname(p), exist_ok=True)
+                with open(p, 'w', encoding='utf-8') as f:
+                    json.dump(cfg, f, indent=2)
+            except Exception:
+                pass
 
     def _save_config(self):
         self._write_config_file()
@@ -1339,19 +1354,24 @@ class GBIFlowGUIApp(tk.Tk):
         threading.Thread(target=self._save_config_worker, daemon=True).start()
 
     def _save_config_worker(self):
+        # 1. ALWAYS write config to disk immediately
+        self._write_config_file()
+
         gbif_user = self.ent_user.get().strip() if hasattr(self, 'ent_user') else ''
         gbif_pass = self.ent_pass.get().strip() if hasattr(self, 'ent_pass') else ''
         user_email = self.ent_email.get().strip() if hasattr(self, 'ent_email') else ''
 
+        # If credentials are not completely provided, just report settings saved
         if not gbif_user or not gbif_pass or not user_email or '@' not in user_email or '.' not in user_email:
-            def _ui_fail():
+            def _ui_saved_only():
                 if hasattr(self, 'lbl_save_status'):
-                    self.lbl_save_status.configure(text=self._get_str('msg_cred_fail'), foreground="#D90429")
+                    self.lbl_save_status.configure(text=self._get_str('msg_cfg_saved'), foreground="#2D6A4F")
                 if hasattr(self, 'btn_save_cfg'):
                     self.btn_save_cfg.configure(state="normal")
-            self.after(0, _ui_fail)
+            self.after(0, _ui_saved_only)
             return
 
+        # 2. Validate credentials against GBIF API
         session = requests.Session()
         retry_strategy = Retry(total=2, backoff_factor=1, status_forcelist=[429, 500, 502, 503, 504], raise_on_status=False)
         adapter = HTTPAdapter(max_retries=retry_strategy)
@@ -1368,7 +1388,6 @@ class GBIFlowGUIApp(tk.Tk):
                 user_info = resp.json()
                 reg_email = user_info.get('email', '')
                 if reg_email and reg_email.lower() == user_email.lower():
-                    self._write_config_file()
                     def _ui_success():
                         if hasattr(self, 'lbl_save_status'):
                             self.lbl_save_status.configure(text=self._get_str('msg_cred_ok'), foreground="#2D6A4F")
@@ -1378,22 +1397,21 @@ class GBIFlowGUIApp(tk.Tk):
                 else:
                     def _ui_email_err():
                         if hasattr(self, 'lbl_save_status'):
-                            self.lbl_save_status.configure(text=self._get_str('msg_cred_email_mismatch'), foreground="#D90429")
+                            self.lbl_save_status.configure(text=f"⚠️ {self._get_str('msg_cfg_saved')} ({self._get_str('msg_cred_email_mismatch')})", foreground="#D90429")
                         if hasattr(self, 'btn_save_cfg'):
                             self.btn_save_cfg.configure(state="normal")
                     self.after(0, _ui_email_err)
             else:
                 def _ui_auth_err():
                     if hasattr(self, 'lbl_save_status'):
-                        self.lbl_save_status.configure(text=self._get_str('msg_cred_fail'), foreground="#D90429")
+                        self.lbl_save_status.configure(text=f"⚠️ {self._get_str('msg_cfg_saved')} ({self._get_str('msg_cred_fail')})", foreground="#D90429")
                     if hasattr(self, 'btn_save_cfg'):
                         self.btn_save_cfg.configure(state="normal")
                 self.after(0, _ui_auth_err)
         except Exception as e:
-            self._write_config_file()
             def _ui_net_warn():
                 if hasattr(self, 'lbl_save_status'):
-                    self.lbl_save_status.configure(text=f"⚠️ {self._get_str('msg_cfg_saved')} ({e})", foreground="#2D6A4F")
+                    self.lbl_save_status.configure(text=f"✔ {self._get_str('msg_cfg_saved')}", foreground="#2D6A4F")
                 if hasattr(self, 'btn_save_cfg'):
                     self.btn_save_cfg.configure(state="normal")
             self.after(0, _ui_net_warn)
