@@ -1407,70 +1407,16 @@ class GBIFlowGUIApp(tk.Tk):
         self._write_config_file()
 
     def _save_config_action(self):
-        # 1. Read all inputs on MAIN GUI thread
-        gbif_user = self.ent_user.get().strip() if hasattr(self, 'ent_user') else ''
-        gbif_pass = self.ent_pass.get() if hasattr(self, 'ent_pass') else ''
-        user_email = self.ent_email.get().strip() if hasattr(self, 'ent_email') else ''
-        out_dir = self.ent_output_dir.get().strip() if hasattr(self, 'ent_output_dir') else ''
-        auto_sub = self.var_auto_subfolder.get() if hasattr(self, 'var_auto_subfolder') else True
+        user_val = self.ent_user.get().strip() if hasattr(self, 'ent_user') else ''
+        pass_val = self.ent_pass.get() if hasattr(self, 'ent_pass') else ''
+        email_val = self.ent_email.get().strip() if hasattr(self, 'ent_email') else ''
+        out_val = self.ent_output_dir.get().strip() if hasattr(self, 'ent_output_dir') else ''
+        auto_val = self.var_auto_subfolder.get() if hasattr(self, 'var_auto_subfolder') else True
 
-        # Write config file immediately on MAIN thread with exact password
-        self._write_config_file(gbif_user, gbif_pass, user_email, out_dir, auto_sub)
+        self._write_config_file(user_val, pass_val, email_val, out_val, auto_val)
 
-        if hasattr(self, 'btn_save_cfg'):
-            self.btn_save_cfg.configure(state="disabled")
         if hasattr(self, 'lbl_save_status'):
-            self.lbl_save_status.configure(text=self._get_str('msg_val_cred'), foreground="#0284C7")
-
-        # 2. Start background thread ONLY for GBIF API network check
-        threading.Thread(target=self._save_config_worker, args=(gbif_user, gbif_pass, user_email), daemon=True).start()
-
-    def _save_config_worker(self, gbif_user, gbif_pass, user_email):
-        # Config is ALREADY written on main thread! DO NOT call _write_config_file here.
-        if not gbif_user or not gbif_pass or not user_email or '@' not in user_email or '.' not in user_email:
-            def _ui_saved_only():
-                if hasattr(self, 'lbl_save_status'):
-                    self.lbl_save_status.configure(text=self._get_str('msg_cfg_saved'), foreground="#2D6A4F")
-                if hasattr(self, 'btn_save_cfg'):
-                    self.btn_save_cfg.configure(state="normal")
-            self.after(0, _ui_saved_only)
-            return
-
-        headers = {'User-Agent': f'GBIFlow/1.0 (contact: {user_email})'}
-        login_url = GBIF_BASE_URL + 'user/login'
-        try:
-            resp = requests.get(login_url, auth=(gbif_user, gbif_pass), headers=headers, timeout=6)
-            if resp.status_code == 200:
-                user_info = resp.json()
-                reg_email = user_info.get('email', '')
-                if reg_email and reg_email.lower() == user_email.lower():
-                    def _ui_success():
-                        if hasattr(self, 'lbl_save_status'):
-                            self.lbl_save_status.configure(text=self._get_str('msg_cred_ok'), foreground="#2D6A4F")
-                        if hasattr(self, 'btn_save_cfg'):
-                            self.btn_save_cfg.configure(state="normal")
-                    self.after(0, _ui_success)
-                else:
-                    def _ui_email_err():
-                        if hasattr(self, 'lbl_save_status'):
-                            self.lbl_save_status.configure(text=f"⚠️ {self._get_str('msg_cfg_saved')} ({self._get_str('msg_cred_email_mismatch')})", foreground="#D90429")
-                        if hasattr(self, 'btn_save_cfg'):
-                            self.btn_save_cfg.configure(state="normal")
-                    self.after(0, _ui_email_err)
-            else:
-                def _ui_auth_err():
-                    if hasattr(self, 'lbl_save_status'):
-                        self.lbl_save_status.configure(text=f"⚠️ {self._get_str('msg_cfg_saved')} ({self._get_str('msg_cred_fail')})", foreground="#D90429")
-                    if hasattr(self, 'btn_save_cfg'):
-                        self.btn_save_cfg.configure(state="normal")
-                self.after(0, _ui_auth_err)
-        except Exception:
-            def _ui_net_warn():
-                if hasattr(self, 'lbl_save_status'):
-                    self.lbl_save_status.configure(text=f"✔ {self._get_str('msg_cfg_saved')}", foreground="#2D6A4F")
-                if hasattr(self, 'btn_save_cfg'):
-                    self.btn_save_cfg.configure(state="normal")
-            self.after(0, _ui_net_warn)
+            self.lbl_save_status.configure(text=self._get_str('msg_cfg_saved'), foreground="#2D6A4F")
 
     def _create_widgets(self):
         # Header Banner with Bolder/Larger Title
