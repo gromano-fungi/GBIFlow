@@ -1479,6 +1479,13 @@ class GBIFlowGUIApp(tk.Tk):
         self.PH_ISO = self._get_str('ph_iso')
         self.PH_FIELDS = self._get_str('ph_fields')
 
+        if not self.is_running:
+            self.lbl_status.configure(text=self._get_str('status_idle'))
+
+        if not getattr(self.lbl_species_photo, 'image', None):
+            self.lbl_species_photo.configure(image="", text=self._get_str('photo_placeholder'))
+            self.lbl_species_caption.configure(text="")
+
         self.ent_custom_taxon = ttk.Entry(sec2_left)
         self.ent_custom_taxon.grid(row=0, column=2, sticky=tk.EW, padx=4, pady=4)
         self.ent_custom_taxon.insert(0, self.PH_TAXON)
@@ -1667,6 +1674,13 @@ class GBIFlowGUIApp(tk.Tk):
         self.PH_TAXON = self._get_str('ph_taxon')
         self.PH_ISO = self._get_str('ph_iso')
         self.PH_FIELDS = self._get_str('ph_fields')
+
+        if not self.is_running:
+            self.lbl_status.configure(text=self._get_str('status_idle'))
+
+        if not getattr(self.lbl_species_photo, 'image', None):
+            self.lbl_species_photo.configure(image="", text=self._get_str('photo_placeholder'))
+            self.lbl_species_caption.configure(text="")
 
     def _on_language_change(self, event):
         sel_name = self.combo_lang.get()
@@ -1878,7 +1892,9 @@ class GBIFlowGUIApp(tk.Tk):
             self._fetch_and_display_photo(session, target_taxon_key, target_taxon_name)
 
     def _fetch_and_display_photo(self, session, taxon_key, taxon_name):
-        def _clear_photo(msg="📷 Sin foto disponible"):
+        def _clear_photo(msg=None):
+            if msg is None:
+                msg = self._get_str('msg_no_photo')
             self.lbl_species_photo.configure(image="", text=msg)
             self.lbl_species_caption.configure(text="")
 
@@ -2253,7 +2269,7 @@ class GBIFlowGUIApp(tk.Tk):
                 processed_count += len(chunk_keys)
                 pct = (processed_count / total_total) * 100
                 self.progressbar['value'] = pct
-                self.lbl_status.configure(text=f"Estado: Procesando {processed_count}/{total_total} especies ({pct:.1f}%)...", foreground="#0284C7")
+                self.lbl_status.configure(text=f"{self._get_str('status_proc')} {processed_count}/{total_total} ({pct:.1f}%)...", foreground="#0284C7")
                 self.log(f"[PROGRESO] Especies procesadas: {processed_count}/{total_total} ({pct:.1f}%)")
 
                 try:
