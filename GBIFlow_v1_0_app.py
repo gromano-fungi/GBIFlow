@@ -144,6 +144,10 @@ LANG_STRINGS = {
         'btn_save_cfg': '💾 Save Settings',
         'btn_next_bio': 'Go to Biological Filters ➔',
         'msg_cfg_saved': '✔ Settings saved successfully!',
+        'msg_val_cred': '🔍 Validating GBIF credentials...',
+        'msg_cred_ok': '✔ GBIF credentials verified & settings saved!',
+        'msg_cred_fail': '❌ GBIF username, password, or email invalid',
+        'msg_cred_email_mismatch': "❌ GBIF login OK, but registered email does not match",
         'sec2_title': ' Biological, Spatial Filters & Sample Preview ',
         'photo_title': ' 📷 Species Sample (GBIF / iNat Photo) ',
         'photo_placeholder': 'Photo preview\n(Loads upon validation)',
@@ -238,6 +242,10 @@ LANG_STRINGS = {
         'btn_save_cfg': '💾 Guardar Configuración',
         'btn_next_bio': 'Ir a Filtros Biológicos ➔',
         'msg_cfg_saved': '✔ ¡Configuración guardada correctamente!',
+        'msg_val_cred': '🔍 Validando credenciales en GBIF API...',
+        'msg_cred_ok': '✔ ¡Credenciales verificadas y configuración guardada!',
+        'msg_cred_fail': '❌ Usuario, contraseña o email de GBIF inválidos',
+        'msg_cred_email_mismatch': '❌ Login GBIF correcto, pero el email no coincide',
         'sec2_title': ' Filtros Biológicos, Espaciales y Muestra de Foto ',
         'photo_title': ' 📷 Muestra de Especie (Foto GBIF / iNat) ',
         'photo_placeholder': 'Vista previa de foto\n(Se cargará al validar)',
@@ -332,6 +340,10 @@ LANG_STRINGS = {
         'btn_save_cfg': '💾 Einstellungen speichern',
         'btn_next_bio': 'Weiter zu Biologischen Filtern ➔',
         'msg_cfg_saved': '✔ Einstellungen erfolgreich gespeichert!',
+        'msg_val_cred': '🔍 GBIF-Zugangsdaten werden überprüft...',
+        'msg_cred_ok': '✔ GBIF-Zugangsdaten verifiziert & Einstellungen gespeichert!',
+        'msg_cred_fail': '❌ GBIF-Benutzername, Passwort oder E-Mail ungültig',
+        'msg_cred_email_mismatch': '❌ GBIF-Login OK, aber E-Mail stimmt nicht überein',
         'sec2_title': ' Biologische, Räumliche Filter & Fotovorschau ',
         'photo_title': ' 📷 Arten-Fotoprobe (GBIF / iNat Foto) ',
         'photo_placeholder': 'Fotovorschau\n(Wird bei Validierung geladen)',
@@ -426,6 +438,10 @@ LANG_STRINGS = {
         'btn_save_cfg': '💾 Salvar Configurações',
         'btn_next_bio': 'Ir para Filtros Biológicos ➔',
         'msg_cfg_saved': '✔ Configurações salvas com sucesso!',
+        'msg_val_cred': '🔍 Validando credenciais na API do GBIF...',
+        'msg_cred_ok': '✔ Credenciais verificadas e configurações salvas!',
+        'msg_cred_fail': '❌ Usuário, senha ou e-mail do GBIF inválidos',
+        'msg_cred_email_mismatch': '❌ Login do GBIF correto, mas o e-mail não coincide',
         'sec2_title': ' Filtros Biológicos, Espaciais e Amostra de Foto ',
         'photo_title': ' 📷 Amostra de Espécie (Foto GBIF / iNat) ',
         'photo_placeholder': 'Pré-visualização da foto\n(Carregará na validação)',
@@ -520,6 +536,10 @@ LANG_STRINGS = {
         'btn_save_cfg': '💾 Enregistrer Paramètres',
         'btn_next_bio': 'Aller aux Filtres Biologiques ➔',
         'msg_cfg_saved': '✔ Paramètres enregistrés avec succès!',
+        'msg_val_cred': '🔍 Validation des identifiants GBIF...',
+        'msg_cred_ok': '✔ Identifiants vérifiés et paramètres enregistrés !',
+        'msg_cred_fail': "❌ Nom d'utilisateur, mot de passe ou e-mail GBIF invalides",
+        'msg_cred_email_mismatch': "❌ Connexion GBIF réussie, mais l'e-mail ne correspond pas",
         'sec2_title': ' Filtres Biologiques, Spatiaux & Aperçu Photo ',
         'photo_title': " 📷 Échantillon d'Espèce (Photo GBIF / iNat) ",
         'photo_placeholder': 'Aperçu photo\n(Chargé lors de la validation)',
@@ -614,6 +634,10 @@ LANG_STRINGS = {
         'btn_save_cfg': '💾 保存设置',
         'btn_next_bio': '转到生物学过滤器 ➔',
         'msg_cfg_saved': '✔ 设置保存成功！',
+        'msg_val_cred': '🔍 正在验证 GBIF 凭据...',
+        'msg_cred_ok': '✔ GBIF 凭据验证成功，设置已保存！',
+        'msg_cred_fail': '❌ GBIF 用户名、密码或邮箱无效',
+        'msg_cred_email_mismatch': '❌ GBIF 登录成功，但注册邮箱不匹配',
         'sec2_title': ' 生物与空间过滤器及样品照片预览 ',
         'photo_title': ' 📷 物种样品照片 (GBIF / iNat Photo) ',
         'photo_placeholder': '照片预览\n(验证后加载)',
@@ -708,6 +732,10 @@ LANG_STRINGS = {
         'btn_save_cfg': '💾 設定を保存',
         'btn_next_bio': '生物学的フィルターへ ➔',
         'msg_cfg_saved': '✔ 設定が正常に保存されました！',
+        'msg_val_cred': '🔍 GBIF認証情報を検証中...',
+        'msg_cred_ok': '✔ GBIF認証情報が検証され、設定が保存されました！',
+        'msg_cred_fail': '❌ GBIFユーザー名、パスワード、またはメールが無効です',
+        'msg_cred_email_mismatch': '❌ GBIFログイン成功ですが、登録メールが一致しません',
         'sec2_title': ' 生物学的・空間フィルター & 写真プレビュー ',
         'photo_title': ' 📷 種サンプル写真 (GBIF / iNat Photo) ',
         'photo_placeholder': '写真プレビュー\n(検証時に読み込み)',
@@ -779,7 +807,7 @@ LANG_STRINGS = {
         'header_sub': 'GBIF API के माध्यम से पुनरुत्पादक जैव विविधता सूची और स्थानिक डेटा निष्कर्षण',
         'tab_gen': '⚙️ सामान्य सेटिंग्स',
         'tab_bio': '🧬 जैविक फ़िल्टर',
-        'tab_exec': '🚀 निष्पादन और कंसोल',
+        'tab_exec': '🚀 निष्पादित और कंसोल',
         'sec1_title': ' 1. GBIF क्रेडेंशियल और आउटपुट डायरेक्टरी ',
         'lbl_user': 'GBIF उपयोगकर्ता नाम:',
         'lbl_pass': 'GBIF पासवर्ड:',
@@ -802,6 +830,10 @@ LANG_STRINGS = {
         'btn_save_cfg': '💾 सेटिंग्स सहेजें',
         'btn_next_bio': 'जैविक फ़िल्टर पर जाएं ➔',
         'msg_cfg_saved': '✔ सेटिंग्स सफलतापूर्वक सहेजी गईं!',
+        'msg_val_cred': '🔍 GBIF क्रेडेंशियल सत्यापित हो रहे हैं...',
+        'msg_cred_ok': '✔ GBIF क्रेडेंशियल सत्यापित और सेटिंग्स सहेजी गईं!',
+        'msg_cred_fail': '❌ GBIF उपयोगकर्ता नाम, पासवर्ड या ईमेल अमान्य है',
+        'msg_cred_email_mismatch': '❌ GBIF लॉगिन ठीक है, लेकिन पंजीकृत ईमेल मेल नहीं खाता',
         'sec2_title': ' जैविक, स्थानिक फ़िल्टर और फ़ोटो पूर्वावलोकन ',
         'photo_title': ' 📷 प्रजाति का फोटो (GBIF / iNat Photo) ',
         'photo_placeholder': 'फ़ोटो पूर्वावलोकन\n(सत्यापन पर लोड होगा)',
@@ -879,11 +911,12 @@ def sanitize_folder_name(name_str):
 # PLACEHOLDER HELPERS
 # ==============================================================================
 
-def setup_entry_placeholder(entry, placeholder_text):
+def setup_entry_placeholder(entry, placeholder_text, app_ref=None):
     def _on_focus_in(event):
         if entry.get().strip() == placeholder_text:
             entry.delete(0, tk.END)
-            entry.configure(foreground="#000000")
+            fg = "#FFFFFF" if (app_ref and getattr(app_ref, 'current_theme', '') == 'Dark') else "#000000"
+            entry.configure(foreground=fg)
 
     def _on_focus_out(event):
         if not entry.get().strip():
@@ -981,7 +1014,7 @@ def validate_gbif_occurrence_field(session, field_name):
 
 
 def fetch_species_inventory(session, taxon_keys, countries, basis_of_record, coord_filter, log_callback=print):
-    log_callback('[INFO] Consultando la API de GBIF para obtener la lista única de especies...')
+    log_callback('[INFO] Querying GBIF API to retrieve unique species list...')
     all_species_keys = set()
 
     for t_key in taxon_keys:
@@ -1013,10 +1046,10 @@ def fetch_species_inventory(session, taxon_keys, countries, basis_of_record, coo
                             all_species_keys.add(str(item['name']))
                     break
         except Exception as e:
-            log_callback(f'[ERROR] Falló la extracción de inventario para taxonKey {t_key}: {e}')
+            log_callback(f'[ERROR] Inventory extraction failed for taxonKey {t_key}: {e}')
 
     species_keys = list(all_species_keys)
-    log_callback(f'[INFO] Búsqueda de inventario completada. Total especies únicas encontradas: {len(species_keys)}')
+    log_callback(f'[INFO] Inventory search completed. Total unique species found: {len(species_keys)}')
     return species_keys
 
 
@@ -1191,9 +1224,9 @@ RECOMMENDED GBIF DATA CITATION STANDARD:
     try:
         with open(citation_path, 'w', encoding='utf-8') as f:
             f.write(content)
-        log_callback(f'[INFO] Archivo de Citas y Metadatos generado: {citation_path}')
+        log_callback(f'[INFO] Citation and Metadata file generated: {citation_path}')
     except Exception as e:
-        log_callback(f'[WARNING] Error generando metadatos: {e}')
+        log_callback(f'[WARNING] Metadata generation error: {e}')
 
 # ==============================================================================
 # TKINTER GUI APPLICATION
@@ -1250,7 +1283,7 @@ class GBIFlowGUIApp(tk.Tk):
                 self.current_lang = 'en'
                 self.current_theme = 'Light'
 
-    def _save_config(self):
+    def _write_config_file(self):
         try:
             cfg = {
                 'language': self.current_lang,
@@ -1262,11 +1295,78 @@ class GBIFlowGUIApp(tk.Tk):
             }
             with open(CONFIG_FILE_PATH, 'w', encoding='utf-8') as f:
                 json.dump(cfg, f)
-            if hasattr(self, 'lbl_save_status'):
-                self.lbl_save_status.configure(text=self._get_str('msg_cfg_saved'), foreground="#2D6A4F")
+        except Exception:
+            pass
+
+    def _save_config(self):
+        self._write_config_file()
+
+    def _save_config_action(self):
+        if hasattr(self, 'btn_save_cfg'):
+            self.btn_save_cfg.configure(state="disabled")
+        if hasattr(self, 'lbl_save_status'):
+            self.lbl_save_status.configure(text=self._get_str('msg_val_cred'), foreground="#0284C7")
+        threading.Thread(target=self._save_config_worker, daemon=True).start()
+
+    def _save_config_worker(self):
+        gbif_user = self.ent_user.get().strip() if hasattr(self, 'ent_user') else ''
+        gbif_pass = self.ent_pass.get().strip() if hasattr(self, 'ent_pass') else ''
+        user_email = self.ent_email.get().strip() if hasattr(self, 'ent_email') else ''
+
+        if not gbif_user or not gbif_pass or not user_email or '@' not in user_email or '.' not in user_email:
+            def _ui_fail():
+                if hasattr(self, 'lbl_save_status'):
+                    self.lbl_save_status.configure(text=self._get_str('msg_cred_fail'), foreground="#D90429")
+                if hasattr(self, 'btn_save_cfg'):
+                    self.btn_save_cfg.configure(state="normal")
+            self.after(0, _ui_fail)
+            return
+
+        session = requests.Session()
+        retry_strategy = Retry(total=2, backoff_factor=1, status_forcelist=[429, 500, 502, 503, 504], raise_on_status=False)
+        adapter = HTTPAdapter(max_retries=retry_strategy)
+        session.mount('https://', adapter)
+        session.mount('http://', adapter)
+
+        user_agent = f'GBIFlow/1.0 (contact: {user_email})'
+        session.headers.update({'User-Agent': user_agent})
+
+        login_url = GBIF_BASE_URL + 'user/login'
+        try:
+            resp = session.get(login_url, auth=(gbif_user, gbif_pass), timeout=12)
+            if resp.status_code == 200:
+                user_info = resp.json()
+                reg_email = user_info.get('email', '')
+                if reg_email and reg_email.lower() == user_email.lower():
+                    self._write_config_file()
+                    def _ui_success():
+                        if hasattr(self, 'lbl_save_status'):
+                            self.lbl_save_status.configure(text=self._get_str('msg_cred_ok'), foreground="#2D6A4F")
+                        if hasattr(self, 'btn_save_cfg'):
+                            self.btn_save_cfg.configure(state="normal")
+                    self.after(0, _ui_success)
+                else:
+                    def _ui_email_err():
+                        if hasattr(self, 'lbl_save_status'):
+                            self.lbl_save_status.configure(text=self._get_str('msg_cred_email_mismatch'), foreground="#D90429")
+                        if hasattr(self, 'btn_save_cfg'):
+                            self.btn_save_cfg.configure(state="normal")
+                    self.after(0, _ui_email_err)
+            else:
+                def _ui_auth_err():
+                    if hasattr(self, 'lbl_save_status'):
+                        self.lbl_save_status.configure(text=self._get_str('msg_cred_fail'), foreground="#D90429")
+                    if hasattr(self, 'btn_save_cfg'):
+                        self.btn_save_cfg.configure(state="normal")
+                self.after(0, _ui_auth_err)
         except Exception as e:
-            if hasattr(self, 'lbl_save_status'):
-                self.lbl_save_status.configure(text=f"⚠️ {e}", foreground="#D90429")
+            self._write_config_file()
+            def _ui_net_warn():
+                if hasattr(self, 'lbl_save_status'):
+                    self.lbl_save_status.configure(text=f"⚠️ {self._get_str('msg_cfg_saved')} ({e})", foreground="#2D6A4F")
+                if hasattr(self, 'btn_save_cfg'):
+                    self.btn_save_cfg.configure(state="normal")
+            self.after(0, _ui_net_warn)
 
     def _create_widgets(self):
         # Header Banner with Bolder/Larger Title
@@ -1427,7 +1527,7 @@ class GBIFlowGUIApp(tk.Tk):
         self.btn_to_bio = ttk.Button(bottom_tab1_frame, text=self._get_str('btn_next_bio'), style='Accent.TButton', command=lambda: self.main_notebook.select(self.tab_bio))
         self.btn_to_bio.pack(side=tk.RIGHT, padx=5)
 
-        self.btn_save_cfg = ttk.Button(bottom_tab1_frame, text=self._get_str('btn_save_cfg'), style='Validate.TButton', command=self._save_config)
+        self.btn_save_cfg = ttk.Button(bottom_tab1_frame, text=self._get_str('btn_save_cfg'), style='Validate.TButton', command=self._save_config_action)
         self.btn_save_cfg.pack(side=tk.RIGHT, padx=5)
 
         # ----------------------------------------------------------------------
@@ -1473,7 +1573,7 @@ class GBIFlowGUIApp(tk.Tk):
         self.lbl_taxon_group = ttk.Label(sec2_left, text=self._get_str('lbl_taxon_group'))
         self.lbl_taxon_group.grid(row=0, column=0, sticky=tk.W, padx=4, pady=4)
         self.combo_taxon = ttk.Combobox(sec2_left, state="readonly", values=self._get_list('taxons'))
-        self.combo_taxon.current(5) # Plantae default
+        self.combo_taxon.current(7) # Custom default
         self.combo_taxon.grid(row=0, column=1, sticky=tk.EW, padx=4, pady=4)
         self.combo_taxon.bind("<<ComboboxSelected>>", self._on_taxon_change)
 
@@ -1484,8 +1584,8 @@ class GBIFlowGUIApp(tk.Tk):
         self.ent_custom_taxon = ttk.Entry(sec2_left)
         self.ent_custom_taxon.grid(row=0, column=2, sticky=tk.EW, padx=4, pady=4)
         self.ent_custom_taxon.insert(0, self.PH_TAXON)
-        self.ent_custom_taxon.configure(state="disabled", foreground="#888888")
-        setup_entry_placeholder(self.ent_custom_taxon, self.PH_TAXON)
+        self.ent_custom_taxon.configure(state="normal", foreground="#888888")
+        setup_entry_placeholder(self.ent_custom_taxon, self.PH_TAXON, self)
 
         self.lbl_taxon_status = ttk.Label(sec2_left, text="", font=('Segoe UI', 9, 'bold'))
         self.lbl_taxon_status.grid(row=0, column=3, sticky=tk.W, padx=4, pady=4)
@@ -1494,15 +1594,15 @@ class GBIFlowGUIApp(tk.Tk):
         self.lbl_geo_region = ttk.Label(sec2_left, text=self._get_str('lbl_geo_region'))
         self.lbl_geo_region.grid(row=1, column=0, sticky=tk.W, padx=4, pady=4)
         self.combo_region = ttk.Combobox(sec2_left, state="readonly", values=self._get_list('regions'))
-        self.combo_region.current(3) # Latam default
+        self.combo_region.current(6) # Custom default
         self.combo_region.grid(row=1, column=1, sticky=tk.EW, padx=4, pady=4)
         self.combo_region.bind("<<ComboboxSelected>>", self._on_region_change)
 
         self.ent_custom_iso = ttk.Entry(sec2_left)
         self.ent_custom_iso.grid(row=1, column=2, sticky=tk.EW, padx=4, pady=4)
         self.ent_custom_iso.insert(0, self.PH_ISO)
-        self.ent_custom_iso.configure(state="disabled", foreground="#888888")
-        setup_entry_placeholder(self.ent_custom_iso, self.PH_ISO)
+        self.ent_custom_iso.configure(state="normal", foreground="#888888")
+        setup_entry_placeholder(self.ent_custom_iso, self.PH_ISO, self)
 
         self.lbl_region_status = ttk.Label(sec2_left, text="", font=('Segoe UI', 9, 'bold'))
         self.lbl_region_status.grid(row=1, column=3, sticky=tk.W, padx=4, pady=4)
@@ -1529,15 +1629,15 @@ class GBIFlowGUIApp(tk.Tk):
         self.lbl_supp_format = ttk.Label(self.sec3, text=self._get_str('lbl_supp_format'))
         self.lbl_supp_format.grid(row=0, column=0, sticky=tk.W, padx=4, pady=4)
         self.combo_supp = ttk.Combobox(self.sec3, state="readonly", values=self._get_list('supp'))
-        self.combo_supp.current(0) # Ninguno default
+        self.combo_supp.current(3) # Custom default
         self.combo_supp.grid(row=0, column=1, sticky=tk.EW, padx=4, pady=4)
         self.combo_supp.bind("<<ComboboxSelected>>", self._on_supp_change)
 
         self.ent_custom_fields = ttk.Entry(self.sec3)
         self.ent_custom_fields.grid(row=1, column=0, columnspan=2, sticky=tk.EW, padx=4, pady=4)
         self.ent_custom_fields.insert(0, self.PH_FIELDS)
-        self.ent_custom_fields.configure(state="disabled", foreground="#888888")
-        setup_entry_placeholder(self.ent_custom_fields, self.PH_FIELDS)
+        self.ent_custom_fields.configure(state="normal", foreground="#888888")
+        setup_entry_placeholder(self.ent_custom_fields, self.PH_FIELDS, self)
 
         # Bottom Frame with Validation & Next Action Buttons
         bottom_frame = ttk.Frame(self.tab_bio, padding=(0, 5))
@@ -1794,6 +1894,23 @@ class GBIFlowGUIApp(tk.Tk):
                 foreground=fg,
                 insertcolor=fg
             )
+            for entry, ph in [(getattr(self, 'ent_custom_taxon', None), getattr(self, 'PH_TAXON', '')),
+                              (getattr(self, 'ent_custom_iso', None), getattr(self, 'PH_ISO', '')),
+                              (getattr(self, 'ent_custom_fields', None), getattr(self, 'PH_FIELDS', ''))]:
+                if entry is not None:
+                    try:
+                        if get_clean_entry_value(entry, ph) == "":
+                            entry.configure(foreground="#888888")
+                        else:
+                            entry.configure(foreground="#FFFFFF" if is_dark else "#000000")
+                    except Exception:
+                        pass
+            for entry in [getattr(self, 'ent_user', None), getattr(self, 'ent_pass', None), getattr(self, 'ent_email', None), getattr(self, 'ent_output_dir', None)]:
+                if entry is not None:
+                    try:
+                        entry.configure(foreground="#FFFFFF" if is_dark else "#000000")
+                    except Exception:
+                        pass
             self.style.configure(
                 'TCombobox', 
                 fieldbackground="#2A2A2A" if is_dark else "#FFFFFF", 
@@ -1852,7 +1969,7 @@ class GBIFlowGUIApp(tk.Tk):
     def _on_taxon_change(self, event):
         idx = self.combo_taxon.current()
         if idx == 7: # Custom
-            self.ent_custom_taxon.configure(state="normal")
+            self.ent_custom_taxon.configure(state="normal", foreground="#FFFFFF" if self.current_theme == "Dark" else "#000000")
             if not self.ent_custom_taxon.get().strip():
                 self.ent_custom_taxon.insert(0, self.PH_TAXON)
                 self.ent_custom_taxon.configure(foreground="#888888")
@@ -1862,7 +1979,7 @@ class GBIFlowGUIApp(tk.Tk):
     def _on_region_change(self, event):
         idx = self.combo_region.current()
         if idx == 6: # Custom
-            self.ent_custom_iso.configure(state="normal")
+            self.ent_custom_iso.configure(state="normal", foreground="#FFFFFF" if self.current_theme == "Dark" else "#000000")
             if not self.ent_custom_iso.get().strip():
                 self.ent_custom_iso.insert(0, self.PH_ISO)
                 self.ent_custom_iso.configure(foreground="#888888")
@@ -1872,7 +1989,7 @@ class GBIFlowGUIApp(tk.Tk):
     def _on_supp_change(self, event):
         idx = self.combo_supp.current()
         if idx == 3: # Custom
-            self.ent_custom_fields.configure(state="normal")
+            self.ent_custom_fields.configure(state="normal", foreground="#FFFFFF" if self.current_theme == "Dark" else "#000000")
             if not self.ent_custom_fields.get().strip():
                 self.ent_custom_fields.insert(0, self.PH_FIELDS)
                 self.ent_custom_fields.configure(foreground="#888888")
@@ -2106,11 +2223,11 @@ class GBIFlowGUIApp(tk.Tk):
         base_output_dir = self.ent_output_dir.get().strip()
 
         if not gbif_user or not gbif_pass or not user_email or '@' not in user_email or '.' not in user_email:
-            messagebox.showerror("Error de Credenciales", "Por favor ingresa usuario, contraseña y correo registrado válido de GBIF.")
+            messagebox.showerror(self._get_str("err_cred_title"), self._get_str("err_cred_msg"))
             return
 
         if not base_output_dir:
-            messagebox.showerror("Error de Carpeta", "Por favor especifica una carpeta de salida válida.")
+            messagebox.showerror(self._get_str("err_folder_title"), self._get_str("err_folder_msg"))
             return
 
         # Parse Taxon and Region names for auto-subfolder
@@ -2151,9 +2268,9 @@ class GBIFlowGUIApp(tk.Tk):
             user_email = self.ent_email.get().strip()
 
             self.log("==================================================")
-            self.log(" INICIANDO GBIFlow v1.0 (GUI Desktop Edition)")
+            self.log(" STARTING GBIFlow v1.0 (GUI Desktop Edition)")
             self.log("==================================================")
-            self.log(f"[INFO] Carpeta de salida: {output_dir}")
+            self.log(f"[INFO] Output directory: {output_dir}")
 
             # 1. Session Setup
             session = requests.Session()
@@ -2184,7 +2301,7 @@ class GBIFlowGUIApp(tk.Tk):
                 return
 
             session.auth = (gbif_user, gbif_pass)
-            self.log("[SUCCESS] Autenticación exitosa con la API de GBIF.")
+            self.log("[SUCCESS] Successfully authenticated with GBIF API.")
 
             # 2. Parse Parameters
             taxon_idx = self.combo_taxon.current()
@@ -2192,7 +2309,7 @@ class GBIFlowGUIApp(tk.Tk):
                 raw_t = get_clean_entry_value(self.ent_custom_taxon, self.PH_TAXON)
                 is_valid, key_val, desc_msg = validate_gbif_taxon(session, raw_t)
                 if not is_valid:
-                    self.log(f"[ERROR] Taxón inválido: {desc_msg}")
+                    self.log(f"[ERROR] Invalid taxon: {desc_msg}")
                     self.lbl_status.configure(text=self._get_str('status_taxon_err'))
                     self.btn_start.configure(state="normal")
                     self.is_running = False
@@ -2212,9 +2329,9 @@ class GBIFlowGUIApp(tk.Tk):
                     if is_val:
                         valid_isos.append(code_val)
                     else:
-                        self.log(f"[WARNING] Código ISO ignorado: {desc_msg}")
+                        self.log(f"[WARNING] Ignored country ISO code: {desc_msg}")
                 if not valid_isos:
-                    self.log("[ERROR] No se ingresaron códigos ISO de país válidos.")
+                    self.log("[ERROR] No valid country ISO codes were entered.")
                     self.lbl_status.configure(text=self._get_str('status_iso_err'))
                     self.btn_start.configure(state="normal")
                     self.is_running = False
@@ -2242,7 +2359,7 @@ class GBIFlowGUIApp(tk.Tk):
                     if is_val:
                         validated_fields.append(official_name)
                     else:
-                        self.log(f"[WARNING] Campo ignorado: {desc_msg}")
+                        self.log(f"[WARNING] Ignored Darwin Core field: {desc_msg}")
                 if 'species' not in validated_fields:
                     validated_fields.insert(0, 'species')
                 supp_fields = validated_fields
@@ -2252,28 +2369,28 @@ class GBIFlowGUIApp(tk.Tk):
             species_keys = fetch_species_inventory(session, taxon_keys, countries_list, bor_selected, coord_filter, log_callback=self.log)
 
             if not species_keys:
-                self.log("[WARNING] No se encontraron especies para los criterios seleccionados.")
+                self.log("[WARNING] No species found for the selected criteria.")
                 self.lbl_status.configure(text=self._get_str('status_no_results'))
                 self.btn_start.configure(state="normal")
                 self.is_running = False
                 return
 
             # 4. Process Batch with Progress Updates
-            self.log(f"[INFO] Procesando {len(species_keys)} especies en paralelo...")
-            self.lbl_status.configure(text=f"{self._get_str('status_proc')} {processed_count}/{total_total} ({pct:.1f}%)...", foreground="#0284C7")
+            self.log(f"[INFO] Processing {len(species_keys)} species in parallel...")
+            self.lbl_status.configure(text=f"{self._get_str('status_proc')} 0/{len(species_keys)} (0.0%)...", foreground="#0284C7")
 
             # Execute batch processing internally
             self._process_batch_gui(session, species_keys, region_name, countries_list, bor_selected, coord_filter, generate_supp, supp_fields, output_dir, user_email, taxon_name)
 
             self.lbl_status.configure(text=self._get_str('status_done'))
             self.log("\n==================================================")
-            self.log(" 🎉 PROCESO COMPLETADO EXITOSAMENTE")
-            self.log(f" Total especies procesadas: {len(species_keys)}")
-            self.log(f" Carpeta de resultados: {os.path.abspath(output_dir)}")
+            self.log(" 🎉 PROCESS COMPLETED SUCCESSFULLY")
+            self.log(f" Total species processed: {len(species_keys)}")
+            self.log(f" Results directory: {os.path.abspath(output_dir)}")
             self.log("==================================================")
 
         except Exception as e:
-            self.log(f"[CRITICAL ERROR] Ocurrió un error inesperado: {e}")
+            self.log(f"[CRITICAL ERROR] An unexpected error occurred: {e}")
             self.lbl_status.configure(text=self._get_str('status_crit_err'))
         finally:
             self.btn_start.configure(state="normal")
@@ -2296,7 +2413,7 @@ class GBIFlowGUIApp(tk.Tk):
         total_total = len(species_keys)
 
         if not pending_keys:
-            self.log('[INFO] Todas las especies ya habían sido procesadas previamente según el punto de control.')
+            self.log('[INFO] All species were already processed according to checkpoint.')
             self.progressbar['value'] = 100
             return
 
@@ -2380,8 +2497,8 @@ class GBIFlowGUIApp(tk.Tk):
                 processed_count += len(chunk_keys)
                 pct = (processed_count / total_total) * 100
                 self.progressbar['value'] = pct
-                self.lbl_status.configure(text=f"Estado: Procesando {processed_count}/{total_total} especies ({pct:.1f}%)...", foreground="#0284C7")
-                self.log(f"[PROGRESO] Especies procesadas: {processed_count}/{total_total} ({pct:.1f}%)")
+                self.lbl_status.configure(text=f"{self._get_str('status_proc')} {processed_count}/{total_total} ({pct:.1f}%)...", foreground="#0284C7")
+                self.log(f"[PROGRESS] Processed species: {processed_count}/{total_total} ({pct:.1f}%)")
 
                 try:
                     with open(checkpoint_json, 'w', encoding='utf-8') as f:
