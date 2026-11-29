@@ -1,6 +1,7 @@
 import os
 import sys
 import json
+import base64
 import csv
 import re
 import time
