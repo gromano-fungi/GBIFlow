@@ -330,7 +330,17 @@ def setup_environment_and_drive():
     print(f'[INFO] Default local output directory: {downloads_path}')
     
     custom_path = input('Press Enter to use default directory or type a custom folder path: ').strip()
-    output_dir = custom_path if custom_path else downloads_path
+    target_dir = custom_path if custom_path else downloads_path
+
+    output_dir = target_dir
+    if os.path.exists(output_dir) and os.listdir(output_dir):
+        counter = 2
+        while True:
+            candidate = f"{target_dir}_v{counter}"
+            if not os.path.exists(candidate) or not os.listdir(candidate):
+                output_dir = candidate
+                break
+            counter += 1
 
     os.makedirs(output_dir, exist_ok=True)
     print(f'[INFO] Output directory set to: {os.path.abspath(output_dir)}')
@@ -938,6 +948,21 @@ def process_species_batch(session, species_keys, region_name, countries, bor_sel
     print('==================================================')
     print('Thank you for using GBIFlow!')
 
+    tot_occ = 0
+    for fname in os.listdir(output_dir):
+        if fname.startswith('gbiflow_results') and fname.endswith('.csv'):
+            fpath = os.path.join(output_dir, fname)
+            try:
+                with open(fpath, 'r', encoding='utf-8') as f:
+                    reader = csv.DictReader(f)
+                    for row in reader:
+                        val = row.get('total_territory_occurrences', 0)
+                        if str(val).isdigit():
+                            tot_occ += int(val)
+            except Exception:
+                pass
+    return tot_occ
+
 
 def main():
     start_time = time.time()
@@ -963,7 +988,7 @@ def main():
         wait_for_exit()
         return
 
-    process_species_batch(
+    total_occurrences = process_species_batch(
         session=session,
         species_keys=species_keys,
         region_name=region_name,
@@ -977,7 +1002,7 @@ def main():
         taxon_name=taxon_name,
         max_workers=4,
         request_delay=0.2
-    )
+    ) or 0
 
     elapsed_sec = time.time() - start_time
     hours, rem = divmod(int(elapsed_sec), 3600)
@@ -992,9 +1017,10 @@ def main():
     print('\n==================================================')
     print(' SUCCESSFUL EXECUTION SUMMARY')
     print('==================================================')
-    print(f' - Total Species Evaluated : {len(species_keys)}')
-    print(f' - Total Execution Time    : {time_str}')
-    print(f' - Destination Folder      : {os.path.abspath(output_dir)}')
+    print(f' - Total Species Evaluated    : {len(species_keys)}')
+    print(f' - Total Occurrences Retrieved : {total_occurrences:,}')
+    print(f' - Total Execution Time       : {elapsed_sec:.2f} seconds ({time_str})')
+    print(f' - Destination Folder         : {os.path.abspath(output_dir)}')
     print('==================================================')
 
     wait_for_exit()
