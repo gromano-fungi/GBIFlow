@@ -1218,6 +1218,7 @@ class GBIFlowGUIApp(tk.Tk):
         
         self.log_queue = queue.Queue()
         self.is_running = False
+        self._widgets_created = False
 
         # Saved Config State
         self.current_lang = 'en'
@@ -1225,6 +1226,7 @@ class GBIFlowGUIApp(tk.Tk):
         self._load_saved_config()
 
         self._create_widgets()
+        self._widgets_created = True
         self._apply_language_strings()
         self._apply_theme_colors()
         self.after(100, self._process_log_queue)
@@ -1479,13 +1481,6 @@ class GBIFlowGUIApp(tk.Tk):
         self.PH_ISO = self._get_str('ph_iso')
         self.PH_FIELDS = self._get_str('ph_fields')
 
-        if not self.is_running:
-            self.lbl_status.configure(text=self._get_str('status_idle'))
-
-        if not getattr(self.lbl_species_photo, 'image', None):
-            self.lbl_species_photo.configure(image="", text=self._get_str('photo_placeholder'))
-            self.lbl_species_caption.configure(text="")
-
         self.ent_custom_taxon = ttk.Entry(sec2_left)
         self.ent_custom_taxon.grid(row=0, column=2, sticky=tk.EW, padx=4, pady=4)
         self.ent_custom_taxon.insert(0, self.PH_TAXON)
@@ -1592,97 +1587,142 @@ class GBIFlowGUIApp(tk.Tk):
     # ----------------------------------------------------------------------
     
     def _apply_language_strings(self):
-        self.title(self._get_str('title'))
-        self.lbl_header_title.configure(text=self._get_str('header_title'))
-        self.lbl_header_sub.configure(text=self._get_str('header_sub'))
-        self.main_notebook.tab(0, text=self._get_str('tab_gen'))
-        self.main_notebook.tab(1, text=self._get_str('tab_bio'))
-        self.main_notebook.tab(2, text=self._get_str('tab_exec'))
+        if not getattr(self, '_widgets_created', False):
+            return
 
-        self.sec1.configure(text=self._get_str('sec1_title'))
-        self.lbl_user.configure(text=self._get_str('lbl_user'))
-        self.lbl_pass.configure(text=self._get_str('lbl_pass'))
-        self.lbl_email.configure(text=self._get_str('lbl_email'))
-        self.lbl_outdir.configure(text=self._get_str('lbl_outdir'))
-        self.btn_browse.configure(text=self._get_str('btn_browse'))
-        self.chk_auto_subfolder.configure(text=self._get_str('chk_auto_subfolder'))
+        def _safe_cfg(widget_attr, **kwargs):
+            if hasattr(self, widget_attr):
+                try:
+                    getattr(self, widget_attr).configure(**kwargs)
+                except Exception:
+                    pass
 
-        self.sec_lang.configure(text=self._get_str('sec_lang_title'))
-        self.lbl_lang.configure(text=self._get_str('lbl_lang'))
+        try:
+            self.title(self._get_str('title'))
+        except Exception:
+            pass
 
-        self.sec_theme.configure(text=self._get_str('sec_theme_title'))
-        self.lbl_theme.configure(text=self._get_str('lbl_theme'))
+        _safe_cfg('lbl_header_title', text=self._get_str('header_title'))
+        _safe_cfg('lbl_header_sub', text=self._get_str('header_sub'))
+        if hasattr(self, 'main_notebook'):
+            try:
+                self.main_notebook.tab(0, text=self._get_str('tab_gen'))
+                self.main_notebook.tab(1, text=self._get_str('tab_bio'))
+                self.main_notebook.tab(2, text=self._get_str('tab_exec'))
+            except Exception:
+                pass
 
-        c_theme = self.combo_theme.current()
-        self.combo_theme.configure(values=[self._get_str('theme_light'), self._get_str('theme_dark'), self._get_str('theme_system')])
-        if c_theme >= 0:
-            self.combo_theme.current(c_theme)
-        else:
-            self.combo_theme.set(self._get_str('theme_' + self.current_theme.lower()))
+        _safe_cfg('sec1', text=self._get_str('sec1_title'))
+        _safe_cfg('lbl_user', text=self._get_str('lbl_user'))
+        _safe_cfg('lbl_pass', text=self._get_str('lbl_pass'))
+        _safe_cfg('lbl_email', text=self._get_str('lbl_email'))
+        _safe_cfg('lbl_outdir', text=self._get_str('lbl_outdir'))
+        _safe_cfg('btn_browse', text=self._get_str('btn_browse'))
+        _safe_cfg('chk_auto_subfolder', text=self._get_str('chk_auto_subfolder'))
 
-        self.sec_info.configure(text=self._get_str('sec_info_title'))
-        self.lbl_disc.configure(text=self._get_str('disclaimer'))
-        self.lbl_cit.configure(text=self._get_str('citation'))
-        self.btn_gbif.configure(text=self._get_str('btn_gbif'))
-        self.btn_github.configure(text=self._get_str('btn_github'))
-        self.btn_save_cfg.configure(text=self._get_str('btn_save_cfg'))
-        self.btn_to_bio.configure(text=self._get_str('btn_next_bio'))
+        _safe_cfg('sec_lang', text=self._get_str('sec_lang_title'))
+        _safe_cfg('lbl_lang', text=self._get_str('lbl_lang'))
 
-        self.sec2.configure(text=self._get_str('sec2_title'))
-        self.sec2_right.configure(text=self._get_str('photo_title'))
-        self.lbl_taxon_group.configure(text=self._get_str('lbl_taxon_group'))
-        self.lbl_geo_region.configure(text=self._get_str('lbl_geo_region'))
-        self.lbl_basis_of_record.configure(text=self._get_str('lbl_basis_of_record'))
-        self.lbl_coord_filter.configure(text=self._get_str('lbl_coord_filter'))
+        _safe_cfg('sec_theme', text=self._get_str('sec_theme_title'))
+        _safe_cfg('lbl_theme', text=self._get_str('lbl_theme'))
 
-        self.sec3.configure(text=self._get_str('sec3_title'))
-        self.lbl_supp_format.configure(text=self._get_str('lbl_supp_format'))
-        self.btn_validate.configure(text=self._get_str('btn_validate'))
-        self.btn_next_exec.configure(text=self._get_str('btn_next_exec'))
+        if hasattr(self, 'combo_theme'):
+            try:
+                c_theme = self.combo_theme.current()
+                self.combo_theme.configure(values=[self._get_str('theme_light'), self._get_str('theme_dark'), self._get_str('theme_system')])
+                if c_theme >= 0:
+                    self.combo_theme.current(c_theme)
+                else:
+                    self.combo_theme.set(self._get_str('theme_' + self.current_theme.lower()))
+            except Exception:
+                pass
 
-        self.btn_start.configure(text=self._get_str('btn_start'))
-        self.btn_open_folder.configure(text=self._get_str('btn_open'))
-        self.status_frame.configure(text=self._get_str('proc_status'))
-        self.console_frame.configure(text=self._get_str('console_title'))
+        _safe_cfg('sec_info', text=self._get_str('sec_info_title'))
+        _safe_cfg('lbl_disc', text=self._get_str('disclaimer'))
+        _safe_cfg('lbl_cit', text=self._get_str('citation'))
+        _safe_cfg('btn_gbif', text=self._get_str('btn_gbif'))
+        _safe_cfg('btn_github', text=self._get_str('btn_github'))
+        _safe_cfg('btn_save_cfg', text=self._get_str('btn_save_cfg'))
+        _safe_cfg('btn_to_bio', text=self._get_str('btn_next_bio'))
 
-        # Update Combobox Values
-        c_taxon = self.combo_taxon.current()
-        self.combo_taxon.configure(values=self._get_list('taxons'))
-        if c_taxon >= 0:
-            self.combo_taxon.current(c_taxon)
+        _safe_cfg('sec2', text=self._get_str('sec2_title'))
+        _safe_cfg('sec2_right', text=self._get_str('photo_title'))
+        _safe_cfg('lbl_taxon_group', text=self._get_str('lbl_taxon_group'))
+        _safe_cfg('lbl_geo_region', text=self._get_str('lbl_geo_region'))
+        _safe_cfg('lbl_basis_of_record', text=self._get_str('lbl_basis_of_record'))
+        _safe_cfg('lbl_coord_filter', text=self._get_str('lbl_coord_filter'))
 
-        c_region = self.combo_region.current()
-        self.combo_region.configure(values=self._get_list('regions'))
-        if c_region >= 0:
-            self.combo_region.current(c_region)
+        _safe_cfg('sec3', text=self._get_str('sec3_title'))
+        _safe_cfg('lbl_supp_format', text=self._get_str('lbl_supp_format'))
+        _safe_cfg('btn_validate', text=self._get_str('btn_validate'))
+        _safe_cfg('btn_next_exec', text=self._get_str('btn_next_exec'))
 
-        c_bor = self.combo_bor.current()
-        self.combo_bor.configure(values=self._get_list('bor'))
-        if c_bor >= 0:
-            self.combo_bor.current(c_bor)
+        _safe_cfg('btn_start', text=self._get_str('btn_start'))
+        _safe_cfg('btn_open_folder', text=self._get_str('btn_open'))
+        _safe_cfg('status_frame', text=self._get_str('proc_status'))
+        _safe_cfg('console_frame', text=self._get_str('console_title'))
 
-        c_coord = self.combo_coord.current()
-        self.combo_coord.configure(values=self._get_list('coord'))
-        if c_coord >= 0:
-            self.combo_coord.current(c_coord)
+        if hasattr(self, 'lbl_status') and not self.is_running:
+            self.lbl_status.configure(text=self._get_str('status_idle'))
 
-        c_supp = self.combo_supp.current()
-        self.combo_supp.configure(values=self._get_list('supp'))
-        if c_supp >= 0:
-            self.combo_supp.current(c_supp)
+        if hasattr(self, 'lbl_species_photo') and not getattr(self.lbl_species_photo, 'image', None):
+            self.lbl_species_photo.configure(image="", text=self._get_str('photo_placeholder'))
+            if hasattr(self, 'lbl_species_caption'):
+                self.lbl_species_caption.configure(text="")
+
+        # Update Combobox Values safely
+        if hasattr(self, 'combo_taxon'):
+            try:
+                c_taxon = self.combo_taxon.current()
+                self.combo_taxon.configure(values=self._get_list('taxons'))
+                if c_taxon >= 0:
+                    self.combo_taxon.current(c_taxon)
+            except Exception:
+                pass
+
+        if hasattr(self, 'combo_region'):
+            try:
+                c_region = self.combo_region.current()
+                self.combo_region.configure(values=self._get_list('regions'))
+                if c_region >= 0:
+                    self.combo_region.current(c_region)
+            except Exception:
+                pass
+
+        if hasattr(self, 'combo_bor'):
+            try:
+                c_bor = self.combo_bor.current()
+                self.combo_bor.configure(values=self._get_list('bor'))
+                if c_bor >= 0:
+                    self.combo_bor.current(c_bor)
+            except Exception:
+                pass
+
+        if hasattr(self, 'combo_coord'):
+            try:
+                c_coord = self.combo_coord.current()
+                self.combo_coord.configure(values=self._get_list('coord'))
+                if c_coord >= 0:
+                    self.combo_coord.current(c_coord)
+            except Exception:
+                pass
+
+        if hasattr(self, 'combo_supp'):
+            try:
+                c_supp = self.combo_supp.current()
+                self.combo_supp.configure(values=self._get_list('supp'))
+                if c_supp >= 0:
+                    self.combo_supp.current(c_supp)
+            except Exception:
+                pass
 
         self.PH_TAXON = self._get_str('ph_taxon')
         self.PH_ISO = self._get_str('ph_iso')
         self.PH_FIELDS = self._get_str('ph_fields')
 
-        if not self.is_running:
-            self.lbl_status.configure(text=self._get_str('status_idle'))
-
-        if not getattr(self.lbl_species_photo, 'image', None):
-            self.lbl_species_photo.configure(image="", text=self._get_str('photo_placeholder'))
-            self.lbl_species_caption.configure(text="")
-
     def _on_language_change(self, event):
+        if not getattr(self, '_widgets_created', False):
+            return
         sel_name = self.combo_lang.get()
         if sel_name in LANGUAGES:
             self.current_lang = LANGUAGES[sel_name]
@@ -1690,6 +1730,8 @@ class GBIFlowGUIApp(tk.Tk):
             self._save_config()
 
     def _on_theme_change(self, event):
+        if not getattr(self, '_widgets_created', False):
+            return
         idx = self.combo_theme.current()
         if idx == 0:
             self.current_theme = 'Light'
@@ -1892,9 +1934,7 @@ class GBIFlowGUIApp(tk.Tk):
             self._fetch_and_display_photo(session, target_taxon_key, target_taxon_name)
 
     def _fetch_and_display_photo(self, session, taxon_key, taxon_name):
-        def _clear_photo(msg=None):
-            if msg is None:
-                msg = self._get_str('msg_no_photo')
+        def _clear_photo(msg="📷 Sin foto disponible"):
             self.lbl_species_photo.configure(image="", text=msg)
             self.lbl_species_caption.configure(text="")
 
@@ -2269,7 +2309,7 @@ class GBIFlowGUIApp(tk.Tk):
                 processed_count += len(chunk_keys)
                 pct = (processed_count / total_total) * 100
                 self.progressbar['value'] = pct
-                self.lbl_status.configure(text=f"{self._get_str('status_proc')} {processed_count}/{total_total} ({pct:.1f}%)...", foreground="#0284C7")
+                self.lbl_status.configure(text=f"Estado: Procesando {processed_count}/{total_total} especies ({pct:.1f}%)...", foreground="#0284C7")
                 self.log(f"[PROGRESO] Especies procesadas: {processed_count}/{total_total} ({pct:.1f}%)")
 
                 try:
