@@ -1347,20 +1347,22 @@ class GBIFlowGUIApp(tk.Tk):
         self._write_config_file()
 
     def _save_config_action(self):
-        if hasattr(self, 'btn_save_cfg'):
-            self.btn_save_cfg.configure(state="disabled")
-        if hasattr(self, 'lbl_save_status'):
-            self.lbl_save_status.configure(text=self._get_str('msg_val_cred'), foreground="#0284C7")
-        threading.Thread(target=self._save_config_worker, daemon=True).start()
-
-    def _save_config_worker(self):
-        # 1. ALWAYS write config to disk immediately
+        # 1. Read all inputs and write config on the MAIN (GUI) thread
         self._write_config_file()
 
         gbif_user = self.ent_user.get().strip() if hasattr(self, 'ent_user') else ''
         gbif_pass = self.ent_pass.get().strip() if hasattr(self, 'ent_pass') else ''
         user_email = self.ent_email.get().strip() if hasattr(self, 'ent_email') else ''
 
+        if hasattr(self, 'btn_save_cfg'):
+            self.btn_save_cfg.configure(state="disabled")
+        if hasattr(self, 'lbl_save_status'):
+            self.lbl_save_status.configure(text=self._get_str('msg_val_cred'), foreground="#0284C7")
+
+        # 2. Pass values as arguments to background thread for network validation
+        threading.Thread(target=self._save_config_worker, args=(gbif_user, gbif_pass, user_email), daemon=True).start()
+
+    def _save_config_worker(self, gbif_user, gbif_pass, user_email):
         # If credentials are not completely provided, just report settings saved
         if not gbif_user or not gbif_pass or not user_email or '@' not in user_email or '.' not in user_email:
             def _ui_saved_only():
@@ -1371,7 +1373,7 @@ class GBIFlowGUIApp(tk.Tk):
             self.after(0, _ui_saved_only)
             return
 
-        # 2. Validate credentials against GBIF API
+        # Validate credentials against GBIF API
         session = requests.Session()
         retry_strategy = Retry(total=2, backoff_factor=1, status_forcelist=[429, 500, 502, 503, 504], raise_on_status=False)
         adapter = HTTPAdapter(max_retries=retry_strategy)
@@ -2323,13 +2325,10 @@ class GBIFlowGUIApp(tk.Tk):
         self.progressbar['value'] = 0
         self.is_running = True
 
-        threading.Thread(target=self._run_workflow_worker, args=(final_output_dir,), daemon=True).start()
+        threading.Thread(target=self._run_workflow_worker, args=(final_output_dir, gbif_user, gbif_pass, user_email), daemon=True).start()
 
-    def _run_workflow_worker(self, output_dir):
+    def _run_workflow_worker(self, output_dir, gbif_user, gbif_pass, user_email):
         try:
-            gbif_user = self.ent_user.get().strip()
-            gbif_pass = self.ent_pass.get().strip()
-            user_email = self.ent_email.get().strip()
 
             self.log("==================================================")
             self.log(" STARTING GBIFlow v1.0 (GUI Desktop Edition)")
