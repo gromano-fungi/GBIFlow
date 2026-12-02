@@ -9,7 +9,7 @@
 # License: MIT License
 #
 # HOW TO CITE THIS WORKFLOW & METHODOLOGY:
-#   Romano, G.M. & Pérez Gorjón, S. 2026. GBIFlow: An interactive Python workflow for reproducible biodiversity inventorying and spatial data extraction. Journal X(X): xx-xx. DOI:
+#   Romano, G.M. & Suárez-Fontanella, D. (2026). GBIFlow: An interactive Python workflow for reproducible biodiversity inventorying and spatial data extraction. Journal X(X): xx-xx. DOI: [Pending]
 #
 # RECOMMENDED DATA CITATION (GBIF Policy):
 #   GBIF.org (2026), GBIF Occurrence API Download.
@@ -23,12 +23,10 @@ import time
 import json
 import csv
 import re
-import unicodedata
 from datetime import datetime
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
-import re
-import unicodedataquests
+import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util import Retry
 
@@ -41,15 +39,6 @@ NODE_COUNTRY_URL = GBIF_BASE_URL + 'node/country/'
 DATASET_INFO_URL = GBIF_BASE_URL + 'dataset/'
 
 MAX_ROWS_PER_FILE = 50000
-
-def sanitize_folder_name(name_str, max_length=60):
-    nfkd = unicodedata.normalize('NFKD', str(name_str))
-    no_accent = "".join([c for c in nfkd if not unicodedata.combining(c)])
-    clean = re.sub(r'[^a-zA-Z0-9_-]', '_', no_accent)
-    clean = re.sub(r'_+', '_', clean).strip('_')
-    if len(clean) > max_length:
-        clean = clean[:max_length].rstrip('_')
-    return clean if clean else "GBIFlow_Data"
 
 KNOWN_GBIF_FIELDS = {
     'gbifid': 'gbifID', 'datasetkey': 'datasetKey', 'occurrenceid': 'occurrenceID',
@@ -794,7 +783,7 @@ WORKFLOW PARAMETERS:
   - Maximum Rows Per CSV File: {MAX_ROWS_PER_FILE} (Auto-partitioning active)
 
 HOW TO CITE THIS WORKFLOW & METHODOLOGY:
-  Romano, G.M. & Pérez Gorjón, S. {exec_year}. GBIFlow: An interactive Python workflow for reproducible biodiversity inventorying and spatial data extraction. Journal X(X): xx-xx. DOI:
+  Romano, G.M. & Suárez-Fontanella, D. ({exec_year}). GBIFlow: An interactive Python workflow for reproducible biodiversity inventorying and spatial data extraction. Journal X(X): xx-xx. DOI: [Pending]
 
 DISCLAIMER:
   GBIFlow is an independent, community-developed open-source workflow and is not
@@ -983,7 +972,7 @@ def main():
     print('==================================================')
     print('Welcome to GBIFlow - Scientific Biodiversity Inventorying & Extraction.\n')
 
-    base_output_dir = setup_environment_and_drive()
+    output_dir = setup_environment_and_drive()
     session, user_email = setup_session_and_credentials()
 
     taxon_keys, taxon_name = select_taxonomic_group(session)
@@ -991,23 +980,6 @@ def main():
     bor_selected = select_basis_of_record()
     coord_filter = select_coordinates_filter()
     generate_supp, supp_fields, supp_preset_name = select_supplementary_csv_preset(session)
-
-    # Build sanitized subfolder name with max length limit (60 chars) and unique versioning
-    subfolder_name = sanitize_folder_name(f"{taxon_name}_{region_name}", max_length=60)
-    target_output_dir = os.path.join(base_output_dir, subfolder_name)
-
-    output_dir = target_output_dir
-    if os.path.exists(output_dir) and os.listdir(output_dir):
-        counter = 2
-        while True:
-            candidate = f"{target_output_dir}_v{counter}"
-            if not os.path.exists(candidate) or not os.listdir(candidate):
-                output_dir = candidate
-                break
-            counter += 1
-
-    os.makedirs(output_dir, exist_ok=True)
-    print(f'[INFO] Subfolder created for execution: {os.path.abspath(output_dir)}')
 
     species_keys = fetch_species_inventory(session, taxon_keys, countries_list, bor_selected, coord_filter)
 
