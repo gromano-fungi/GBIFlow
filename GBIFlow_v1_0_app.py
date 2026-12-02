@@ -187,6 +187,8 @@ LANG_STRINGS = {
         'msg_invalid_taxon': '⚠️ Check taxonomic group filter',
         'msg_invalid_region': '⚠️ Check geographic region filter',
         'btn_start': '▶ Start GBIFlow Execution',
+        'btn_stop': '⏹ Stop Execution',
+        'status_stopped': 'Status: Process stopped by user.',
         'btn_open': '📁 Open Output Folder',
         'proc_status': ' Process Status ',
         'status_idle': 'Status: Waiting to start parameters.',
@@ -285,6 +287,8 @@ LANG_STRINGS = {
         'msg_invalid_taxon': '⚠️ Revisa el filtro de grupo taxonómico',
         'msg_invalid_region': '⚠️ Revisa el filtro de región geográfica',
         'btn_start': '▶ Iniciar Ejecución GBIFlow',
+        'btn_stop': '⏹ Detener Ejecución',
+        'status_stopped': 'Estado: Proceso detenido por el usuario.',
         'btn_open': '📁 Abrir Carpeta de Salida',
         'proc_status': ' Estado del Proceso ',
         'status_idle': 'Estado: En espera de iniciar parámetros.',
@@ -383,6 +387,8 @@ LANG_STRINGS = {
         'msg_invalid_taxon': '⚠️ Taxonomischen Gruppenfilter prüfen',
         'msg_invalid_region': '⚠️ Geografischen Regionenfilter prüfen',
         'btn_start': '▶ GBIFlow Ausführung starten',
+        'btn_stop': '⏹ Ausführung Stoppen',
+        'status_stopped': 'Status: Prozess vom Benutzer gestoppt.',
         'btn_open': '📁 Ausgabeordner öffnen',
         'proc_status': ' Prozessstatus ',
         'status_idle': 'Status: Warten auf Parameterstart.',
@@ -481,6 +487,8 @@ LANG_STRINGS = {
         'msg_invalid_taxon': '⚠️ Verifique o filtro do grupo taxonômico',
         'msg_invalid_region': '⚠️ Verifique o filtro da região geográfica',
         'btn_start': '▶ Iniciar Execução do GBIFlow',
+        'btn_stop': '⏹ Parar Execução',
+        'status_stopped': 'Status: Processo parado pelo usuário.',
         'btn_open': '📁 Abrir Pasta de Saída',
         'proc_status': ' Status do Processo ',
         'status_idle': 'Status: Aguardando início dos parâmetros.',
@@ -579,6 +587,8 @@ LANG_STRINGS = {
         'msg_invalid_taxon': '⚠️ Vérifier le filtre de groupe taxonomique',
         'msg_invalid_region': '⚠️ Vérifier le filtre de région géographique',
         'btn_start': "▶ Démarrer l'Exécution GBIFlow",
+        'btn_stop': "⏹ Arrêter l'Exécution",
+        'status_stopped': 'Statut : Processus arrêté par l\'utilisateur.',
         'btn_open': '📁 Ouvrir Dossier de Sortie',
         'proc_status': ' État du Processus ',
         'status_idle': 'État: En attente des paramètres.',
@@ -677,6 +687,8 @@ LANG_STRINGS = {
         'msg_invalid_taxon': '⚠️ 请检查分类群组过滤器',
         'msg_invalid_region': '⚠️ 请检查地理区域过滤器',
         'btn_start': '▶ 开始执行 GBIFlow',
+        'btn_stop': '⏹ 停止执行',
+        'status_stopped': '状态：已被用户停止。',
         'btn_open': '📁 打开输出文件夹',
         'proc_status': ' 进程状态 ',
         'status_idle': '状态：等待启动参数。',
@@ -775,6 +787,8 @@ LANG_STRINGS = {
         'msg_invalid_taxon': '⚠️ 分類群グループフィルターを確認してください',
         'msg_invalid_region': '⚠️ 地理的地域フィルターを確認してください',
         'btn_start': '▶ GBIFlow 実行開始',
+        'btn_stop': '⏹ 実行停止',
+        'status_stopped': 'ステータス: ユーザーにより停止されました。',
         'btn_open': '📁 出力フォルダを開く',
         'proc_status': ' プロセスステータス ',
         'status_idle': 'ステータス: パラメータ開始待ち。',
@@ -873,6 +887,8 @@ LANG_STRINGS = {
         'msg_invalid_taxon': '⚠️ वर्गीकरण समूह फ़िल्टर जांचें',
         'msg_invalid_region': '⚠️ भौगोलिक क्षेत्र फ़िल्टर जांचें',
         'btn_start': '▶ GBIFlow निष्पादन शुरू करें',
+        'btn_stop': '⏹ निष्पादन रोकें',
+        'status_stopped': 'स्थिति: उपयोगकर्ता द्वारा रोका गया।',
         'btn_open': '📁 आउटपुट फ़ोल्डर खोलें',
         'proc_status': ' प्रक्रिया स्थिति ',
         'status_idle': 'स्थिति: पैरामीटर प्रारंभ की प्रतीक्षा में।',
@@ -1304,6 +1320,7 @@ class GBIFlowGUIApp(tk.Tk):
         
         self.log_queue = queue.Queue()
         self.is_running = False
+        self.stop_requested = False
         self._widgets_created = False
 
         # Saved Config State
@@ -1719,6 +1736,9 @@ class GBIFlowGUIApp(tk.Tk):
         self.btn_start = ttk.Button(ctrl_frame, text=self._get_str('btn_start'), style='Accent.TButton', command=self._start_execution)
         self.btn_start.pack(side=tk.LEFT, padx=5)
 
+        self.btn_stop = ttk.Button(ctrl_frame, text=self._get_str('btn_stop'), style='Stop.TButton', command=self._stop_execution_action, state="disabled")
+        self.btn_stop.pack(side=tk.LEFT, padx=5)
+
         self.btn_open_folder = ttk.Button(ctrl_frame, text=self._get_str('btn_open'), command=self._open_output_folder)
         self.btn_open_folder.pack(side=tk.LEFT, padx=5)
 
@@ -1815,6 +1835,7 @@ class GBIFlowGUIApp(tk.Tk):
         _safe_cfg('btn_next_exec', text=self._get_str('btn_next_exec'))
 
         _safe_cfg('btn_start', text=self._get_str('btn_start'))
+        _safe_cfg('btn_stop', text=self._get_str('btn_stop'))
         _safe_cfg('btn_open_folder', text=self._get_str('btn_open'))
         _safe_cfg('status_frame', text=self._get_str('proc_status'))
         _safe_cfg('console_frame', text=self._get_str('console_title'))
@@ -1995,6 +2016,7 @@ class GBIFlowGUIApp(tk.Tk):
 
             self.style.configure('Accent.TButton', background=primary, foreground="white")
             self.style.configure('Validate.TButton', background="#0284C7", foreground="white")
+            self.style.configure('Stop.TButton', background="#D90429", foreground="white")
 
             # Direct Widget Color Overrides
             if hasattr(self, 'lbl_header_title'):
@@ -2268,6 +2290,15 @@ class GBIFlowGUIApp(tk.Tk):
     # EXECUTION THREAD MANAGEMENT
     # ----------------------------------------------------------------------
 
+    def _stop_execution_action(self):
+        if self.is_running:
+            self.stop_requested = True
+            self.log("[WARNING] Stop requested by user. Halting process...")
+            if hasattr(self, 'lbl_status'):
+                self.lbl_status.configure(text=self._get_str('status_stopped'), foreground="#D90429")
+            if hasattr(self, 'btn_stop'):
+                self.btn_stop.configure(state="disabled")
+
     def _start_execution(self):
         if self.is_running:
             messagebox.showinfo("En ejecución", "El proceso de GBIFlow ya se encuentra corriendo.")
@@ -2325,9 +2356,12 @@ class GBIFlowGUIApp(tk.Tk):
         os.makedirs(final_output_dir, exist_ok=True)
 
         self.btn_start.configure(state="disabled")
+        if hasattr(self, 'btn_stop'):
+            self.btn_stop.configure(state="normal")
         self.lbl_status.configure(text=self._get_str('status_auth'))
         self.progressbar['value'] = 0
         self.is_running = True
+        self.stop_requested = False
 
         threading.Thread(target=self._run_workflow_worker, args=(final_output_dir, gbif_user, gbif_pass, user_email), daemon=True).start()
 
@@ -2452,20 +2486,30 @@ class GBIFlowGUIApp(tk.Tk):
             total_occurrences = self._process_batch_gui(session, species_keys, region_name, countries_list, bor_selected, coord_filter, generate_supp, supp_fields, output_dir, user_email, taxon_name) or 0
             elapsed_sec = time.time() - start_time
 
-            self.lbl_status.configure(text=f"{self._get_str('status_done')} ({len(species_keys)} species, {total_occurrences:,} occurrences in {elapsed_sec:.2f}s)")
-            self.log("\n==================================================")
-            self.log(f" 🎉 PROCESS COMPLETED SUCCESSFULLY (in {elapsed_sec:.2f} seconds)")
-            self.log(f" Total species processed: {len(species_keys)}")
-            self.log(f" Total occurrences retrieved: {total_occurrences:,}")
-            self.log(f" Results directory: {os.path.abspath(output_dir)}")
-            self.log("==================================================")
+            if getattr(self, 'stop_requested', False):
+                self.lbl_status.configure(text=self._get_str('status_stopped'), foreground="#D90429")
+                self.log("\n==================================================")
+                self.log(f" ⏹ PROCESS STOPPED BY USER (after {elapsed_sec:.2f} seconds)")
+                self.log(f" Results directory (partial): {os.path.abspath(output_dir)}")
+                self.log("==================================================")
+            else:
+                self.lbl_status.configure(text=f"{self._get_str('status_done')} ({len(species_keys)} species, {total_occurrences:,} occurrences in {elapsed_sec:.2f}s)")
+                self.log("\n==================================================")
+                self.log(f" 🎉 PROCESS COMPLETED SUCCESSFULLY (in {elapsed_sec:.2f} seconds)")
+                self.log(f" Total species processed: {len(species_keys)}")
+                self.log(f" Total occurrences retrieved: {total_occurrences:,}")
+                self.log(f" Results directory: {os.path.abspath(output_dir)}")
+                self.log("==================================================")
 
         except Exception as e:
             self.log(f"[CRITICAL ERROR] An unexpected error occurred: {e}")
             self.lbl_status.configure(text=self._get_str('status_crit_err'))
         finally:
             self.btn_start.configure(state="normal")
+            if hasattr(self, 'btn_stop'):
+                self.btn_stop.configure(state="disabled")
             self.is_running = False
+            self.stop_requested = False
 
     def _process_batch_gui(self, session, species_keys, region_name, countries, bor_selected, coord_filter, generate_supp, supp_fields, output_dir, user_email, taxon_name):
 
@@ -2533,6 +2577,9 @@ class GBIFlowGUIApp(tk.Tk):
 
         with ThreadPoolExecutor(max_workers=4) as executor:
             for i in range(0, len(pending_keys), batch_size):
+                if getattr(self, 'stop_requested', False):
+                    self.log("[WARNING] Processing halted by user request.")
+                    break
                 chunk_keys = pending_keys[i:i + batch_size]
                 future_to_key = {
                     executor.submit(
@@ -2541,6 +2588,12 @@ class GBIFlowGUIApp(tk.Tk):
                 }
 
                 for future in as_completed(future_to_key):
+                    if getattr(self, 'stop_requested', False):
+                        try:
+                            executor.shutdown(wait=False, cancel_futures=True)
+                        except Exception:
+                            pass
+                        break
                     sp_k = future_to_key[future]
                     try:
                         record, supp_recs, err = future.result()
