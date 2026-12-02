@@ -159,7 +159,7 @@ LANG_STRINGS = {
         'theme_system': 'System Default',
         'sec_info_title': ' 4. Information, Citation & License ',
         'disclaimer': '📌 Disclaimer: GBIFlow is an independent open-source tool and is not officially affiliated with, maintained by, or endorsed by the GBIF Secretariat.',
-        'citation': '📖 Citation: Romano, G.M. (2026). GBIFlow: An interactive Python workflow for reproducible biodiversity inventorying and spatial data extraction.',
+        'citation': '📖 Citation: Romano, G.M. & Suárez-Fontanella, D. (2026). GBIFlow: An interactive Python workflow for reproducible biodiversity inventorying and spatial data extraction. Journal X(X): xx-xx. DOI: [Pending]',
         'btn_gbif': '🌐 Official GBIF.org Website',
         'btn_github': '💻 GBIFlow GitHub Repository',
         'btn_save_cfg': '💾 Save Settings',
@@ -187,8 +187,6 @@ LANG_STRINGS = {
         'msg_invalid_taxon': '⚠️ Check taxonomic group filter',
         'msg_invalid_region': '⚠️ Check geographic region filter',
         'btn_start': '▶ Start GBIFlow Execution',
-        'btn_stop': '⏹ Stop Execution',
-        'status_stopped': 'Status: Process stopped by user.',
         'btn_open': '📁 Open Output Folder',
         'proc_status': ' Process Status ',
         'status_idle': 'Status: Waiting to start parameters.',
@@ -259,7 +257,7 @@ LANG_STRINGS = {
         'theme_system': 'Predeterminado del Sistema',
         'sec_info_title': ' 4. Información, Cita y Licencia ',
         'disclaimer': '📌 Descargo: GBIFlow es una herramienta independiente de código abierto y no está afiliada ni respaldada oficialmente por GBIF.',
-        'citation': '📖 Cita: Romano, G.M. (2026). GBIFlow: An interactive Python workflow for reproducible biodiversity inventorying and spatial data extraction.',
+        'citation': '📖 Cita: Romano, G.M. & Suárez-Fontanella, D. (2026). GBIFlow: An interactive Python workflow for reproducible biodiversity inventorying and spatial data extraction. Journal X(X): xx-xx. DOI: [Pending]',
         'btn_gbif': '🌐 Sitio Oficial GBIF.org',
         'btn_github': '💻 Repositorio GitHub de GBIFlow',
         'btn_save_cfg': '💾 Guardar Configuración',
@@ -287,8 +285,6 @@ LANG_STRINGS = {
         'msg_invalid_taxon': '⚠️ Revisa el filtro de grupo taxonómico',
         'msg_invalid_region': '⚠️ Revisa el filtro de región geográfica',
         'btn_start': '▶ Iniciar Ejecución GBIFlow',
-        'btn_stop': '⏹ Detener Ejecución',
-        'status_stopped': 'Estado: Proceso detenido por el usuario.',
         'btn_open': '📁 Abrir Carpeta de Salida',
         'proc_status': ' Estado del Proceso ',
         'status_idle': 'Estado: En espera de iniciar parámetros.',
@@ -359,7 +355,7 @@ LANG_STRINGS = {
         'theme_system': 'Systemstandard',
         'sec_info_title': ' 4. Information, Zitation & Lizenz ',
         'disclaimer': '📌 Hinweis: GBIFlow ist ein unabhängiges Open-Source-Tool und steht in keiner offiziellen Verbindung zu GBIF.',
-        'citation': '📖 Zitation: Romano, G.M. (2026). GBIFlow: An interactive Python workflow for reproducible biodiversity inventorying and spatial data extraction.',
+        'citation': '📖 Zitation: Romano, G.M. & Suárez-Fontanella, D. (2026). GBIFlow: An interactive Python workflow for reproducible biodiversity inventorying and spatial data extraction. Journal X(X): xx-xx. DOI: [Pending]',
         'btn_gbif': '🌐 Offizielle GBIF.org-Website',
         'btn_github': '💻 GBIFlow GitHub-Repository',
         'btn_save_cfg': '💾 Einstellungen speichern',
@@ -387,8 +383,6 @@ LANG_STRINGS = {
         'msg_invalid_taxon': '⚠️ Taxonomischen Gruppenfilter prüfen',
         'msg_invalid_region': '⚠️ Geografischen Regionenfilter prüfen',
         'btn_start': '▶ GBIFlow Ausführung starten',
-        'btn_stop': '⏹ Ausführung Stoppen',
-        'status_stopped': 'Status: Prozess vom Benutzer gestoppt.',
         'btn_open': '📁 Ausgabeordner öffnen',
         'proc_status': ' Prozessstatus ',
         'status_idle': 'Status: Warten auf Parameterstart.',
@@ -459,7 +453,7 @@ LANG_STRINGS = {
         'theme_system': 'Padrão do Sistema',
         'sec_info_title': ' 4. Informações, Citação e Licença ',
         'disclaimer': '📌 Aviso: GBIFlow é uma ferramenta independente de código aberto e não possui afiliação oficial com o GBIF.',
-        'citation': '📖 Citação: Romano, G.M. (2026). GBIFlow: An interactive Python workflow for reproducible biodiversity inventorying and spatial data extraction.',
+        'citation': '📖 Citação: Romano, G.M. & Suárez-Fontanella, D. (2026). GBIFlow: An interactive Python workflow for reproducible biodiversity inventorying and spatial data extraction. Journal X(X): xx-xx. DOI: [Pending]',
         'btn_gbif': '🌐 Site Oficial GBIF.org',
         'btn_github': '💻 Repositório GitHub do GBIFlow',
         'btn_save_cfg': '💾 Salvar Configurações',
@@ -487,8 +481,6 @@ LANG_STRINGS = {
         'msg_invalid_taxon': '⚠️ Verifique o filtro do grupo taxonômico',
         'msg_invalid_region': '⚠️ Verifique o filtro da região geográfica',
         'btn_start': '▶ Iniciar Execução do GBIFlow',
-        'btn_stop': '⏹ Parar Execução',
-        'status_stopped': 'Status: Processo parado pelo usuário.',
         'btn_open': '📁 Abrir Pasta de Saída',
         'proc_status': ' Status do Processo ',
         'status_idle': 'Status: Aguardando início dos parâmetros.',
@@ -559,7 +551,7 @@ LANG_STRINGS = {
         'theme_system': 'Système par Défaut',
         'sec_info_title': ' 4. Informations, Citation & Licence ',
         'disclaimer': "📌 Avertissement: GBIFlow est un outil indépendant open-source et n'est pas affilié officiellement au GBIF.",
-        'citation': '📖 Citation: Romano, G.M. (2026). GBIFlow: An interactive Python workflow for reproducible biodiversity inventorying and spatial data extraction.',
+        'citation': '📖 Citation: Romano, G.M. & Suárez-Fontanella, D. (2026). GBIFlow: An interactive Python workflow for reproducible biodiversity inventorying and spatial data extraction. Journal X(X): xx-xx. DOI: [Pending]',
         'btn_gbif': '🌐 Site Officiel GBIF.org',
         'btn_github': '💻 Dépôt GitHub GBIFlow',
         'btn_save_cfg': '💾 Enregistrer Paramètres',
@@ -587,8 +579,6 @@ LANG_STRINGS = {
         'msg_invalid_taxon': '⚠️ Vérifier le filtre de groupe taxonomique',
         'msg_invalid_region': '⚠️ Vérifier le filtre de région géographique',
         'btn_start': "▶ Démarrer l'Exécution GBIFlow",
-        'btn_stop': "⏹ Arrêter l'Exécution",
-        'status_stopped': 'Statut : Processus arrêté par l\'utilisateur.',
         'btn_open': '📁 Ouvrir Dossier de Sortie',
         'proc_status': ' État du Processus ',
         'status_idle': 'État: En attente des paramètres.',
@@ -659,7 +649,7 @@ LANG_STRINGS = {
         'theme_system': '系统默认',
         'sec_info_title': ' 4. 信息、引用与许可 ',
         'disclaimer': '📌 免责声明: GBIFlow 是一个独立的开源工具，未获得 GBIF 秘书处的官方认可或关联。',
-        'citation': '📖 引用: Romano, G.M. (2026). GBIFlow: An interactive Python workflow for reproducible biodiversity inventorying and spatial data extraction.',
+        'citation': '📖 引用: Romano, G.M. & Suárez-Fontanella, D. (2026). GBIFlow: An interactive Python workflow for reproducible biodiversity inventorying and spatial data extraction. Journal X(X): xx-xx. DOI: [Pending]',
         'btn_gbif': '🌐 官方 GBIF.org 网站',
         'btn_github': '💻 GBIFlow GitHub 仓库',
         'btn_save_cfg': '💾 保存设置',
@@ -687,8 +677,6 @@ LANG_STRINGS = {
         'msg_invalid_taxon': '⚠️ 请检查分类群组过滤器',
         'msg_invalid_region': '⚠️ 请检查地理区域过滤器',
         'btn_start': '▶ 开始执行 GBIFlow',
-        'btn_stop': '⏹ 停止执行',
-        'status_stopped': '状态：已被用户停止。',
         'btn_open': '📁 打开输出文件夹',
         'proc_status': ' 进程状态 ',
         'status_idle': '状态：等待启动参数。',
@@ -759,7 +747,7 @@ LANG_STRINGS = {
         'theme_system': 'システム標準',
         'sec_info_title': ' 4. 情報・引用・ライセンス ',
         'disclaimer': '📌 免責事項: GBIFlowは独立したオープンソースツールであり、GBIF事務局の公式承認を受けたものではありません。',
-        'citation': '📖 引用: Romano, G.M. (2026). GBIFlow: An interactive Python workflow for reproducible biodiversity inventorying and spatial data extraction.',
+        'citation': '📖 引用: Romano, G.M. & Suárez-Fontanella, D. (2026). GBIFlow: An interactive Python workflow for reproducible biodiversity inventorying and spatial data extraction. Journal X(X): xx-xx. DOI: [Pending]',
         'btn_gbif': '🌐 公式 GBIF.org Webサイト',
         'btn_github': '💻 GBIFlow GitHub リポジトリ',
         'btn_save_cfg': '💾 設定を保存',
@@ -787,8 +775,6 @@ LANG_STRINGS = {
         'msg_invalid_taxon': '⚠️ 分類群グループフィルターを確認してください',
         'msg_invalid_region': '⚠️ 地理的地域フィルターを確認してください',
         'btn_start': '▶ GBIFlow 実行開始',
-        'btn_stop': '⏹ 実行停止',
-        'status_stopped': 'ステータス: ユーザーにより停止されました。',
         'btn_open': '📁 出力フォルダを開く',
         'proc_status': ' プロセスステータス ',
         'status_idle': 'ステータス: パラメータ開始待ち。',
@@ -859,7 +845,7 @@ LANG_STRINGS = {
         'theme_system': 'सिस्टम डिफ़ॉल्ट',
         'sec_info_title': ' 4. जानकारी, उद्धरण और लाइसेंस ',
         'disclaimer': '📌 अस्वीकरण: GBIFlow एक स्वतंत्र ओपन-सोर्स टूल है और आधिकारिक तौर पर GBIF से संबद्ध नहीं है।',
-        'citation': '📖 उद्धरण: Romano, G.M. (2026). GBIFlow: An interactive Python workflow for reproducible biodiversity inventorying and spatial data extraction.',
+        'citation': '📖 उद्धरण: Romano, G.M. & Suárez-Fontanella, D. (2026). GBIFlow: An interactive Python workflow for reproducible biodiversity inventorying and spatial data extraction. Journal X(X): xx-xx. DOI: [Pending]',
         'btn_gbif': '🌐 आधिकारिक GBIF.org वेबसाइट',
         'btn_github': '💻 GBIFlow GitHub रिपॉजिटरी',
         'btn_save_cfg': '💾 सेटिंग्स सहेजें',
@@ -887,8 +873,6 @@ LANG_STRINGS = {
         'msg_invalid_taxon': '⚠️ वर्गीकरण समूह फ़िल्टर जांचें',
         'msg_invalid_region': '⚠️ भौगोलिक क्षेत्र फ़िल्टर जांचें',
         'btn_start': '▶ GBIFlow निष्पादन शुरू करें',
-        'btn_stop': '⏹ निष्पादन रोकें',
-        'status_stopped': 'स्थिति: उपयोगकर्ता द्वारा रोका गया।',
         'btn_open': '📁 आउटपुट फ़ोल्डर खोलें',
         'proc_status': ' प्रक्रिया स्थिति ',
         'status_idle': 'स्थिति: पैरामीटर प्रारंभ की प्रतीक्षा में।',
@@ -1284,7 +1268,7 @@ LICENSE & USE TERMS:
   - License: MIT License
 
 HOW TO CITE THIS WORKFLOW & METHODOLOGY:
-  Romano, G.M. {exec_year}. GBIFlow: An interactive Python workflow for reproducible biodiversity inventorying and spatial data extraction. Journal X(X): xx-xx. DOI:
+  Romano, G.M. & Suárez-Fontanella, D. ({exec_year}). GBIFlow: An interactive Python workflow for reproducible biodiversity inventorying and spatial data extraction. Journal X(X): xx-xx. DOI: [Pending]
 
 RECOMMENDED GBIF DATA CITATION STANDARD:
   GBIF.org ({exec_year}), GBIF Occurrence API Download.
@@ -1320,7 +1304,6 @@ class GBIFlowGUIApp(tk.Tk):
         
         self.log_queue = queue.Queue()
         self.is_running = False
-        self.stop_requested = False
         self._widgets_created = False
 
         # Saved Config State
@@ -1736,9 +1719,6 @@ class GBIFlowGUIApp(tk.Tk):
         self.btn_start = ttk.Button(ctrl_frame, text=self._get_str('btn_start'), style='Accent.TButton', command=self._start_execution)
         self.btn_start.pack(side=tk.LEFT, padx=5)
 
-        self.btn_stop = ttk.Button(ctrl_frame, text=self._get_str('btn_stop'), style='Stop.TButton', command=self._stop_execution_action, state="disabled")
-        self.btn_stop.pack(side=tk.LEFT, padx=5)
-
         self.btn_open_folder = ttk.Button(ctrl_frame, text=self._get_str('btn_open'), command=self._open_output_folder)
         self.btn_open_folder.pack(side=tk.LEFT, padx=5)
 
@@ -1835,7 +1815,6 @@ class GBIFlowGUIApp(tk.Tk):
         _safe_cfg('btn_next_exec', text=self._get_str('btn_next_exec'))
 
         _safe_cfg('btn_start', text=self._get_str('btn_start'))
-        _safe_cfg('btn_stop', text=self._get_str('btn_stop'))
         _safe_cfg('btn_open_folder', text=self._get_str('btn_open'))
         _safe_cfg('status_frame', text=self._get_str('proc_status'))
         _safe_cfg('console_frame', text=self._get_str('console_title'))
@@ -2016,7 +1995,6 @@ class GBIFlowGUIApp(tk.Tk):
 
             self.style.configure('Accent.TButton', background=primary, foreground="white")
             self.style.configure('Validate.TButton', background="#0284C7", foreground="white")
-            self.style.configure('Stop.TButton', background="#D90429", foreground="white")
 
             # Direct Widget Color Overrides
             if hasattr(self, 'lbl_header_title'):
@@ -2290,15 +2268,6 @@ class GBIFlowGUIApp(tk.Tk):
     # EXECUTION THREAD MANAGEMENT
     # ----------------------------------------------------------------------
 
-    def _stop_execution_action(self):
-        if self.is_running:
-            self.stop_requested = True
-            self.log("[WARNING] Stop requested by user. Halting process...")
-            if hasattr(self, 'lbl_status'):
-                self.lbl_status.configure(text=self._get_str('status_stopped'), foreground="#D90429")
-            if hasattr(self, 'btn_stop'):
-                self.btn_stop.configure(state="disabled")
-
     def _start_execution(self):
         if self.is_running:
             messagebox.showinfo("En ejecución", "El proceso de GBIFlow ya se encuentra corriendo.")
@@ -2356,12 +2325,9 @@ class GBIFlowGUIApp(tk.Tk):
         os.makedirs(final_output_dir, exist_ok=True)
 
         self.btn_start.configure(state="disabled")
-        if hasattr(self, 'btn_stop'):
-            self.btn_stop.configure(state="normal")
         self.lbl_status.configure(text=self._get_str('status_auth'))
         self.progressbar['value'] = 0
         self.is_running = True
-        self.stop_requested = False
 
         threading.Thread(target=self._run_workflow_worker, args=(final_output_dir, gbif_user, gbif_pass, user_email), daemon=True).start()
 
@@ -2486,30 +2452,20 @@ class GBIFlowGUIApp(tk.Tk):
             total_occurrences = self._process_batch_gui(session, species_keys, region_name, countries_list, bor_selected, coord_filter, generate_supp, supp_fields, output_dir, user_email, taxon_name) or 0
             elapsed_sec = time.time() - start_time
 
-            if getattr(self, 'stop_requested', False):
-                self.lbl_status.configure(text=self._get_str('status_stopped'), foreground="#D90429")
-                self.log("\n==================================================")
-                self.log(f" ⏹ PROCESS STOPPED BY USER (after {elapsed_sec:.2f} seconds)")
-                self.log(f" Results directory (partial): {os.path.abspath(output_dir)}")
-                self.log("==================================================")
-            else:
-                self.lbl_status.configure(text=f"{self._get_str('status_done')} ({len(species_keys)} species, {total_occurrences:,} occurrences in {elapsed_sec:.2f}s)")
-                self.log("\n==================================================")
-                self.log(f" 🎉 PROCESS COMPLETED SUCCESSFULLY (in {elapsed_sec:.2f} seconds)")
-                self.log(f" Total species processed: {len(species_keys)}")
-                self.log(f" Total occurrences retrieved: {total_occurrences:,}")
-                self.log(f" Results directory: {os.path.abspath(output_dir)}")
-                self.log("==================================================")
+            self.lbl_status.configure(text=f"{self._get_str('status_done')} ({len(species_keys)} species, {total_occurrences:,} occurrences in {elapsed_sec:.2f}s)")
+            self.log("\n==================================================")
+            self.log(f" 🎉 PROCESS COMPLETED SUCCESSFULLY (in {elapsed_sec:.2f} seconds)")
+            self.log(f" Total species processed: {len(species_keys)}")
+            self.log(f" Total occurrences retrieved: {total_occurrences:,}")
+            self.log(f" Results directory: {os.path.abspath(output_dir)}")
+            self.log("==================================================")
 
         except Exception as e:
             self.log(f"[CRITICAL ERROR] An unexpected error occurred: {e}")
             self.lbl_status.configure(text=self._get_str('status_crit_err'))
         finally:
             self.btn_start.configure(state="normal")
-            if hasattr(self, 'btn_stop'):
-                self.btn_stop.configure(state="disabled")
             self.is_running = False
-            self.stop_requested = False
 
     def _process_batch_gui(self, session, species_keys, region_name, countries, bor_selected, coord_filter, generate_supp, supp_fields, output_dir, user_email, taxon_name):
 
@@ -2577,9 +2533,6 @@ class GBIFlowGUIApp(tk.Tk):
 
         with ThreadPoolExecutor(max_workers=4) as executor:
             for i in range(0, len(pending_keys), batch_size):
-                if getattr(self, 'stop_requested', False):
-                    self.log("[WARNING] Processing halted by user request.")
-                    break
                 chunk_keys = pending_keys[i:i + batch_size]
                 future_to_key = {
                     executor.submit(
@@ -2588,12 +2541,6 @@ class GBIFlowGUIApp(tk.Tk):
                 }
 
                 for future in as_completed(future_to_key):
-                    if getattr(self, 'stop_requested', False):
-                        try:
-                            executor.shutdown(wait=False, cancel_futures=True)
-                        except Exception:
-                            pass
-                        break
                     sp_k = future_to_key[future]
                     try:
                         record, supp_recs, err = future.result()
