@@ -1,0 +1,40 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+
+title: "GBIFlow: An interactive Python workflow for reproducible biodiversity inventorying and spatial data extraction from GBIF"
+
+type: software
+
+authors:
+  - family-names: "Romano"
+    given-names: "Gonzalo M."
+    affiliation: "University of Salamanca"
+    orcid: "https://orcid.org/0000-0002-6316-5246"
+
+  - family-names: "Suárez-Fontanella"
+    given-names: "Duvier"
+    orcid: "https://orcid.org/0000-0002-3891-0187"
+
+
+version: "1.0.0"
+
+license: MIT
+
+repository-code: "https://github.com/gromano-fungi/GBIFlow"
+
+abstract: >
+  An open-source Python workflow for interactive,
+  reproducible biodiversity inventorying, taxonomic
+  resolution and spatial occurrence-data extraction
+  through the GBIF API.
+
+keywords:
+  - biodiversity
+  - GBIF
+  - Python
+  - biodiversity informatics
+  - scientific software
+  - ecology
+  - biogeography
+  - reproducibility
+

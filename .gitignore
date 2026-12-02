@@ -1,0 +1,77 @@
+# ==========================================
+# GBIFlow - Git ignore configuration
+# ==========================================
+
+# Python cache and compiled files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+venv/
+.venv/
+env/
+.env
+.env.*
+!.env.example
+
+# Python packaging and build files
+build/
+dist/
+*.egg-info/
+.eggs/
+*.spec
+
+# Credentials and private configuration
+credentials.json
+credentials.txt
+gbif_credentials.*
+gbiflow_credentials.*
+gbiflow_config.json
+secrets.json
+secrets/
+*.key
+*.pem
+
+# GBIFlow generated files
+gbiflow_checkpoint.json
+gbiflow_error_log.csv
+gbiflow_results.csv
+gbiflow_supplementary.csv
+gbiflow_citation_metadata.txt
+gbiflow_metadata_citation.csv
+
+# Generated datasets and results
+/output/
+/outputs/
+/results/
+/downloads/
+/logs/
+*.log
+
+# Testing and coverage
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# Jupyter notebooks
+.ipynb_checkpoints/
+
+# IDE configuration
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Temporary files
+*.tmp
+*.bak
+*.temp
+
