@@ -1,4 +1,4 @@
-# GBIFlow v1.0: Desktop GUI & Interactive Biodiversity Data Extraction Workflow.
+# GBIFlow v1.0: Desktop GUI & Interactive Biodiversity Data Extraction Workflow
 
 **GBIFlow** is an interactive, high-throughput Python workflow designed for scientific biodiversity inventorying, territorial species occurrence metrics extraction, spatial coordinate retrieval, and custom data modeling via the Global Biodiversity Information Facility (GBIF) REST API.
 
@@ -9,7 +9,7 @@ Developed for researchers, taxonomists, biogeographers, and ecological niche mod
 ## Key Features
 
 - **Dual Execution Interfaces**:
-  - **Desktop GUI Application (`GBIFlow_v1_0_app.py`)**: Fully interactive graphical interface built with Tkinter, featuring dynamic 8-language localization, light/dark themes, photo previews, and one-click execution.
+  - **Desktop GUI Application (`GBIFlow_v1_0_app.py`)**: Fully interactive graphical interface built with Tkinter, featuring dynamic 8-language localization, light/dark themes, photo previews, process halting, and one-click execution.
   - **Terminal / Console & Cloud Workflow (`GBIFlow_v1_0_console.py` / `GBIFlow_v1_0.py`)**: Interactive command-line script for local terminal execution or cloud setup in Google Colab.
 - **Multilingual Support (8 Languages)**: Real-time dynamic language switching across 8 languages (English, Spanish, German, Portuguese, French, Chinese, Japanese, and Hindi).
 - **Color Theme Schemes**: Light, Dark, and System Default themes with high-contrast text tuning for custom entries and dark-mode console logs.
@@ -22,7 +22,7 @@ Developed for researchers, taxonomists, biogeographers, and ecological niche mod
   - **Preset 3 (Custom Output Builder)**: Build a custom CSV layout with user-defined, API-validated occurrence columns.
 - **Unique Output Folder Versioning & Overwrite Protection**: Automatic non-destructive directory versioning (`_v2`, `_v3`, etc.) if previous execution data exists for the same taxon and region.
 - **Automatic Matrix Chunking (50,000 Rows Limit)**: To prevent file corruption and guarantee instant compatibility with AI tools and LLMs (such as Gemini, Claude, ChatGPT, etc.), Google Sheets, and Excel, datasets exceeding 50,000 rows are automatically split into sequential files (`gbiflow_results_part1.csv`, `gbiflow_results_part2.csv`, etc.).
-- **Parallel Batch Processing**: Multi-threaded extraction (`ThreadPoolExecutor`) with exponential backoff retry strategies to maximize throughput while avoiding rate-limiting.
+- **Parallel Batch Processing & Process Control**: Multi-threaded extraction (`ThreadPoolExecutor`) with exponential backoff retry strategies, alongside a red **Stop Execution** button for immediate, user-controlled halting at any point during batch execution.
 - **Incremental Checkpoint Management**: Automatic state persistence (`gbiflow_checkpoint.json`). Interrupted sessions can be resumed from the exact point of stoppage without repeating API queries.
 - **Google-Style Search Metrics & Summary**: Reports total species evaluated, total occurrences retrieved, and execution time in seconds (`Process completed successfully in X.XX seconds — N species, M occurrences`).
 - **Academic Citation Compliance**: Automatically generates a `gbiflow_citation_metadata.txt` file containing execution parameters, active filters, and dynamic execution year for GBIF data attribution.
@@ -44,8 +44,8 @@ python GBIFlow_v1_0_app.py
 For users who do not have Python installed on their personal computers:
 1. Go to the **Releases** section of this repository.
 2. Download the executable corresponding to your operating system:
-   - **Windows**: Download `GBIFlow_v1_0_Windows.exe`
-   - **macOS**: Download `GBIFlow_v1_0_macOS`
+   - **Windows**: Download `GBIFlow_v1.0_Windows.exe`
+   - **macOS**: Download `GBIFlow_v1.0_macOS`
 3. Double-click the downloaded file. Results will automatically save into your system's **Downloads** folder (`~/Downloads/GBIFlow_Output`).
 
 ### 3. Local Terminal / Console Script
