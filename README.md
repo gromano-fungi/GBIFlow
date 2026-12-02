@@ -1,4 +1,4 @@
-# GBIFlow v1.0: Desktop GUI & Interactive Biodiversity Data Extraction Workflow
+# GBIFlow v1.0: Desktop GUI & Interactive Biodiversity Data Extraction Workflow.
 
 **GBIFlow** is an interactive, high-throughput Python workflow designed for scientific biodiversity inventorying, territorial species occurrence metrics extraction, spatial coordinate retrieval, and custom data modeling via the Global Biodiversity Information Facility (GBIF) REST API.
 
