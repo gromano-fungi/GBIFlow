@@ -159,7 +159,7 @@ LANG_STRINGS = {
         'theme_system': 'System Default',
         'sec_info_title': ' 4. Information, Citation & License ',
         'disclaimer': '📌 Disclaimer: GBIFlow is an independent open-source tool and is not officially affiliated with, maintained by, or endorsed by the GBIF Secretariat.',
-        'citation': '📖 Citation: Romano, G.M. & Suárez-Fontanella, D. (2026). GBIFlow: An interactive Python workflow for reproducible biodiversity inventorying and spatial data extraction. Journal X(X): xx-xx. DOI: [Pending]',
+        'citation': '📖 Citation: Romano, G.M. (2026). GBIFlow: An interactive Python workflow for reproducible biodiversity inventorying and spatial data extraction.',
         'btn_gbif': '🌐 Official GBIF.org Website',
         'btn_github': '💻 GBIFlow GitHub Repository',
         'btn_save_cfg': '💾 Save Settings',
@@ -257,7 +257,7 @@ LANG_STRINGS = {
         'theme_system': 'Predeterminado del Sistema',
         'sec_info_title': ' 4. Información, Cita y Licencia ',
         'disclaimer': '📌 Descargo: GBIFlow es una herramienta independiente de código abierto y no está afiliada ni respaldada oficialmente por GBIF.',
-        'citation': '📖 Cita: Romano, G.M. & Suárez-Fontanella, D. (2026). GBIFlow: An interactive Python workflow for reproducible biodiversity inventorying and spatial data extraction. Journal X(X): xx-xx. DOI: [Pending]',
+        'citation': '📖 Cita: Romano, G.M. (2026). GBIFlow: An interactive Python workflow for reproducible biodiversity inventorying and spatial data extraction.',
         'btn_gbif': '🌐 Sitio Oficial GBIF.org',
         'btn_github': '💻 Repositorio GitHub de GBIFlow',
         'btn_save_cfg': '💾 Guardar Configuración',
@@ -355,7 +355,7 @@ LANG_STRINGS = {
         'theme_system': 'Systemstandard',
         'sec_info_title': ' 4. Information, Zitation & Lizenz ',
         'disclaimer': '📌 Hinweis: GBIFlow ist ein unabhängiges Open-Source-Tool und steht in keiner offiziellen Verbindung zu GBIF.',
-        'citation': '📖 Zitation: Romano, G.M. & Suárez-Fontanella, D. (2026). GBIFlow: An interactive Python workflow for reproducible biodiversity inventorying and spatial data extraction. Journal X(X): xx-xx. DOI: [Pending]',
+        'citation': '📖 Zitation: Romano, G.M. (2026). GBIFlow: An interactive Python workflow for reproducible biodiversity inventorying and spatial data extraction.',
         'btn_gbif': '🌐 Offizielle GBIF.org-Website',
         'btn_github': '💻 GBIFlow GitHub-Repository',
         'btn_save_cfg': '💾 Einstellungen speichern',
@@ -453,7 +453,7 @@ LANG_STRINGS = {
         'theme_system': 'Padrão do Sistema',
         'sec_info_title': ' 4. Informações, Citação e Licença ',
         'disclaimer': '📌 Aviso: GBIFlow é uma ferramenta independente de código aberto e não possui afiliação oficial com o GBIF.',
-        'citation': '📖 Citação: Romano, G.M. & Suárez-Fontanella, D. (2026). GBIFlow: An interactive Python workflow for reproducible biodiversity inventorying and spatial data extraction. Journal X(X): xx-xx. DOI: [Pending]',
+        'citation': '📖 Citação: Romano, G.M. (2026). GBIFlow: An interactive Python workflow for reproducible biodiversity inventorying and spatial data extraction.',
         'btn_gbif': '🌐 Site Oficial GBIF.org',
         'btn_github': '💻 Repositório GitHub do GBIFlow',
         'btn_save_cfg': '💾 Salvar Configurações',
@@ -551,7 +551,7 @@ LANG_STRINGS = {
         'theme_system': 'Système par Défaut',
         'sec_info_title': ' 4. Informations, Citation & Licence ',
         'disclaimer': "📌 Avertissement: GBIFlow est un outil indépendant open-source et n'est pas affilié officiellement au GBIF.",
-        'citation': '📖 Citation: Romano, G.M. & Suárez-Fontanella, D. (2026). GBIFlow: An interactive Python workflow for reproducible biodiversity inventorying and spatial data extraction. Journal X(X): xx-xx. DOI: [Pending]',
+        'citation': '📖 Citation: Romano, G.M. (2026). GBIFlow: An interactive Python workflow for reproducible biodiversity inventorying and spatial data extraction.',
         'btn_gbif': '🌐 Site Officiel GBIF.org',
         'btn_github': '💻 Dépôt GitHub GBIFlow',
         'btn_save_cfg': '💾 Enregistrer Paramètres',
@@ -649,7 +649,7 @@ LANG_STRINGS = {
         'theme_system': '系统默认',
         'sec_info_title': ' 4. 信息、引用与许可 ',
         'disclaimer': '📌 免责声明: GBIFlow 是一个独立的开源工具，未获得 GBIF 秘书处的官方认可或关联。',
-        'citation': '📖 引用: Romano, G.M. & Suárez-Fontanella, D. (2026). GBIFlow: An interactive Python workflow for reproducible biodiversity inventorying and spatial data extraction. Journal X(X): xx-xx. DOI: [Pending]',
+        'citation': '📖 引用: Romano, G.M. (2026). GBIFlow: An interactive Python workflow for reproducible biodiversity inventorying and spatial data extraction.',
         'btn_gbif': '🌐 官方 GBIF.org 网站',
         'btn_github': '💻 GBIFlow GitHub 仓库',
         'btn_save_cfg': '💾 保存设置',
@@ -747,7 +747,7 @@ LANG_STRINGS = {
         'theme_system': 'システム標準',
         'sec_info_title': ' 4. 情報・引用・ライセンス ',
         'disclaimer': '📌 免責事項: GBIFlowは独立したオープンソースツールであり、GBIF事務局の公式承認を受けたものではありません。',
-        'citation': '📖 引用: Romano, G.M. & Suárez-Fontanella, D. (2026). GBIFlow: An interactive Python workflow for reproducible biodiversity inventorying and spatial data extraction. Journal X(X): xx-xx. DOI: [Pending]',
+        'citation': '📖 引用: Romano, G.M. (2026). GBIFlow: An interactive Python workflow for reproducible biodiversity inventorying and spatial data extraction.',
         'btn_gbif': '🌐 公式 GBIF.org Webサイト',
         'btn_github': '💻 GBIFlow GitHub リポジトリ',
         'btn_save_cfg': '💾 設定を保存',
@@ -845,7 +845,7 @@ LANG_STRINGS = {
         'theme_system': 'सिस्टम डिफ़ॉल्ट',
         'sec_info_title': ' 4. जानकारी, उद्धरण और लाइसेंस ',
         'disclaimer': '📌 अस्वीकरण: GBIFlow एक स्वतंत्र ओपन-सोर्स टूल है और आधिकारिक तौर पर GBIF से संबद्ध नहीं है।',
-        'citation': '📖 उद्धरण: Romano, G.M. & Suárez-Fontanella, D. (2026). GBIFlow: An interactive Python workflow for reproducible biodiversity inventorying and spatial data extraction. Journal X(X): xx-xx. DOI: [Pending]',
+        'citation': '📖 उद्धरण: Romano, G.M. (2026). GBIFlow: An interactive Python workflow for reproducible biodiversity inventorying and spatial data extraction.',
         'btn_gbif': '🌐 आधिकारिक GBIF.org वेबसाइट',
         'btn_github': '💻 GBIFlow GitHub रिपॉजिटरी',
         'btn_save_cfg': '💾 सेटिंग्स सहेजें',
@@ -1268,7 +1268,7 @@ LICENSE & USE TERMS:
   - License: MIT License
 
 HOW TO CITE THIS WORKFLOW & METHODOLOGY:
-  Romano, G.M. & Suárez-Fontanella, D. ({exec_year}). GBIFlow: An interactive Python workflow for reproducible biodiversity inventorying and spatial data extraction. Journal X(X): xx-xx. DOI: [Pending]
+  Romano, G.M. {exec_year}. GBIFlow: An interactive Python workflow for reproducible biodiversity inventorying and spatial data extraction. Journal X(X): xx-xx. DOI:
 
 RECOMMENDED GBIF DATA CITATION STANDARD:
   GBIF.org ({exec_year}), GBIF Occurrence API Download.
