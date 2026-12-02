@@ -783,7 +783,7 @@ WORKFLOW PARAMETERS:
   - Maximum Rows Per CSV File: {MAX_ROWS_PER_FILE} (Auto-partitioning active)
 
 HOW TO CITE THIS WORKFLOW & METHODOLOGY:
-  Romano, G.M. & Suárez-Fontanella, D. ({exec_year}). GBIFlow: An interactive Python workflow for reproducible biodiversity inventorying and spatial data extraction. Journal X(X): xx-xx. DOI:
+  Romano, G.M. & Suárez-Fontanella, D. (2026). GBIFlow: An interactive Python workflow for reproducible biodiversity inventorying and spatial data extraction. Journal X(X): xx-xx. DOI:
 
 DISCLAIMER:
   GBIFlow is an independent, community-developed open-source workflow and is not
