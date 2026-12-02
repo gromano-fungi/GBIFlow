@@ -9,7 +9,7 @@
 # License: MIT License
 #
 # HOW TO CITE THIS WORKFLOW & METHODOLOGY:
-#   Romano, G.M. & Pérez Gorjón, S. 2026. GBIFlow: An interactive Python workflow for reproducible biodiversity inventorying and spatial data extraction. Journal X(X): xx-xx. DOI:
+#   Romano, G.M. & Suárez-Fontanella, D. (2026). GBIFlow: An interactive Python workflow for reproducible biodiversity inventorying and spatial data extraction. Journal X(X): xx-xx. DOI:
 #
 # RECOMMENDED DATA CITATION (GBIF Policy):
 #   GBIF.org (2026), GBIF Occurrence API Download.
@@ -320,21 +320,31 @@ def wait_for_exit():
 
 
 def setup_environment_and_drive():
-    """Configures default base output folder in system Downloads (~/Downloads/GBIFlow_Output)."""
+    """Configures default output folder in system Downloads (~/Downloads/GBIFlow_Output)."""
     print('')
     print('==================================================')
     print(' 0. LOCAL STORAGE & ENVIRONMENT SETUP (DESKTOP)')
     print('==================================================')
     
     downloads_path = os.path.join(os.path.expanduser('~'), 'Downloads', 'GBIFlow_Output')
-    print(f'[INFO] Default local base output directory: {downloads_path}')
+    print(f'[INFO] Default local output directory: {downloads_path}')
     
     custom_path = input('Press Enter to use default directory or type a custom folder path: ').strip()
-    base_output_dir = custom_path if custom_path else downloads_path
+    target_dir = custom_path if custom_path else downloads_path
 
-    os.makedirs(base_output_dir, exist_ok=True)
-    print(f'[INFO] Base output directory set to: {os.path.abspath(base_output_dir)}')
-    return base_output_dir
+    output_dir = target_dir
+    if os.path.exists(output_dir) and os.listdir(output_dir):
+        counter = 2
+        while True:
+            candidate = f"{target_dir}_v{counter}"
+            if not os.path.exists(candidate) or not os.listdir(candidate):
+                output_dir = candidate
+                break
+            counter += 1
+
+    os.makedirs(output_dir, exist_ok=True)
+    print(f'[INFO] Output directory set to: {os.path.abspath(output_dir)}')
+    return output_dir
 
 
 # ==============================================================================
@@ -773,7 +783,7 @@ WORKFLOW PARAMETERS:
   - Maximum Rows Per CSV File: {MAX_ROWS_PER_FILE} (Auto-partitioning active)
 
 HOW TO CITE THIS WORKFLOW & METHODOLOGY:
-  Romano, G.M. & Pérez Gorjón, S. {exec_year}. GBIFlow: An interactive Python workflow for reproducible biodiversity inventorying and spatial data extraction. Journal X(X): xx-xx. DOI:
+  Romano, G.M. & Suárez-Fontanella, D. ({exec_year}). GBIFlow: An interactive Python workflow for reproducible biodiversity inventorying and spatial data extraction. Journal X(X): xx-xx. DOI:
 
 DISCLAIMER:
   GBIFlow is an independent, community-developed open-source workflow and is not
