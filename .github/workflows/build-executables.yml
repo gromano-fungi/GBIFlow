@@ -3,6 +3,9 @@ name: Build GBIFlow Executables (Windows & macOS - App & Console)
 on:
   push:
     branches: [ "main", "master" ]
+    tags: [ "v*", "*.*.*" ]
+  release:
+    types: [ published ]
   workflow_dispatch:
 
 jobs:
@@ -48,7 +51,7 @@ jobs:
                   StringStruct('FileDescription', 'GBIFlow Desktop Application'),
                   StringStruct('FileVersion', '1.0.0.0'),
                   StringStruct('InternalName', 'GBIFlow'),
-                  StringStruct('LegalCopyright', 'Copyright (c) 2026 Guillermo M. Romano'),
+                  StringStruct('LegalCopyright', 'Copyright (c) 2026 Gonzalo M. Romano & D. Suárez-Fontanella'),
                   StringStruct('OriginalFilename', 'GBIFlow_App_Windows.exe'),
                   StringStruct('ProductName', 'GBIFlow Desktop Workflow'),
                   StringStruct('ProductVersion', '1.0.0.0')
@@ -87,11 +90,22 @@ jobs:
     - name: Upload Windows Executables Artifacts
       uses: actions/upload-artifact@v4
       with:
-        name: GBIFlow_Windows_Executables
+        name: GBIFlow_v1_0_Windows
         path: |
           dist/GBIFlow_App_Windows.exe
           dist/GBIFlow_Console_Windows.exe
           dist/checksums_windows.txt
+
+    - name: Upload Executables to GitHub Release
+      uses: softprops/action-gh-release@v2
+      if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'release'
+      with:
+        files: |
+          dist/GBIFlow_App_Windows.exe
+          dist/GBIFlow_Console_Windows.exe
+          dist/checksums_windows.txt
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   build-macos:
     name: Build macOS Executables (Native Binaries)
@@ -137,8 +151,19 @@ jobs:
     - name: Upload macOS Executables Artifacts
       uses: actions/upload-artifact@v4
       with:
-        name: GBIFlow_macOS_Executables
+        name: GBIFlow_v1_0_macOS
         path: |
           dist/GBIFlow_App_macOS*
           dist/GBIFlow_Console_macOS
           dist/checksums_macos.txt
+
+    - name: Upload Executables to GitHub Release
+      uses: softprops/action-gh-release@v2
+      if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'release'
+      with:
+        files: |
+          dist/GBIFlow_App_macOS*
+          dist/GBIFlow_Console_macOS
+          dist/checksums_macos.txt
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
