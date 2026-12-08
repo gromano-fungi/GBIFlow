@@ -198,6 +198,30 @@ RECOMMENDED GBIF DATA CITATION STANDARD:
 
 ---
 
+## Scientific Reproducibility
+
+GBIFlow can save a lightweight JSON certificate that records the extraction method and the SHA-256 hash of every scientific CSV, including supplementary and split files. It records the GBIFlow edition, version and source or executable fingerprint, the Git commit when available, the effective GBIF parameters, the citation information, and any extraction errors. A certificate contains no credentials or GBIF response bodies.
+
+1. **Generate a certificate.** In the desktop app, leave **Generate reproducibility certificate** checked in **Execution & Console** and run an extraction. In the console, select **New extraction** and accept the certificate prompt. The file is saved as `gbiflow_reproducibility_certificate.json` in the results folder.
+2. **Repeat the extraction.** In the desktop app, click **Load certificate**. In the console, select **Load certificate and repeat extraction** and enter its path. Review the original extraction summary and confirm. GBIFlow uses the original taxon keys and effective filters with your own GBIF credentials. The new results go into a separate verification folder.
+3. **Review verification.** The new folder contains `gbiflow_reproducibility_verification.json`. It lists original and new hashes and identifies changed, missing, and unexpected files. The certificate option controls whether the desktop app also saves a new certificate during verification.
+
+| Verification status | Meaning |
+|---|---|
+| `EXACT_MATCH` | Every expected scientific CSV matches byte for byte and there are no additional scientific CSVs. |
+| `MISMATCH` | Both extractions completed, and at least one scientific CSV changed, is missing, or is unexpected. |
+| `INCOMPLETE` | The original or repeated extraction is incomplete. An unverified resume, failed query, or incomplete output prevents an exact-match verdict. |
+| `INCOMPATIBLE_VERSION` | The schema, GBIFlow version, edition, or extraction method is unsupported by the running edition. |
+| `INVALID_CERTIFICATE` | The JSON or its required metadata is invalid or inconsistent. |
+
+Use the same edition to verify a certificate. The GUI derives first and last years from GBIF year facets using the original reference year. The console uses separate count and sorted occurrence queries. The supplementary export in both editions requests georeferenced occurrences in pages of 300, up to 3,000 records per species. The occurrence total sums the per-species occurrence counts from the main table, and the supplementary row total counts the records actually exported.
+
+GBIF is a dynamic data source. The certificate lets you repeat the methodology and check the new outputs. It cannot retrieve historical records that GBIF has since changed or removed. SHA-256 verifies that files are identical to the ones described by the certificate. It establishes neither authenticity nor scientific validity. For publications, **keep the original CSVs alongside the certificate** and follow GBIF's data citation guidance. [GBIF citation guidelines](https://www.gbif.org/citation-guidelines)
+
+See the [synthetic example certificate](examples/gbiflow_reproducibility_certificate_sample.json). Its hashes describe simulated data, so a live GBIF verification can differ. The automated tests use simulated responses and run with `python3 -m unittest discover -s tests -v`.
+
+---
+
 ## Automated CI/CD (GitHub Actions)
 
 This repository includes a GitHub Actions workflow (`.github/workflows/build-executables.yml`) that automatically compiles standalone executables for **Windows** (`.exe`) and **macOS** (native binary) on every release or main branch commit.

@@ -1,0 +1,130 @@
+{
+  "schema_version": 1,
+  "run_id": "0bdfc266-537c-4acd-8c4f-34bf558c5cc9",
+  "started_at_utc": "2026-01-15T12:00:00+00:00",
+  "finished_at_utc": "2026-01-15T12:00:05+00:00",
+  "software": {
+    "version": "1.0.0",
+    "edition": "console",
+    "repository": "https://github.com/gromano-fungi/GBIFlow",
+    "python": "3.12.3",
+    "dependencies": {
+      "requests": "2.31.0",
+      "urllib3": "2.0.7"
+    },
+    "fingerprints": {
+      "GBIFlow_v1_0_console.py": "a44fb4547f4f040f7db7aa71d5bfcf4c7c1c31e87f327d56759ffe17ba7fbd1d",
+      "gbiflow_reproducibility.py": "6e826946aaa316163e94fa8fa8170eca0884ff5995c60231c4f2190869507093"
+    },
+    "fingerprint_type": "source"
+  },
+  "configuration": {
+    "taxon_name": "Plantae",
+    "taxon_keys": [
+      "6"
+    ],
+    "taxon_names": [
+      "Plantae"
+    ],
+    "region": "Custom_ES",
+    "countries": [
+      "ES"
+    ],
+    "basis_of_record": "ALL",
+    "coordinates_filter": "WITH_COORDINATES_ONLY",
+    "hasCoordinate": true,
+    "supplementary": {
+      "enabled": true,
+      "preset": "SDM_Preset",
+      "columns": [
+        "speciesKey",
+        "species",
+        "decimalLatitude",
+        "decimalLongitude",
+        "coordinateUncertaintyInMeters",
+        "year"
+      ],
+      "hasCoordinate": true,
+      "initial_offset": 0,
+      "page_size": 300,
+      "maximum_records_per_species": 3000
+    },
+    "inventory": {
+      "facet": "speciesKey",
+      "facet_limit": 50000,
+      "query_limit": 0
+    },
+    "temporal_metrics": {
+      "method": "separate_count_and_sorted_year_queries_v1",
+      "count_query_limit": 0,
+      "year_query_limit": 1,
+      "hasYear": true,
+      "sort": [
+        "year,asc",
+        "year,desc"
+      ],
+      "reference_year": null
+    },
+    "export": {
+      "rows_per_file": 50000,
+      "format": "gbiflow_deterministic_csv_v1",
+      "encoding": "utf-8",
+      "delimiter": ",",
+      "line_ending": "CRLF"
+    }
+  },
+  "citations": {
+    "software": "Romano, G. M. and Suárez-Fontanella, D. GBIFlow 1.0.0. https://github.com/gromano-fungi/GBIFlow",
+    "data": "GBIF Occurrence Search API (v1), accessed during the recorded UTC interval.",
+    "source": "https://api.gbif.org/v1/occurrence/search"
+  },
+  "results": {
+    "status": "COMPLETE",
+    "species_identified": 1,
+    "species_processed": 1,
+    "occurrences": 2,
+    "main_rows": 1,
+    "supplementary_rows": 2,
+    "rows_exported": 3,
+    "errors": [],
+    "files": [
+      {
+        "name": "gbiflow_results.csv",
+        "columns": [
+          "speciesKey",
+          "kingdom",
+          "phylum",
+          "class",
+          "order",
+          "family",
+          "genus",
+          "species",
+          "scientificNameAuthorship",
+          "surveyed_territory",
+          "basis_of_record",
+          "coordinates_filter",
+          "total_territory_occurrences",
+          "first_year_recorded",
+          "last_year_recorded"
+        ],
+        "rows": 1,
+        "bytes": 335,
+        "sha256": "88e89b957b43857c991f2c02c0cc41d7ccf38de6e46958fb34d1b2d7e5113d76"
+      },
+      {
+        "name": "gbiflow_supplementary.csv",
+        "columns": [
+          "speciesKey",
+          "species",
+          "decimalLatitude",
+          "decimalLongitude",
+          "coordinateUncertaintyInMeters",
+          "year"
+        ],
+        "rows": 2,
+        "bytes": 175,
+        "sha256": "4224dd43255dd68f266724571cd961b458c6d925fdb53440b6123f1665b92ee7"
+      }
+    ]
+  }
+}

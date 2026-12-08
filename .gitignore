@@ -40,6 +40,8 @@ gbiflow_results.csv
 gbiflow_supplementary.csv
 gbiflow_citation_metadata.txt
 gbiflow_metadata_citation.csv
+gbiflow_reproducibility_certificate.json
+gbiflow_reproducibility_verification.json
 
 # Generated datasets and results
 /output/
