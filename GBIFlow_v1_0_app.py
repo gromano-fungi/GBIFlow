@@ -14,6 +14,8 @@ import unicodedata
 from datetime import datetime
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
+import gbiflow_reproducibility as repro
+
 import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util import Retry
@@ -118,9 +120,9 @@ COORD_FILTER_OPTIONS = [
 ]
 
 SUPP_PRESET_DATA = [
-    (False, [], 'NONE'),
-    (True, ['speciesKey', 'species', 'decimalLatitude', 'decimalLongitude', 'coordinateUncertaintyInMeters', 'year'], 'SDM_Preset'),
-    (True, ['gbifID', 'species', 'basisOfRecord', 'eventDate', 'countryCode', 'stateProvince', 'locality', 'decimalLatitude', 'decimalLongitude', 'datasetKey'], 'Audit_Preset'),
+    (False, repro.PRESETS['NONE'], 'NONE'),
+    (True, repro.PRESETS['SDM_Preset'], 'SDM_Preset'),
+    (True, repro.PRESETS['Audit_Preset'], 'Audit_Preset'),
     (True, [], 'Custom')
 ]
 
@@ -137,6 +139,15 @@ LANGUAGES = {
 
 LANG_STRINGS = {
     'en': {
+        'chk_generate_certificate': 'Generate reproducibility certificate',
+        'btn_load_certificate': 'Load certificate',
+        'repro_confirm': 'Repeat this extraction using current GBIF data and your configured credentials?',
+        'repro_exact_match': 'All scientific CSV files are identical.',
+        'repro_mismatch': 'The scientific CSV files differ.',
+        'repro_incomplete': 'The original or repeated extraction is incomplete.',
+        'repro_incompatible_version': 'The certificate uses an incompatible schema, edition or method.',
+        'repro_invalid_certificate': 'The certificate is invalid.',
+        'repro_write_error': 'Could not write the certificate or verification report.',
         'title': 'GBIFlow v1.0 — Desktop Biodiversity Workflow (GUI)',
         'header_title': '🌿 GBIFlow v1.0 — Desktop Workflow',
         'header_sub': 'Reproducible biodiversity inventorying and spatial data extraction via GBIF API',
@@ -235,6 +246,15 @@ LANG_STRINGS = {
         ]
     },
     'es': {
+        'chk_generate_certificate': 'Generar certificado de reproducibilidad',
+        'btn_load_certificate': 'Cargar certificado',
+        'repro_confirm': '¿Repetir la extracción con los datos actuales de GBIF y tus credenciales configuradas?',
+        'repro_exact_match': 'Todos los CSV científicos son idénticos.',
+        'repro_mismatch': 'Hay diferencias entre los CSV científicos.',
+        'repro_incomplete': 'La extracción original o la repetida está incompleta.',
+        'repro_incompatible_version': 'El esquema, la edición o el método del certificado es incompatible.',
+        'repro_invalid_certificate': 'El certificado no es válido.',
+        'repro_write_error': 'No se pudo guardar el certificado o el informe de verificación.',
         'title': 'GBIFlow v1.0 — Flujo de Biodiversidad de Escritorio (GUI)',
         'header_title': '🌿 GBIFlow v1.0 — Flujo de Escritorio',
         'header_sub': 'Inventariado reproducible de biodiversidad y extracción de datos espaciales GBIF API',
@@ -333,6 +353,15 @@ LANG_STRINGS = {
         ]
     },
     'de': {
+        'chk_generate_certificate': 'Reproduzierbarkeitszertifikat erstellen',
+        'btn_load_certificate': 'Zertifikat laden',
+        'repro_confirm': 'Abfrage mit aktuellen GBIF-Daten und den hinterlegten Zugangsdaten wiederholen?',
+        'repro_exact_match': 'Alle wissenschaftlichen CSV-Dateien sind identisch.',
+        'repro_mismatch': 'Die wissenschaftlichen CSV-Dateien unterscheiden sich.',
+        'repro_incomplete': 'Die ursprüngliche oder wiederholte Abfrage ist unvollständig.',
+        'repro_incompatible_version': 'Das Schema, die Edition oder die Methode des Zertifikats ist inkompatibel.',
+        'repro_invalid_certificate': 'Das Zertifikat ist ungültig.',
+        'repro_write_error': 'Zertifikat oder Prüfbericht konnte nicht gespeichert werden.',
         'title': 'GBIFlow v1.0 — Desktop Biodiversitäts-Workflow (GUI)',
         'header_title': '🌿 GBIFlow v1.0 — Desktop-Workflow',
         'header_sub': 'Reproduzierbare Biodiversitätsinventarisierung und räumliche Datenextraktion via GBIF API',
@@ -431,6 +460,15 @@ LANG_STRINGS = {
         ]
     },
     'pt': {
+        'chk_generate_certificate': 'Gerar certificado de reprodutibilidade',
+        'btn_load_certificate': 'Carregar certificado',
+        'repro_confirm': 'Repetir a extração com os dados atuais do GBIF e as credenciais configuradas?',
+        'repro_exact_match': 'Todos os CSV científicos são idênticos.',
+        'repro_mismatch': 'Os CSV científicos apresentam diferenças.',
+        'repro_incomplete': 'A extração original ou a repetida está incompleta.',
+        'repro_incompatible_version': 'O esquema, a edição ou o método do certificado é incompatível.',
+        'repro_invalid_certificate': 'O certificado é inválido.',
+        'repro_write_error': 'Não foi possível guardar o certificado ou o relatório de verificação.',
         'title': 'GBIFlow v1.0 — Fluxo de Biodiversidade para Desktop (GUI)',
         'header_title': '🌿 GBIFlow v1.0 — Fluxo de Trabalho Desktop',
         'header_sub': 'Inventariação reprodutível de biodiversidade e extração de dados espaciais via API GBIF',
@@ -529,6 +567,15 @@ LANG_STRINGS = {
         ]
     },
     'fr': {
+        'chk_generate_certificate': 'Générer un certificat de reproductibilité',
+        'btn_load_certificate': 'Charger un certificat',
+        'repro_confirm': 'Relancer cette extraction avec les données GBIF actuelles et vos identifiants configurés ?',
+        'repro_exact_match': 'Tous les fichiers CSV scientifiques sont identiques.',
+        'repro_mismatch': 'Les fichiers CSV scientifiques diffèrent.',
+        'repro_incomplete': 'L’extraction d’origine ou sa répétition est incomplète.',
+        'repro_incompatible_version': 'Le schéma, l’édition ou la méthode du certificat est incompatible.',
+        'repro_invalid_certificate': 'Le certificat est invalide.',
+        'repro_write_error': 'Impossible d’enregistrer le certificat ou le rapport de vérification.',
         'title': 'GBIFlow v1.0 — Flux de Travail Biodiversité Desktop (GUI)',
         'header_title': '🌿 GBIFlow v1.0 — Flux de Travail Desktop',
         'header_sub': 'Inventaire reproductible de la biodiversité et extraction de données spatiales via API GBIF',
@@ -627,6 +674,15 @@ LANG_STRINGS = {
         ]
     },
     'zh': {
+        'chk_generate_certificate': '生成可复现性证书',
+        'btn_load_certificate': '加载证书',
+        'repro_confirm': '是否使用当前 GBIF 数据和已配置的凭据重新提取？',
+        'repro_exact_match': '所有科研 CSV 文件完全相同。',
+        'repro_mismatch': '科研 CSV 文件存在差异。',
+        'repro_incomplete': '原始提取或重新提取不完整。',
+        'repro_incompatible_version': '证书的架构、版本或方法不兼容。',
+        'repro_invalid_certificate': '证书无效。',
+        'repro_write_error': '无法保存证书或验证报告。',
         'title': 'GBIFlow v1.0 — 桌面生物多样性工作流 (GUI)',
         'header_title': '🌿 GBIFlow v1.0 — 桌面工作流',
         'header_sub': '通过 GBIF API 实现可重复的生物多样性清查与空间数据提取',
@@ -725,6 +781,15 @@ LANG_STRINGS = {
         ]
     },
     'ja': {
+        'chk_generate_certificate': '再現性証明書を作成',
+        'btn_load_certificate': '証明書を読み込む',
+        'repro_confirm': '現在の GBIF データと設定済みの認証情報を使用して再抽出しますか？',
+        'repro_exact_match': 'すべての研究用 CSV ファイルが一致しました。',
+        'repro_mismatch': '研究用 CSV ファイルに差異があります。',
+        'repro_incomplete': '元の抽出または再抽出が不完全です。',
+        'repro_incompatible_version': '証明書のスキーマ、エディション、または処理方法に互換性がありません。',
+        'repro_invalid_certificate': '証明書が無効です。',
+        'repro_write_error': '証明書または検証レポートを保存できませんでした。',
         'title': 'GBIFlow v1.0 — デスクトップ生物多様性ワークフロー (GUI)',
         'header_title': '🌿 GBIFlow v1.0 — デスクトップワークフロー',
         'header_sub': 'GBIF APIを介した再現可能な生物多様性インベントリ作成と空間データ抽出',
@@ -823,6 +888,15 @@ LANG_STRINGS = {
         ]
     },
     'hi': {
+        'chk_generate_certificate': 'पुनरुत्पादकता प्रमाणपत्र बनाएँ',
+        'btn_load_certificate': 'प्रमाणपत्र लोड करें',
+        'repro_confirm': 'क्या मौजूदा GBIF डेटा और सहेजी गई लॉगिन जानकारी से निष्कर्षण दोहराएँ?',
+        'repro_exact_match': 'सभी वैज्ञानिक CSV फ़ाइलें समान हैं।',
+        'repro_mismatch': 'वैज्ञानिक CSV फ़ाइलों में अंतर है।',
+        'repro_incomplete': 'मूल या दोहराया गया निष्कर्षण अधूरा है।',
+        'repro_incompatible_version': 'प्रमाणपत्र की संरचना, संस्करण या विधि संगत नहीं है।',
+        'repro_invalid_certificate': 'प्रमाणपत्र अमान्य है।',
+        'repro_write_error': 'प्रमाणपत्र या सत्यापन रिपोर्ट सहेजी नहीं जा सकी।',
         'title': 'GBIFlow v1.0 — डेस्कटॉप जैव विविधता कार्यप्रवाह (GUI)',
         'header_title': '🌿 GBIFlow v1.0 — डेस्कटॉप कार्यप्रवाह',
         'header_sub': 'GBIF API के माध्यम से पुनरुत्पादक जैव विविधता सूची और स्थानिक डेटा निष्कर्षण',
@@ -1066,7 +1140,7 @@ def validate_gbif_occurrence_field(session, field_name):
     return False, None, f"El campo '{clean}' no es reconocido en Darwin Core."
 
 
-def fetch_species_inventory(session, taxon_keys, countries, basis_of_record, coord_filter, log_callback=print):
+def fetch_species_inventory(session, taxon_keys, countries, basis_of_record, coord_filter, log_callback=print, run=None):
     log_callback('[INFO] Querying GBIF API to retrieve unique species list...')
     all_species_keys = set()
 
@@ -1075,7 +1149,7 @@ def fetch_species_inventory(session, taxon_keys, countries, basis_of_record, coo
             'taxonKey': t_key,
             'country': countries,
             'facet': 'speciesKey',
-            'facetLimit': 50000,
+            'facetLimit': repro.INVENTORY_FACET_LIMIT,
             'limit': 0
         }
         
@@ -1089,8 +1163,13 @@ def fetch_species_inventory(session, taxon_keys, countries, basis_of_record, coo
 
         try:
             response = session.get(OCCURRENCE_SEARCH_URL, params=params, timeout=30)
-            response.raise_for_status()
-            data = response.json()
+            if run:
+                data = repro.checked_response(response, 'inventory', 'count', int)
+            else:
+                response.raise_for_status()
+                data = response.json()
+            if run and repro.checked_facets(data, 'SPECIES_KEY', repro.INVENTORY_FACET_LIMIT):
+                run.record_error('inventory_facet_limit_reached', species_key=t_key)
             
             for facet_block in data.get('facets', []):
                 if facet_block.get('field') == 'SPECIES_KEY':
@@ -1099,6 +1178,8 @@ def fetch_species_inventory(session, taxon_keys, countries, basis_of_record, coo
                             all_species_keys.add(str(item['name']))
                     break
         except Exception as e:
+            if run:
+                run.record_error('inventory_request_failed', e, t_key)
             log_callback(f'[ERROR] Inventory extraction failed for taxonKey {t_key}: {e}')
 
     species_keys = list(all_species_keys)
@@ -1106,12 +1187,14 @@ def fetch_species_inventory(session, taxon_keys, countries, basis_of_record, coo
     return species_keys
 
 
-def fetch_taxonomic_hierarchy(session, sp_key):
+def fetch_taxonomic_hierarchy(session, sp_key, run=None):
     target_url = SPECIES_INFO_URL + str(sp_key)
     try:
         resp = session.get(target_url, timeout=20)
-        if resp.status_code == 200:
-            data = resp.json()
+        if run or resp.status_code == 200:
+            data = repro.checked_response(resp, 'taxonomy') if run else resp.json()
+            if run:
+                repro.check_taxonomy(data, sp_key)
             return {
                 'kingdom': data.get('kingdom', 'Unassigned'),
                 'phylum': data.get('phylum', 'Unassigned'),
@@ -1122,8 +1205,9 @@ def fetch_taxonomic_hierarchy(session, sp_key):
                 'species': data.get('species', data.get('canonicalName', 'Unassigned')),
                 'scientificNameAuthorship': data.get('authorship', '')
             }
-    except Exception:
-        pass
+    except Exception as error:
+        if run:
+            raise repro.query_failure('taxonomy_request_failed', error) from error
 
     return {
         'kingdom': 'Unassigned', 'phylum': 'Unassigned', 'class': 'Unassigned',
@@ -1132,7 +1216,7 @@ def fetch_taxonomic_hierarchy(session, sp_key):
     }
 
 
-def fetch_territorial_metrics(session, sp_key, countries, basis_of_record, coord_filter):
+def fetch_territorial_metrics(session, sp_key, countries, basis_of_record, coord_filter, run=None):
     base_params = {'speciesKey': sp_key, 'country': countries}
     if basis_of_record and basis_of_record != 'ALL':
         base_params['basisOfRecord'] = basis_of_record.split(',') if ',' in basis_of_record else basis_of_record
@@ -1142,15 +1226,19 @@ def fetch_territorial_metrics(session, sp_key, countries, basis_of_record, coord
     elif coord_filter == 'WITHOUT_COORDINATES_ONLY':
         base_params['hasCoordinate'] = 'false'
 
-    params = {**base_params, 'facet': 'year', 'facetLimit': 1000, 'limit': 0}
+    params = {**base_params, 'facet': 'year', 'facetLimit': repro.YEAR_FACET_LIMIT, 'limit': 0}
     total_occurrences = 0
     first_year = None
     last_year = None
 
+    reference_year = (run.config['temporal_metrics']['reference_year'] if run
+                      else datetime.now().year)
     try:
         res = session.get(OCCURRENCE_SEARCH_URL, params=params, timeout=20)
-        if res.status_code == 200:
-            data = res.json()
+        if run or res.status_code == 200:
+            data = repro.checked_response(res, 'temporal_metrics', 'count', int) if run else res.json()
+            if run and repro.checked_facets(data, 'YEAR', repro.YEAR_FACET_LIMIT):
+                raise repro.QueryError('year_facet_limit_reached')
             total_occurrences = data.get('count', 0)
             
             for facet_block in data.get('facets', []):
@@ -1160,13 +1248,15 @@ def fetch_territorial_metrics(session, sp_key, countries, basis_of_record, coord
                         val = str(item.get('name', '')).strip()
                         if val.isdigit():
                             y = int(val)
-                            if 0 < y <= datetime.now().year:
+                            if 0 < y <= reference_year:
                                 years.append(y)
                     if years:
                         first_year = min(years)
                         last_year = max(years)
                     break
-    except Exception:
+    except Exception as error:
+        if run:
+            raise repro.query_failure('temporal_metrics_request_failed', error) from error
         total_occurrences = 0
         first_year = None
         last_year = None
@@ -1178,27 +1268,30 @@ def fetch_territorial_metrics(session, sp_key, countries, basis_of_record, coord
     }
 
 
-def fetch_supplementary_occurrences(session, sp_key, countries, basis_of_record, fields_list):
+def fetch_supplementary_occurrences(session, sp_key, countries, basis_of_record, fields_list, run=None):
     params = {
         'speciesKey': sp_key,
         'country': countries,
         'hasCoordinate': 'true',
-        'limit': 300
+        'limit': repro.SUPPLEMENTARY_PAGE_SIZE
     }
     if basis_of_record and basis_of_record != 'ALL':
         params['basisOfRecord'] = basis_of_record.split(',') if ',' in basis_of_record else basis_of_record
 
     records_list = []
     offset = 0
-    max_records = 3000
+    max_records = repro.SUPPLEMENTARY_MAX_RECORDS
 
     while offset < max_records:
         params['offset'] = offset
         try:
             resp = session.get(OCCURRENCE_SEARCH_URL, params=params, timeout=20)
-            if resp.status_code != 200:
-                break
-            results = resp.json().get('results', [])
+            if run:
+                results = repro.checked_results(resp, 'supplementary', params['limit'], offset)
+            else:
+                if resp.status_code != 200:
+                    break
+                results = resp.json().get('results', [])
             if not results:
                 break
                 
@@ -1211,16 +1304,18 @@ def fetch_supplementary_occurrences(session, sp_key, countries, basis_of_record,
             if len(results) < params['limit']:
                 break
             offset += params['limit']
-        except Exception:
+        except Exception as error:
+            if run:
+                raise repro.query_failure('supplementary_request_failed', error) from error
             break
 
-    return records_list
+    return repro.stable_supplementary(records_list, fields_list) if run else records_list
 
 
-def evaluate_single_species(session, sp_key, region_name, countries, bor_selected, coord_filter, generate_supp, supp_fields):
+def evaluate_single_species(session, sp_key, region_name, countries, bor_selected, coord_filter, generate_supp, supp_fields, run=None):
     try:
-        taxonomy = fetch_taxonomic_hierarchy(session, sp_key)
-        metrics = fetch_territorial_metrics(session, sp_key, countries, bor_selected, coord_filter)
+        taxonomy = fetch_taxonomic_hierarchy(session, sp_key, run=run)
+        metrics = fetch_territorial_metrics(session, sp_key, countries, bor_selected, coord_filter, run=run)
         
         record = {
             'speciesKey': sp_key,
@@ -1238,7 +1333,7 @@ def evaluate_single_species(session, sp_key, region_name, countries, bor_selecte
 
         supp_records = []
         if generate_supp and supp_fields:
-            supp_records = fetch_supplementary_occurrences(session, sp_key, countries, bor_selected, supp_fields)
+            supp_records = fetch_supplementary_occurrences(session, sp_key, countries, bor_selected, supp_fields, run=run)
 
         return record, supp_records, None
     except Exception as e:
@@ -1722,6 +1817,18 @@ class GBIFlowGUIApp(tk.Tk):
         self.btn_open_folder = ttk.Button(ctrl_frame, text=self._get_str('btn_open'), command=self._open_output_folder)
         self.btn_open_folder.pack(side=tk.LEFT, padx=5)
 
+        self.btn_load_certificate = ttk.Button(
+            ctrl_frame, text=self._get_str('btn_load_certificate'), command=self._load_certificate,
+        )
+        self.btn_load_certificate.pack(side=tk.LEFT, padx=5)
+
+        self.var_generate_certificate = tk.BooleanVar(value=True)
+        self.chk_generate_certificate = ttk.Checkbutton(
+            self.tab_exec, text=self._get_str('chk_generate_certificate'),
+            variable=self.var_generate_certificate,
+        )
+        self.chk_generate_certificate.pack(anchor=tk.W, padx=10, pady=(0, 5))
+
         # Status & Progress Bar
         self.status_frame = ttk.LabelFrame(self.tab_exec, text=self._get_str('proc_status'), padding=10)
         self.status_frame.pack(fill=tk.X, pady=(0, 10))
@@ -1731,6 +1838,9 @@ class GBIFlowGUIApp(tk.Tk):
 
         self.progressbar = ttk.Progressbar(self.status_frame, mode='determinate')
         self.progressbar.pack(fill=tk.X, pady=5)
+
+        self.lbl_verification = ttk.Label(self.status_frame, text='', wraplength=800)
+        self.lbl_verification.pack(anchor=tk.W)
 
         # Log Console
         self.console_frame = ttk.LabelFrame(self.tab_exec, text=self._get_str('console_title'), padding=10)
@@ -1815,6 +1925,8 @@ class GBIFlowGUIApp(tk.Tk):
         _safe_cfg('btn_next_exec', text=self._get_str('btn_next_exec'))
 
         _safe_cfg('btn_start', text=self._get_str('btn_start'))
+        _safe_cfg('btn_load_certificate', text=self._get_str('btn_load_certificate'))
+        _safe_cfg('chk_generate_certificate', text=self._get_str('chk_generate_certificate'))
         _safe_cfg('btn_open_folder', text=self._get_str('btn_open'))
         _safe_cfg('status_frame', text=self._get_str('proc_status'))
         _safe_cfg('console_frame', text=self._get_str('console_title'))
@@ -2268,7 +2380,64 @@ class GBIFlowGUIApp(tk.Tk):
     # EXECUTION THREAD MANAGEMENT
     # ----------------------------------------------------------------------
 
-    def _start_execution(self):
+    def _load_certificate(self):
+        if self.is_running:
+            return
+        title = self._get_str('btn_load_certificate')
+        path = filedialog.askopenfilename(title=title, filetypes=[('JSON', '*.json')])
+        if not path:
+            return
+        self.is_running = True
+        self.btn_start.configure(state="disabled")
+        self.btn_load_certificate.configure(state="disabled")
+        threading.Thread(target=self._read_certificate_worker, args=(path,), daemon=True).start()
+
+    def _read_certificate_worker(self, path):
+        try:
+            original = repro.load_certificate(path, 'gui', MAX_ROWS_PER_FILE)
+        except repro.CertificateError as error:
+            self.after(0, self._confirm_loaded_certificate, None, error)
+        else:
+            self.after(0, self._confirm_loaded_certificate, original, None)
+
+    def _confirm_loaded_certificate(self, original, error):
+        self._finish_execution()
+        title = self._get_str('btn_load_certificate')
+        if error:
+            base = self.ent_output_dir.get().strip()
+            if not base:
+                base = filedialog.askdirectory(title=self._get_str('err_folder_title'))
+            summary = self._verification_summary(error.status)
+            if base:
+                try:
+                    output_dir = repro.new_verification_directory(base)
+                    report_path = repro.verification_error(output_dir, error)
+                    self.log(f"{summary}\n{report_path}")
+                except OSError:
+                    self.log(self._get_str('repro_write_error'))
+            self.lbl_verification.configure(text=summary)
+            messagebox.showerror(title, summary)
+            return
+
+        prompt = f"{repro.certificate_summary(original)}\n\n{self._get_str('repro_confirm')}"
+        if messagebox.askyesno(title, prompt):
+            self._start_execution(original=original)
+
+    def _verification_summary(self, status, files=None):
+        summary = f"{status} · {self._get_str('repro_' + status.lower())}"
+        if files is not None:
+            matches = sum(file['comparison'] == 'MATCH' for file in files)
+            summary += f" ({matches}/{len(files)} CSV)"
+        return summary
+
+    def _finish_execution(self, verification_text=None):
+        if verification_text:
+            self.lbl_verification.configure(text=verification_text)
+        self.btn_start.configure(state="normal")
+        self.btn_load_certificate.configure(state="normal")
+        self.is_running = False
+
+    def _start_execution(self, original=None):
         if self.is_running:
             messagebox.showinfo("En ejecución", "El proceso de GBIFlow ya se encuentra corriendo.")
             return
@@ -2290,49 +2459,120 @@ class GBIFlowGUIApp(tk.Tk):
         # Persist config on execution start as well
         self._write_config_file(gbif_user, gbif_pass, user_email, base_output_dir, self.var_auto_subfolder.get())
 
-        # Parse Taxon and Region names for auto-subfolder
-        taxon_idx = self.combo_taxon.current()
-        if taxon_idx == 7: # Custom
-            clean_t = get_clean_entry_value(self.ent_custom_taxon, self.PH_TAXON)
-            clean_t_str = clean_t if clean_t else "CustomTaxon"
-        else:
-            clean_t_str = TAXON_PRESET_DATA[taxon_idx][1]
+        try:
+            if original is not None:
+                final_output_dir = repro.new_verification_directory(base_output_dir)
+            else:
+                # Parse Taxon and Region names for auto-subfolder
+                taxon_idx = self.combo_taxon.current()
+                if taxon_idx == 7: # Custom
+                    clean_t = get_clean_entry_value(self.ent_custom_taxon, self.PH_TAXON)
+                    clean_t_str = clean_t if clean_t else "CustomTaxon"
+                else:
+                    clean_t_str = TAXON_PRESET_DATA[taxon_idx][1]
 
-        region_idx = self.combo_region.current()
-        if region_idx == 6: # Custom
-            clean_r = get_clean_entry_value(self.ent_custom_iso, self.PH_ISO)
-            clean_r_str = clean_r if clean_r else "CustomRegion"
-        else:
-            clean_r_str = REGION_PRESET_DATA[region_idx][0]
+                region_idx = self.combo_region.current()
+                if region_idx == 6: # Custom
+                    clean_r = get_clean_entry_value(self.ent_custom_iso, self.PH_ISO)
+                    clean_r_str = clean_r if clean_r else "CustomRegion"
+                else:
+                    clean_r_str = REGION_PRESET_DATA[region_idx][0]
 
-        # Auto subfolder check with accent/diacritic sanitization and unique folder versioning
-        if self.var_auto_subfolder.get():
-            subfolder_name = sanitize_folder_name(f"{clean_t_str}_{clean_r_str}")
-            target_output_dir = os.path.join(base_output_dir, subfolder_name)
-        else:
-            target_output_dir = base_output_dir
+                # Auto subfolder check with accent/diacritic sanitization and unique folder versioning
+                if self.var_auto_subfolder.get():
+                    subfolder_name = sanitize_folder_name(f"{clean_t_str}_{clean_r_str}")
+                    target_output_dir = os.path.join(base_output_dir, subfolder_name)
+                else:
+                    target_output_dir = base_output_dir
 
-        final_output_dir = target_output_dir
-        if os.path.exists(final_output_dir) and os.listdir(final_output_dir):
-            counter = 2
-            while True:
-                candidate_dir = f"{target_output_dir}_v{counter}"
-                if not os.path.exists(candidate_dir) or not os.listdir(candidate_dir):
-                    final_output_dir = candidate_dir
-                    break
-                counter += 1
-
-        os.makedirs(final_output_dir, exist_ok=True)
+                final_output_dir = repro.reserve_output_directory(target_output_dir)
+        except OSError:
+            messagebox.showerror(self._get_str('err_folder_title'), self._get_str('err_folder_msg'))
+            return
 
         self.btn_start.configure(state="disabled")
+        self.btn_load_certificate.configure(state="disabled")
+        self.lbl_verification.configure(text="")
         self.lbl_status.configure(text=self._get_str('status_auth'))
         self.progressbar['value'] = 0
         self.is_running = True
 
-        threading.Thread(target=self._run_workflow_worker, args=(final_output_dir, gbif_user, gbif_pass, user_email), daemon=True).start()
+        threading.Thread(
+            target=self._run_workflow_worker,
+            args=(final_output_dir, gbif_user, gbif_pass, user_email,
+                  self.var_generate_certificate.get(), original, repro.utc_now(), original is None),
+            daemon=True,
+        ).start()
 
-    def _run_workflow_worker(self, output_dir, gbif_user, gbif_pass, user_email):
+    def _resolve_extraction_configuration(self, session):
+        taxon_idx = self.combo_taxon.current()
+        if taxon_idx == 7: # Custom
+            raw_t = get_clean_entry_value(self.ent_custom_taxon, self.PH_TAXON)
+            is_valid, key_val, desc_msg = validate_gbif_taxon(session, raw_t)
+            if not is_valid:
+                self.log(f"[ERROR] Invalid taxon: {desc_msg}")
+                self.lbl_status.configure(text=self._get_str('status_taxon_err'))
+                return
+            taxon_keys = [key_val]
+            taxon_name = desc_msg
+        else:
+            taxon_keys, taxon_name = TAXON_PRESET_DATA[taxon_idx]
+
+        region_idx = self.combo_region.current()
+        if region_idx == 6: # Custom
+            raw_iso_str = get_clean_entry_value(self.ent_custom_iso, self.PH_ISO)
+            raw_iso = [x.strip().upper() for x in raw_iso_str.split(',') if x.strip()]
+            valid_isos = []
+            for iso in raw_iso:
+                is_val, code_val, desc_msg = validate_gbif_country(session, iso)
+                if is_val:
+                    valid_isos.append(code_val)
+                else:
+                    self.log(f"[WARNING] Ignored country ISO code: {desc_msg}")
+            if not valid_isos:
+                self.log("[ERROR] No valid country ISO codes were entered.")
+                self.lbl_status.configure(text=self._get_str('status_iso_err'))
+                return
+            region_name = f"Custom_{'_'.join(valid_isos)}"
+            countries_list = valid_isos
+        else:
+            region_name, countries_list = REGION_PRESET_DATA[region_idx]
+
+        bor_idx = self.combo_bor.current()
+        bor_selected = BASIS_OF_RECORD_OPTIONS[bor_idx]
+
+        coord_idx = self.combo_coord.current()
+        coord_filter = COORD_FILTER_OPTIONS[coord_idx]
+
+        supp_idx = self.combo_supp.current()
+        generate_supp, supp_fields, supp_preset_name = SUPP_PRESET_DATA[supp_idx]
+
+        if supp_preset_name == 'Custom':
+            raw_fields_str = get_clean_entry_value(self.ent_custom_fields, self.PH_FIELDS)
+            raw_fields = [f.strip() for f in raw_fields_str.split(',') if f.strip()]
+            validated_fields = []
+            for fld in raw_fields:
+                is_val, official_name, desc_msg = validate_gbif_occurrence_field(session, fld)
+                if is_val:
+                    validated_fields.append(official_name)
+                else:
+                    self.log(f"[WARNING] Ignored Darwin Core field: {desc_msg}")
+            if 'species' not in validated_fields:
+                validated_fields.insert(0, 'species')
+            supp_fields = validated_fields
+
+        return repro.configuration(
+            'gui', taxon_name, taxon_keys, region_name, countries_list, bor_selected,
+            coord_filter, generate_supp, supp_preset_name, supp_fields, MAX_ROWS_PER_FILE,
+        )
+
+    def _run_workflow_worker(self, output_dir, gbif_user, gbif_pass, user_email,
+                             save_certificate=True, original=None, started_at=None, reserved_output=False):
+        run = None
         try:
+            if original is not None:
+                config = original['configuration']
+                run = repro.ExtractionRun('gui', __file__, config, started_at)
 
             self.log("==================================================")
             self.log(" STARTING GBIFlow v1.0 (GUI Desktop Edition)")
@@ -2354,8 +2594,8 @@ class GBIFlowGUIApp(tk.Tk):
             if resp.status_code != 200:
                 self.log("[ERROR] User, password or registed e-mail incorrect")
                 self.lbl_status.configure(text=self._get_str('status_auth_err'))
-                self.btn_start.configure(state="normal")
-                self.is_running = False
+                if run:
+                    run.record_error('gbif_authentication_failed')
                 return
 
             user_info = resp.json()
@@ -2363,84 +2603,31 @@ class GBIFlowGUIApp(tk.Tk):
             if not reg_email or reg_email.lower() != user_email.lower():
                 self.log("[ERROR] User, password or registed e-mail incorrect")
                 self.lbl_status.configure(text=self._get_str('status_auth_err'))
-                self.btn_start.configure(state="normal")
-                self.is_running = False
+                if run:
+                    run.record_error('gbif_authentication_failed')
                 return
 
             session.auth = (gbif_user, gbif_pass)
             self.log("[SUCCESS] Successfully authenticated with GBIF API.")
 
-            # 2. Parse Parameters
-            taxon_idx = self.combo_taxon.current()
-            if taxon_idx == 7: # Custom
-                raw_t = get_clean_entry_value(self.ent_custom_taxon, self.PH_TAXON)
-                is_valid, key_val, desc_msg = validate_gbif_taxon(session, raw_t)
-                if not is_valid:
-                    self.log(f"[ERROR] Invalid taxon: {desc_msg}")
-                    self.lbl_status.configure(text=self._get_str('status_taxon_err'))
-                    self.btn_start.configure(state="normal")
-                    self.is_running = False
+            if original is None:
+                config = self._resolve_extraction_configuration(session)
+                if config is None:
                     return
-                taxon_keys = [key_val]
-                taxon_name = desc_msg
-            else:
-                taxon_keys, taxon_name = TAXON_PRESET_DATA[taxon_idx]
-
-            region_idx = self.combo_region.current()
-            if region_idx == 6: # Custom
-                raw_iso_str = get_clean_entry_value(self.ent_custom_iso, self.PH_ISO)
-                raw_iso = [x.strip().upper() for x in raw_iso_str.split(',') if x.strip()]
-                valid_isos = []
-                for iso in raw_iso:
-                    is_val, code_val, desc_msg = validate_gbif_country(session, iso)
-                    if is_val:
-                        valid_isos.append(code_val)
-                    else:
-                        self.log(f"[WARNING] Ignored country ISO code: {desc_msg}")
-                if not valid_isos:
-                    self.log("[ERROR] No valid country ISO codes were entered.")
-                    self.lbl_status.configure(text=self._get_str('status_iso_err'))
-                    self.btn_start.configure(state="normal")
-                    self.is_running = False
-                    return
-                region_name = f"Custom_{'_'.join(valid_isos)}"
-                countries_list = valid_isos
-            else:
-                region_name, countries_list = REGION_PRESET_DATA[region_idx]
-
-            bor_idx = self.combo_bor.current()
-            bor_selected = BASIS_OF_RECORD_OPTIONS[bor_idx]
-
-            coord_idx = self.combo_coord.current()
-            coord_filter = COORD_FILTER_OPTIONS[coord_idx]
-
-            supp_idx = self.combo_supp.current()
-            generate_supp, supp_fields, supp_preset_name = SUPP_PRESET_DATA[supp_idx]
-
-            if supp_preset_name == 'Custom':
-                raw_fields_str = get_clean_entry_value(self.ent_custom_fields, self.PH_FIELDS)
-                raw_fields = [f.strip() for f in raw_fields_str.split(',') if f.strip()]
-                validated_fields = []
-                for fld in raw_fields:
-                    is_val, official_name, desc_msg = validate_gbif_occurrence_field(session, fld)
-                    if is_val:
-                        validated_fields.append(official_name)
-                    else:
-                        self.log(f"[WARNING] Ignored Darwin Core field: {desc_msg}")
-                if 'species' not in validated_fields:
-                    validated_fields.insert(0, 'species')
-                supp_fields = validated_fields
+                if save_certificate:
+                    run = repro.ExtractionRun('gui', __file__, config, started_at)
+            (taxon_keys, taxon_name, region_name, countries_list, bor_selected, coord_filter,
+             generate_supp, supp_fields, _) = repro.extraction_settings(config)
 
             # 3. Fetch Inventory
             self.lbl_status.configure(text=self._get_str('status_inventory'))
-            species_keys = fetch_species_inventory(session, taxon_keys, countries_list, bor_selected, coord_filter, log_callback=self.log)
+            species_keys = fetch_species_inventory(session, taxon_keys, countries_list, bor_selected, coord_filter, log_callback=self.log, run=run)
 
             if not species_keys:
                 self.log("[WARNING] No species found for the selected criteria.")
                 self.lbl_status.configure(text=self._get_str('status_no_results'))
-                self.btn_start.configure(state="normal")
-                self.is_running = False
-                return
+                if run is None:
+                    return
 
             # 4. Process Batch with Progress Updates
             start_time = time.time()
@@ -2449,25 +2636,51 @@ class GBIFlowGUIApp(tk.Tk):
             self.lbl_status.configure(text=f"{self._get_str('status_proc')} 0/{len(species_keys)} (0.0%)...", foreground="#0284C7")
 
             # Execute batch processing internally
-            total_occurrences = self._process_batch_gui(session, species_keys, region_name, countries_list, bor_selected, coord_filter, generate_supp, supp_fields, output_dir, user_email, taxon_name) or 0
+            total_occurrences = self._process_batch_gui(session, species_keys, region_name, countries_list, bor_selected, coord_filter, generate_supp, supp_fields, output_dir, user_email, taxon_name, run=run) or 0
             elapsed_sec = time.time() - start_time
 
-            self.lbl_status.configure(text=f"{self._get_str('status_done')} ({len(species_keys)} species, {total_occurrences:,} occurrences in {elapsed_sec:.2f}s)")
+            result_label = self._get_str('repro_incomplete' if run and run.errors else 'status_done')
+            self.lbl_status.configure(text=f"{result_label} ({len(species_keys)} species, {total_occurrences:,} occurrences in {elapsed_sec:.2f}s)")
             self.log("\n==================================================")
-            self.log(f" 🎉 PROCESS COMPLETED SUCCESSFULLY (in {elapsed_sec:.2f} seconds)")
-            self.log(f" Total species processed: {len(species_keys)}")
+            self.log(f" {result_label} ({elapsed_sec:.2f}s)")
+            self.log(f" Total species processed: {run.processed if run else len(species_keys)}")
             self.log(f" Total occurrences retrieved: {total_occurrences:,}")
             self.log(f" Results directory: {os.path.abspath(output_dir)}")
             self.log("==================================================")
 
         except Exception as e:
+            if run:
+                run.record_error('execution_failed')
             self.log(f"[CRITICAL ERROR] An unexpected error occurred: {e}")
             self.lbl_status.configure(text=self._get_str('status_crit_err'))
         finally:
-            self.btn_start.configure(state="normal")
-            self.is_running = False
+            summary = None
+            try:
+                if run:
+                    certificate, report = run.finish(output_dir, original, save_certificate)
+                    if save_certificate:
+                        self.log(f"[OUTPUT] {os.path.join(output_dir, repro.CERTIFICATE_NAME)}")
+                    if report:
+                        summary = self._verification_summary(report['status'], report['files'])
+                        self.log(f"{summary}\n{os.path.join(output_dir, repro.VERIFICATION_NAME)}")
+                    elif certificate['results']['status'] == 'INCOMPLETE':
+                        summary = self._verification_summary('INCOMPLETE')
+                        self.log(summary)
+                elif original is not None:
+                    error = repro.CertificateError('INCOMPLETE', 'Extraction could not start.')
+                    repro.verification_error(output_dir, error)
+                    summary = self._verification_summary('INCOMPLETE')
+            except (OSError, ValueError):
+                summary = self._get_str('repro_write_error')
+                self.log(summary)
+            finally:
+                try:
+                    if reserved_output:
+                        repro.release_output_directory(output_dir)
+                finally:
+                    self.after(0, self._finish_execution, summary)
 
-    def _process_batch_gui(self, session, species_keys, region_name, countries, bor_selected, coord_filter, generate_supp, supp_fields, output_dir, user_email, taxon_name):
+    def _process_batch_gui(self, session, species_keys, region_name, countries, bor_selected, coord_filter, generate_supp, supp_fields, output_dir, user_email, taxon_name, run=None):
 
         checkpoint_json = os.path.join(output_dir, 'gbiflow_checkpoint.json')
         processed_keys = set()
@@ -2479,10 +2692,16 @@ class GBIFlowGUIApp(tk.Tk):
             except Exception:
                 pass
 
+        if run:
+            run.identified = len(species_keys)
+            if os.path.exists(checkpoint_json) or repro.scientific_paths(output_dir):
+                run.record_error('unverified_resume')
+            species_keys = sorted(species_keys, key=lambda key: (int(key), key))
+
         pending_keys = [k for k in species_keys if k not in processed_keys]
         total_total = len(species_keys)
 
-        if not pending_keys:
+        if not pending_keys and (not run or os.path.exists(checkpoint_json)):
             self.log('[INFO] All species were already processed according to checkpoint.')
             self.progressbar['value'] = 100
             tot_occ = 0
@@ -2502,12 +2721,7 @@ class GBIFlowGUIApp(tk.Tk):
 
         main_part = 1
         main_rows = 0
-        main_fieldnames = [
-            'speciesKey', 'kingdom', 'phylum', 'class', 'order', 'family',
-            'genus', 'species', 'scientificNameAuthorship', 'surveyed_territory',
-            'basis_of_record', 'coordinates_filter', 'total_territory_occurrences',
-            'first_year_recorded', 'last_year_recorded'
-        ]
+        main_fieldnames = repro.MAIN_COLUMNS
 
         supp_part = 1
         supp_rows = 0
@@ -2536,11 +2750,11 @@ class GBIFlowGUIApp(tk.Tk):
                 chunk_keys = pending_keys[i:i + batch_size]
                 future_to_key = {
                     executor.submit(
-                        evaluate_single_species, session, sp_k, region_name, countries, bor_selected, coord_filter, generate_supp, supp_fields
+                        evaluate_single_species, session, sp_k, region_name, countries, bor_selected, coord_filter, generate_supp, supp_fields, run
                     ): sp_k for sp_k in chunk_keys
                 }
 
-                for future in as_completed(future_to_key):
+                for future in (future_to_key if run else as_completed(future_to_key)):
                     sp_k = future_to_key[future]
                     try:
                         record, supp_recs, err = future.result()
@@ -2572,8 +2786,13 @@ class GBIFlowGUIApp(tk.Tk):
                                     supp_rows += 1
 
                             processed_keys.add(sp_k)
-                    except Exception:
-                        pass
+                            if run:
+                                run.record_species(record['total_territory_occurrences'])
+                        elif run:
+                            run.record_error('species_processing_failed', err, sp_k)
+                    except Exception as error:
+                        if run:
+                            run.record_error('csv_write_failed', error, sp_k)
 
                     time.sleep(0.1)
 
@@ -2586,8 +2805,9 @@ class GBIFlowGUIApp(tk.Tk):
                 try:
                     with open(checkpoint_json, 'w', encoding='utf-8') as f:
                         json.dump({'processed_keys': list(processed_keys), 'timestamp': datetime.now().isoformat()}, f)
-                except Exception:
-                    pass
+                except Exception as error:
+                    if run:
+                        run.record_error('checkpoint_write_failed', error)
 
         # Consolidation renaming if only 1 part
         final_main_path = os.path.join(output_dir, 'gbiflow_results.csv')
@@ -2604,6 +2824,9 @@ class GBIFlowGUIApp(tk.Tk):
                 if os.path.exists(final_supp_path):
                     os.remove(final_supp_path)
                 os.rename(sp1, final_supp_path)
+
+        if run:
+            return run.occurrences
 
         tot_occ = 0
         for fname in os.listdir(output_dir):
