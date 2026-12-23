@@ -1,12 +1,9 @@
 name: Build GBIFlow Executables (Windows & macOS - App & Console)
 
 on:
-  push:
-    branches: [ "main", "master" ]
-    tags: [ "v*", "*.*.*" ]
+  workflow_dispatch:
   release:
     types: [ published ]
-  workflow_dispatch:
 
 jobs:
   build-windows:
